@@ -365,3 +365,63 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+.lab-band{background:#f0f1e9}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.lab-stage{display:grid;align-content:center;justify-items:center;gap:.28rem;min-width:0;padding:1rem;background:linear-gradient(#6b837920 1px,transparent 1px),linear-gradient(90deg,#6b837920 1px,transparent 1px),#e9eee5;background-size:24px 24px;border-right:1px solid #b5c0b4}
+.lab-stage svg{display:block;width:min(100%,528px);height:auto;max-height:315px}
+.lab-stage-caption,.lab-svg-label,.lab-dimension{font:400 .72rem/1.45 var(--mono)}
+.lab-stage-caption,.lab-svg-label{color:#495e55;fill:#495e55}
+.lab-dimension,.lab-dimension-line{fill:#993524}
+.lab-dimension-line{fill:none;stroke:#993524;stroke-width:1.2}
+.plate-outline{fill:#c8d6cb;stroke:#496658;stroke-width:1.5}
+.plate-hole{fill:#eef2e9;stroke:#48695b;stroke-width:1.5}
+[data-review-state=fails] .plate-hole{stroke:#a73a29;stroke-width:2}
+[data-review-state=passes] .plate-hole{stroke:#2e6c52;stroke-width:2}
+.lab-controls{padding:clamp(1rem,2.8vw,1.85rem)}
+.lab-controls h3{margin-bottom:.85rem}
+.lab-prompt{border-left:2px solid var(--accent);padding:.55rem .72rem;margin:.55rem 0 .76rem;background:var(--soft)}
+.lab-actions{margin-top:.9rem}
+.lab .button:disabled{cursor:default;background:var(--soft);border-color:var(--line);color:#68716b}
+.lab-result{margin-top:.85rem;padding:.58rem .74rem;border:1px solid #9eb4a7;border-radius:5px;background:#e5f0e7;color:#214f3c;font-size:.89rem}
+.lab-result p{margin-top:.15rem}
+[data-review-state=fails] .lab-result,[data-fit=exceeds] .lab-result{background:#fae9e2;border-color:#d3a295;color:#832f20}
+.lab-views{justify-self:start;display:flex;flex-wrap:wrap;gap:.36rem}
+.lab-views button{min-height:34px;background:#f7f9f1;border:1px solid #879f92;border-radius:5px;padding:.3rem .55rem;color:#305346;font:700 .8rem var(--display)}
+.lab-views button[aria-pressed=true]{background:#355e50;color:white;border-color:#355e50}
+.stack-face{fill:#a7c4b5;stroke:#426758;stroke-width:1.2}
+.stack-side{fill:#719386;stroke:#426758;stroke-width:1.25}
+.stack-bore{fill:#e9eee5;stroke:#426758;stroke-width:1.2}
+.drawing-sheet{fill:#fffefa;stroke:#91a498}
+.stack-section{stroke:#426758;stroke-width:1.1}
+.lab-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.48rem;margin:.9rem 0 0}
+.lab-metrics div{border-top:1px solid var(--line);padding-top:.44rem}
+.lab-metrics dt{color:var(--muted);font-size:.76rem}
+.lab-metrics dd{margin:0;font:800 1.05rem var(--display)}
+.stack-recipe{display:flex;flex-wrap:wrap;gap:.35rem .75rem;padding:.68rem 1rem;background:var(--graphite);color:#e3eee4;font-size:.82rem}
+.stack-recipe code{overflow-wrap:anywhere;color:#c7ded1;font-family:var(--mono)}
+.capability-table{min-width:585px}
+.capability-table th:first-child{width:23%}
+.product-matrix .actions{margin-top:1rem;gap:1rem 1.5rem}
+.lab-jump{margin-top:1.1rem}
+@media(max-width:620px){
+  .lab-grid{grid-template-columns:minmax(0,1fr)}
+  .lab-stage{border-right:0;border-bottom:1px solid #b5c0b4}
+  .lab-stage svg{max-height:232px}
+}
+.lab-jump{margin-top:0;margin-bottom:1.95rem}
+.capability-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem 1.7rem}
+.capability-grid article{padding:1.16rem .15rem .65rem;border-top:1px solid #a9b4a8}
+.capability-grid h3{margin-top:.65rem}
+.capability-grid p,.scenario>p:not(.kicker){color:var(--muted);margin-top:.44rem}
+.scenario-band{background:var(--panel)}
+.scenario{border-top:2px solid #868f84;padding-top:1rem}
+.scenario h3{font-size:clamp(1.4rem,2.65vw,2.35rem)}
+.scenario dl{margin:.8rem 0}
+.scenario dl div{display:grid;grid-template-columns:minmax(6rem,.52fr) minmax(0,1fr);gap:.35rem .65rem;padding:.52rem 0;border-top:1px solid var(--line)}
+.scenario dt{font-weight:700}
+.scenario dd{margin:0;color:var(--muted)}
+@media(max-width:760px){.capability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:510px){.capability-grid{grid-template-columns:minmax(0,1fr)}}
+.lab-film{width:min(100%,820px);margin:1.8rem auto 0}
+.film-library .two-grid{row-gap:2rem}

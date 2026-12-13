@@ -41,14 +41,15 @@ The former root-level static HTML deployment needs the build command and output 
 | `src/pages.mjs` | Public routes and page metadata |
 | `src/components.mjs` | Page layout, navigation, footer and shared components |
 | `src/home.mjs`, `src/products.mjs`, `src/resources.mjs` | Page content and product information |
-| `src/studio.mjs`, `src/demos.mjs` | Interactive CadAI model previews, the CadKit drawing and C# recipe, and video embeds |
+| `src/studio.mjs`, `src/demos.mjs`, `src/labs.mjs` | Interactive model, revision, part, and assembly workbenches with video embeds |
+| `src/capabilities.mjs` | Product-specific capability sections and example scenarios |
 | `src/pricing.mjs` | Editable proposed USD plan prices, scopes and contact links |
 | `public/assets/site.css`, `public/assets/site.js` | Design tokens, responsive styling and progressive enhancement |
 | `public/assets/media/` | Replaceable concept images, recorded MP4 browser demos, WebP posters and captions |
 | `public/assets/fonts/` | Locally hosted Manrope, IBM Plex Sans and IBM Plex Mono, with their licenses |
 | `scripts/` | Static build, local HTTP preview and output checks |
 
-The two workflow videos capture the working browser simulations. The MP4s are silent and include WebVTT captions and nearby transcripts. When replacing them with validated native recordings, update the video, poster, captions, transcript and simulation label together. Keep published assets free of confidential engineering models, project code and customer data. The pricing page is a proposed launch model. Reconfirm amounts, terms and feature scope before publishing.
+The workflow videos capture the working browser simulations. The MP4s are silent and include WebVTT captions and nearby transcripts. When replacing them with validated native recordings, update the video, poster, captions, transcript and simulation label together. Keep published assets free of confidential engineering models, project code and customer data. The pricing page is a proposed launch model. Reconfirm amounts, terms and feature scope before publishing.
 
 ## Future integrations
 

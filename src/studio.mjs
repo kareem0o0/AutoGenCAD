@@ -109,7 +109,9 @@ export function studio(id, { hero = false } = {}) {
 
 const films = {
   cadai: { title: 'A sketch, an extrusion, a check.', description: 'Choose a spacer-ring prompt, review the proposed modeling steps, then inspect the dimensions.', file: 'cadai-workflow', transcript: 'The CadAI workbench opens on an isometric spacer ring. The operator runs the spacer example, revealing a concentric sketch, an extrusion and a diameter check. They then switch to a mounting plate and run a through-hole inspection.' },
-  cadkit: { title: 'Change the part with three numbers.', description: 'Adjust a spacer ring and see the drawing and C# update from the same inputs.', file: 'cadkit-workflow', transcript: 'The CadKit workbench opens on a 100 mm spacer ring. The operator changes the outer diameter, bore and thickness. The top and section views update, as do the three numbers in the C# recipe.' }
+  'cadai-revision': { title: 'A revision that clears the edge.', description: 'Check the proposed 6 mm center offset and compare it with the corrected 9 mm offset.', file: 'cadai-revision', transcript: 'An engineer asks to place four Ø8 mm holes 6 mm from the plate edges. The browser subtracts the 4 mm radius and finds only 2 mm of material. The operator reviews a corrected 9 mm offset, leaving the 5 mm required by the example rule.' },
+  cadkit: { title: 'Change the part with three numbers.', description: 'Adjust a spacer ring and see the drawing and C# update from the same inputs.', file: 'cadkit-workflow', transcript: 'The CadKit workbench opens on a 100 mm spacer ring. The operator changes the outer diameter, bore and thickness. The top and section views update, as do the three numbers in the C# recipe.' },
+  'cadkit-stack': { title: 'From stack parameters to a drawing.', description: 'Try a stack that exceeds the envelope, inspect the section view, then reduce the part count.', file: 'cadkit-stack', transcript: 'The assembly begins with three spacers in a 48 mm envelope. The operator adds spacers until there are six, making the stack 10 mm too tall. They switch to the section drawing and reduce the quantity to four, leaving 10 mm of available space.' }
 };
 
 export function film(key) {
@@ -120,6 +122,6 @@ export function film(key) {
       <track kind="captions" src="/assets/media/${item.file}.vtt" srclang="en" label="English">
       <a href="/assets/media/${item.file}.mp4">Play the workflow recording</a>
     </video>
-    <figcaption><span>${key === 'cadai' ? 'CadAI' : 'CadKit'} / Recorded browser demo</span><h3>${item.title}</h3><p>${item.description}</p><details class="transcript"><summary>Read video transcript</summary><p>${item.transcript}</p></details></figcaption>
+    <figcaption><span>${key.startsWith('cadai') ? 'CadAI' : 'CadKit'} / Recorded browser demo</span><h3>${item.title}</h3><p>${item.description}</p><details class="transcript"><summary>Read video transcript</summary><p>${item.transcript}</p></details></figcaption>
   </figure>`;
 }

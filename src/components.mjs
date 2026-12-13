@@ -64,6 +64,7 @@ export function layout(page, body) {
   <link rel="icon" type="image/svg+xml" href="/assets/brand.svg">
   <link rel="stylesheet" href="/assets/site.css">
   <script defer src="/assets/site.js"></script>
+  <script type="module" src="/assets/labs.js"></script>
 </head>
 <body class="${page.theme ?? ''}">
 <a class="skip" href="#main">Skip to content</a>

@@ -5,7 +5,7 @@ import { pricing } from './pricing.mjs';
 
 export const pages = [
   ['/', 'Engineering automation for native CAD', 'AutoGenCAD develops CadAI for AI-assisted CAD and CadKit for repeatable engineering automation using native SOLIDWORKS workflows.', home],
-  ['/demo/', 'Interactive product demos', 'Watch and try two browser workflows for AI-assisted modeling and parameter-driven CAD automation.', demoPage],
+  ['/demo/', 'Interactive product demos', 'Watch and try CadAI modeling and revision review, plus CadKit part parameters, spacer assemblies, and section drawings.', demoPage],
   ['/cadai/', 'CadAI', 'Explore CadAI, an AI-assisted native SOLIDWORKS workflow tool in development, and try the interactive workflow simulation.', cadai, '', 'spacer'],
   ['/cadkit/', 'CadKit', 'Explore CadKit, a standalone C#/.NET engineering automation SDK for native SOLIDWORKS workflows, and try the parametric workbench.', cadkit, 'theme-kit', 'drawing'],
   ['/solutions/', 'Engineering automation solutions', 'Explore practical workflows for CAD automation, parametric configuration, drawings, verification and CAD integration.', solutions],

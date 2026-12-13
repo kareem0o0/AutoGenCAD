@@ -1,6 +1,8 @@
 import { badge, cta, icon, link, section, textLink } from './components.mjs';
 import { accordions, geometryDemo, tabs } from './demos.mjs';
 import { film, studio } from './studio.mjs';
+import { capabilityGrid } from './capabilities.mjs';
+import { labSection } from './labs.mjs';
 
 const productHero = ({name, title, copy, status, glyph, demo, video}) => `
 <section class="product-hero"><div class="wrap product-hero-grid">
@@ -22,6 +24,8 @@ ${productHero({
   ${section('Assistant preview','Walk through an engineering request.','Choose a prompt, review the proposed strategy, and run the browser simulation to see the next steps.')}
   ${studio('assistant-demo')}
 </div></section>
+${labSection('revision')}
+${capabilityGrid('cadai')}
 <section class="band"><div class="wrap">
   ${section('Execution workflow','An agent with a CAD feedback loop.')}
   ${architecture([
@@ -40,14 +44,6 @@ ${productHero({
     ['Engineering memory and replay','<p>Contextual instructions and reusable engineering rules can inform a run. Execution feedback and errors feed iteration, and replay is intended to make useful operations repeatable.</p>'],
     ['Execution and security','<p>Generated C# and macros are executable and lack inherent sandboxing. Review operations first, use a trusted CAD environment, protect credentials and engineering files, and verify the native result before relying on it.</p>']
   ])}
-</div></section>
-<section class="band"><div class="wrap">
-  ${section('Example applications','Give the assistant a bounded CAD task.')}
-  <div class="application-grid">
-    <article><span class="square-icon">${icon('cube')}</span><h3>Build or modify a part</h3><p>Propose a sketch, apply dimensions, and add features or update an existing model under engineering constraints.</p></article>
-    <article><span class="square-icon">${icon('check')}</span><h3>Inspect geometry</h3><p>Query model properties and topology to check features against a defined set of engineering rules.</p></article>
-    <article><span class="square-icon">${icon('terminal')}</span><h3>Reuse a CAD operation</h3><p>Develop macros for repetitive part, assembly, or drawing tasks, then review and refine their use.</p></article>
-  </div>
 </div></section>
 <section class="band"><div class="wrap split">
   ${section('Product status','Native workflow validation is in progress.','CadAI targets Windows with a compatible SOLIDWORKS installation. Public installers and commercial access are pending.')}
@@ -85,6 +81,8 @@ ${productHero({
   ${section('Developer workbench','From dimensions to an engineering recipe.','A spacer ring shows how application parameters can map to a concise, engineering-oriented C# call.')}
   ${geometryDemo('cadkit-spacer')}
 </div></section>
+${labSection('stack')}
+${capabilityGrid('cadkit')}
 <section class="band"><div class="wrap">
   ${section('Developer documentation','Explore the current technical guides.','The public portal covers architecture, requirements and illustrative recipes. Generated API reference and the full interactive documentation workbench are under validation.')}
   <div class="actions">${link('/docs/#cadkit','Explore CadKit documentation','primary')}${link('/docs/#example','View the C# example')}</div>

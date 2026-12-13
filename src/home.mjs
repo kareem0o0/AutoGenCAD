@@ -1,6 +1,8 @@
 import { cta, icon, intro, link, textLink } from './components.mjs';
 import { geometryDemo } from './demos.mjs';
 import { film, studio } from './studio.mjs';
+import { labSection, productComparison } from './labs.mjs';
+import { scenarios } from './capabilities.mjs';
 
 export const home = `
 <section class="home-lead"><div class="wrap">
@@ -36,6 +38,9 @@ export const home = `
   <article><p class="product-name">CadKit</p><h3>Start with rules.</h3><p>For developers building the same kind of part, assembly, or drawing repeatedly. Control the parameters in C#.</p>${textLink('/cadkit/','Meet CadKit')}</article>
 </div></section>
 
+${scenarios}
+${productComparison()}
+
 <section class="solution-strip"><div class="wrap">
   <div class="editorial-head"><p class="kicker">Where to start</p><h2>What do you make<br>over and over?</h2></div>
   <div class="solution-rows">
@@ -48,8 +53,11 @@ ${cta('What would you automate first?', 'Tell us what you model today, where the
 `;
 
 export const demoPage = `
-${intro('Demo library', 'See a part take shape.', 'Watch two recorded browser workflows, then try them yourself. Native SOLIDWORKS validation is part of product development.')}
-<section class="band film-library"><div class="wrap two-grid">${film('cadai')}${film('cadkit')}</div></section>
+${intro('Demo library', 'See a part take shape.', 'Watch guided workflows, then try modeling, revision review, part configuration, and assembly and drawing automation. The demos run in your browser.')}
+<div class="wrap actions lab-jump">${link('#try-cadai','Model with CadAI')}${link('#demo-hole-revision','Review a revision')}${link('#try-cadkit','Configure a part')}${link('#demo-spacer-stack','Build a spacer stack')}</div>
+<section class="band film-library"><div class="wrap two-grid">${film('cadai')}${film('cadkit')}${film('cadai-revision')}${film('cadkit-stack')}</div></section>
 <section class="band" id="try-cadai"><div class="wrap"><div class="section-head"><p class="kicker">CadAI</p><h2>Start with a design request.</h2><p class="section-copy">Choose a task, review the operations, and inspect the model preview.</p></div>${studio('demo-studio')}</div></section>
+${labSection('revision', { demoPage: true })}
 <section class="band" id="try-cadkit"><div class="wrap"><div class="section-head"><p class="kicker">CadKit</p><h2>Work from parameters.</h2><p class="section-copy">Change three dimensions to update the drawing and copy the corresponding C# recipe.</p></div>${geometryDemo('demo-spacer')}</div></section>
+${labSection('stack', { demoPage: true })}
 ${cta()}`;
