@@ -1,0 +1,253 @@
+(() => {
+  const nav = document.querySelector('.nav');
+  const menu = nav.querySelector('.site-menu');
+  const toggle = nav.querySelector('.menu-toggle');
+  const dropdowns = [...nav.querySelectorAll('.nav-dropdown')];
+
+  function setMenu(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('is-open', open);
+    if (!open) dropdowns.forEach(dropdown => { dropdown.open = false; });
+  }
+
+  toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', event => {
+    if (event.target.closest('a') && toggle.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+    }
+  });
+  for (const dropdown of dropdowns) {
+    dropdown.addEventListener('toggle', () => {
+      if (!dropdown.open) return;
+      dropdowns.filter(other => other !== dropdown).forEach(other => { other.open = false; });
+    });
+  }
+  document.addEventListener('pointerdown', event => {
+    if (!nav.contains(event.target)) setMenu(false);
+    else {
+      dropdowns.filter(dropdown => !dropdown.contains(event.target)).forEach(dropdown => {
+        dropdown.open = false;
+      });
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const open = dropdowns.find(dropdown => dropdown.open);
+    if (open) {
+      open.open = false;
+      open.querySelector('summary').focus();
+    } else if (toggle.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+  matchMedia('(max-width: 830px)').addEventListener('change', () => setMenu(false));
+  document.documentElement.classList.add('enhanced');
+
+  for (const group of document.querySelectorAll('[data-tabs]')) {
+    const list = group.querySelector('.tab-list');
+    const tabs = [...list.querySelectorAll('a')];
+    const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
+    list.setAttribute('role', 'tablist');
+    tabs.forEach((tab, index) => {
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panels[index].id);
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].tabIndex = 0;
+    });
+
+    function activate(index) {
+      tabs.forEach((tab, position) => {
+        const active = index === position;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[position].hidden = !active;
+      });
+    }
+
+    function activateFragment() {
+      const index = tabs.findIndex(tab => tab.hash === location.hash);
+      if (index >= 0) activate(index);
+      return index;
+    }
+
+    function select(index) {
+      activate(index);
+      history.replaceState(null, '', tabs[index].hash);
+    }
+
+    if (activateFragment() < 0) activate(0);
+    window.addEventListener('hashchange', activateFragment);
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        select(index);
+      });
+      tab.addEventListener('keydown', event => {
+        const keys = {
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          ArrowRight: (index + 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+          ' ': index,
+          Enter: index
+        };
+        if (!Object.hasOwn(keys, event.key)) return;
+        event.preventDefault();
+        select(keys[event.key]);
+        tabs[keys[event.key]].focus();
+      });
+    });
+  }
+
+  for (const studio of document.querySelectorAll('[data-studio]')) {
+    const choices = [...studio.querySelectorAll('[data-studio-choice]')];
+    const models = [...studio.querySelectorAll('[data-model]')];
+    const prompt = studio.querySelector('[data-studio-prompt]');
+    const file = studio.querySelector('[data-model-file]');
+    const result = studio.querySelector('[data-studio-result]');
+    const plan = studio.querySelector('[data-studio-plan]');
+    const features = studio.querySelector('[data-studio-features]');
+    const review = studio.querySelector('[data-studio-review]');
+    const status = studio.querySelector('[data-studio-status]');
+    const measures = studio.querySelector('[data-measures]');
+    let selected = choices[0];
+
+    choices.forEach(button => button.addEventListener('click', () => {
+      selected = button;
+      choices.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+      models.forEach(model => { model.hidden = model.dataset.model !== button.dataset.studioChoice; });
+      file.textContent = button.dataset.file;
+      prompt.textContent = button.dataset.prompt;
+      result.hidden = true;
+      status.textContent = button.textContent.trim() + ' selected.';
+    }));
+    studio.querySelector('[data-studio-run]').addEventListener('click', () => {
+      plan.textContent = selected.dataset.plan;
+      review.textContent = selected.dataset.review;
+      features.replaceChildren(...selected.dataset.features.split('|').map(feature => {
+        const item = document.createElement('li');
+        item.textContent = feature;
+        return item;
+      }));
+      result.hidden = false;
+      status.textContent = selected.dataset.plan + ' ' + selected.dataset.review;
+    });
+    measures.addEventListener('click', () => {
+      const visible = measures.getAttribute('aria-pressed') === 'true';
+      measures.setAttribute('aria-pressed', String(!visible));
+      studio.classList.toggle('measure-off', visible);
+      measures.lastElementChild.textContent = visible ? '○' : '●';
+    });
+  }
+
+  const stage = document.querySelector('[data-pointer-stage] .studio-canvas');
+  if (stage) {
+    const pointerEffects = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    let frame;
+    function resetStage() {
+      cancelAnimationFrame(frame);
+      for (const property of ['--mx', '--my', '--dx', '--dy']) stage.style.removeProperty(property);
+    }
+    stage.addEventListener('pointermove', event => {
+      if (!pointerEffects.matches || event.pointerType === 'touch') return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = stage.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        stage.style.setProperty('--mx', 100 * x + '%');
+        stage.style.setProperty('--my', 100 * y + '%');
+        stage.style.setProperty('--dx', 12 * (x - .5) + 'px');
+        stage.style.setProperty('--dy', 12 * (y - .5) + 'px');
+      });
+    }, { passive: true });
+    stage.addEventListener('pointerleave', resetStage);
+    pointerEffects.addEventListener('change', resetStage);
+  }
+
+  for (const pricing of document.querySelectorAll('[data-pricing]')) {
+    const buttons = [...pricing.querySelectorAll('[data-period]')];
+    const status = pricing.querySelector('[data-price-status]');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const yearly = button.dataset.period === 'year';
+      buttons.forEach(control => control.setAttribute('aria-pressed', String(control === button)));
+      for (const price of pricing.querySelectorAll('[data-plan-price]')) {
+        price.querySelector('[data-amount]').textContent = '$' + price.dataset[button.dataset.period];
+        price.querySelector('[data-price-unit]').textContent = ' / ' + price.dataset.unit + ' / ' + button.dataset.period;
+        const billing = price.parentElement.querySelector('[data-plan-billing]');
+        const terms = yearly ? 'Billed once yearly' : 'Yearly option: $' + price.dataset.year + ' per ' + price.dataset.unit;
+        billing.textContent = billing.dataset.minimum ? terms + ' · ' + billing.dataset.minimum : terms;
+      }
+      status.textContent = 'Showing proposed ' + (yearly ? 'yearly' : 'monthly') + ' prices in US dollars.';
+    }));
+  }
+
+  for (const demo of document.querySelectorAll('[data-geometry]')) {
+    const inputs = [...demo.querySelectorAll('[data-param]')];
+    const code = demo.querySelector('code');
+    const profile = demo.querySelector('[data-profile]');
+    const left = demo.querySelector('[data-section="left"]');
+    const right = demo.querySelector('[data-section="right"]');
+    const recipe = code.textContent;
+    const set = (element, attributes) => {
+      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    };
+    const circle = (radius) =>
+      `M${250 - radius} 128a${radius} ${radius} 0 1 0 ${2 * radius} 0a${radius} ${radius} 0 1 0 ${-2 * radius} 0`;
+
+    function draw() {
+      const dimensions = Object.fromEntries(inputs.map(input => [input.dataset.param, input.valueAsNumber]));
+      const { outer, bore, thickness } = dimensions;
+      const outerRadius = outer * .66;
+      const boreRadius = bore * .66;
+      set(profile, { d: circle(outerRadius) + circle(boreRadius) });
+      const section = { y: 273 - thickness * .6, width: outerRadius - boreRadius, height: thickness * 1.2 };
+      set(left, { ...section, x: 250 - outerRadius });
+      set(right, { ...section, x: 250 + boreRadius });
+
+      for (const input of inputs) {
+        const key = input.dataset.param;
+        const millimeters = dimensions[key] + ' mm';
+        demo.querySelector(`[data-value="${key}"]`).textContent = millimeters;
+        demo.querySelector(`[data-dimension="${key}"]`).textContent =
+          key === 'thickness' ? millimeters : 'Ø' + dimensions[key];
+        input.setAttribute('aria-valuetext', millimeters);
+      }
+      const meters = value => (value / 1000).toFixed(3);
+      code.textContent = recipe.replace(/(outerDiameter|innerDiameter|thickness): [0-9.]+/g, (_, parameter) => {
+        const values = { outerDiameter: outer, innerDiameter: bore, thickness };
+        return parameter + ': ' + meters(values[parameter]);
+      });
+    }
+
+    inputs.forEach(input => input.addEventListener('input', draw));
+    draw();
+  }
+
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    const panel = button.closest('.code-panel');
+    const code = panel.querySelector('code');
+    const label = button.querySelector('span');
+    const status = panel.querySelector('[data-copy-status]');
+    let timer;
+    button.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        label.textContent = 'Copied';
+        status.textContent = 'Code copied to clipboard.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        label.textContent = 'Code selected';
+        status.textContent = 'Code selected. Use your device’s copy command.';
+      }
+      timer = setTimeout(() => { label.textContent = 'Copy'; status.textContent = ''; }, 2500);
+    });
+  }
+})();

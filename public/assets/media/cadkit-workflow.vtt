@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.600
+The spacer starts with a 100 mm outer diameter, a 35 mm bore, and a 10 mm thickness.
+
+00:00:01.600 --> 00:00:03.700
+Increasing the outer diameter to 128 mm updates the drawing and the C#.
+
+00:00:03.700 --> 00:00:06.200
+The bore increases to 47 mm.
+
+00:00:06.200 --> 00:00:08.850
+The thickness increases to 18 mm in the section view.
+
+00:00:08.850 --> 00:00:11.900
+The operator copies the updated C# recipe.

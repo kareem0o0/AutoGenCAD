@@ -1,0 +1,59 @@
+# AutoGenCAD website
+
+A static, multi-page product site for CadAI and CadKit. Node generates the HTML, sitemap and shared navigation at build time. The deployed site serves HTML, CSS, JavaScript, local fonts and WebP artwork. The site has zero npm dependencies.
+
+## Run locally
+
+Use Node.js 22 or later. No dependency installation is required.
+
+```sh
+npm run dev
+```
+
+Open http://127.0.0.1:4173/. After editing source, run `npm run build` and refresh the browser. Set `PORT` to use a different port. The preview server binds to loopback by default and serves the custom 404 page with an HTTP 404 response.
+
+```sh
+npm run build  # Generate the static site in dist/
+npm run check  # Build and check routes, asset references, fragments and page structure
+```
+
+## Cloudflare Pages
+
+Update the existing Git-connected Pages project after the redesign is approved and before publishing a commit that needs the new build settings.
+
+| Cloudflare setting | Value |
+| --- | --- |
+| Framework preset | None |
+| Production branch | `main` |
+| Root directory | Repository root |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Node.js | 22 via `.node-version`, or set `NODE_VERSION=22` in Pages |
+
+The former root-level static HTML deployment needs the build command and output directory above. The static output includes the custom 404 page, robots file, sitemap and Cloudflare response headers. The existing GitHub connection, `autogencad.com` custom domain and `autogencad.pages.dev` hostname can be used with these settings. The custom domain is the canonical host in the site metadata. Review the new build through an approved branch preview before merging to `main`.
+
+[Cloudflare Pages build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Static file serving](https://developers.cloudflare.com/pages/configuration/serving-pages/)
+
+## Source and assets
+
+| Path | Purpose |
+| --- | --- |
+| `src/pages.mjs` | Public routes and page metadata |
+| `src/components.mjs` | Page layout, navigation, footer and shared components |
+| `src/home.mjs`, `src/products.mjs`, `src/resources.mjs` | Page content and product information |
+| `src/studio.mjs`, `src/demos.mjs` | Interactive CadAI model previews, the CadKit drawing and C# recipe, and video embeds |
+| `src/pricing.mjs` | Editable proposed USD plan prices, scopes and contact links |
+| `public/assets/site.css`, `public/assets/site.js` | Design tokens, responsive styling and progressive enhancement |
+| `public/assets/media/` | Replaceable concept images, recorded MP4 browser demos, WebP posters and captions |
+| `public/assets/fonts/` | Locally hosted Manrope, IBM Plex Sans and IBM Plex Mono, with their licenses |
+| `scripts/` | Static build, local HTTP preview and output checks |
+
+The two workflow videos capture the working browser simulations. The MP4s are silent and include WebVTT captions and nearby transcripts. When replacing them with validated native recordings, update the video, poster, captions, transcript and simulation label together. Keep published assets free of confidential engineering models, project code and customer data. The pricing page is a proposed launch model. Reconfirm amounts, terms and feature scope before publishing.
+
+## Future integrations
+
+- Publish validated API documentation as a separate generated artifact and link it from the documentation portal. Preserve the existing architecture and example anchors.
+- Extend the Downloads and Release Notes pages with a version record, platform compatibility, verified artifacts and checksums when distribution begins. Use a server-authorized download endpoint for restricted releases.
+- Keep account, licensing, activation, payments and support behind authenticated services when they are introduced. Static pages can link to those services, and private credentials and licensing rules belong on the server.
+- The contact page links to the founder’s existing LinkedIn profile. Add registration or support forms when a delivery endpoint, confirmation flow and privacy terms are ready.
+- The browser demos use prepared text and illustrative geometry. Native SOLIDWORKS validation takes place in the respective product projects.

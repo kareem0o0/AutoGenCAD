@@ -1,0 +1,98 @@
+export const domain = 'https://autogencad.com';
+
+export const icons = {
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  external: '<path d="M6 18 18 6M7 6h11v11"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  ai: '<path d="M12 2c.8 6.1 3.9 9.2 10 10-6.1.8-9.2 3.9-10 10-.8-6.1-3.9-9.2-10-10 6.1-.8 9.2-3.9 10-10Z"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M3 7l9 5v10"/>',
+  file: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  terminal: '<path d="m4 6 6 6-6 6m9 0h7"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  play: '<path d="m9 5 11 7-11 7z"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>'
+};
+export const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+export const mark = `<svg class="brand-mark" width="36" height="34" viewBox="0 0 38 36" aria-hidden="true"><path fill="currentColor" d="M19 1 37 33h-8L19 15 9 33H1Z"/><path fill="#af3d2a" d="m19 1 18 32h-8L15 8Z"/><path fill="currentColor" d="M13 30h12l3 5H10Z"/></svg>`;
+export const brand = `<a class="brand" href="/" aria-label="AutoGenCAD home">${mark}<span>AutoGen<strong>CAD</strong></span></a>`;
+export const escape = (value) => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+export const link = (url, label, type = 'secondary', glyph = 'arrow') =>
+  `<a class="button ${type}" href="${url}">${label}${glyph ? icon(glyph) : ''}</a>`;
+export const textLink = (url, label) => `<a class="text-link" href="${url}">${label}${icon('arrow')}</a>`;
+export const section = (label, title, description = '') => `<header class="section-head"><p class="kicker">${label}</p><h2>${title}</h2>${description ? `<p class="section-copy">${description}</p>` : ''}</header>`;
+export const badge = (label) => `<span class="badge"><span></span>${label}</span>`;
+export const image = (file, alt, options = {}) => `<img src="/assets/media/${file}.webp" alt="${alt}" width="${options.width ?? 1080}" height="${options.height ?? 608}" ${options.priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}>`;
+export const intro = (label, title, description, actions = '') => `<section class="page-intro"><div class="wrap"><p class="kicker">${label}</p><h1>${title}</h1><p class="lead">${description}</p>${actions && `<div class="actions">${actions}</div>`}</div></section>`;
+
+const groups = {
+  Products: [['/cadai/', 'CadAI'], ['/cadkit/', 'CadKit']],
+  Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Downloads'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/faq/', 'FAQ']],
+  Company: [['/about/', 'About'], ['/contact/', 'Contact'], ['/pricing/', 'Pricing'], ['/privacy/', 'Privacy']]
+};
+const navLink = (url, label, current) => `<a href="${url}"${url === current ? ' aria-current="page"' : ''}>${label}</a>`;
+const dropdown = (name, current) => `<details class="nav-dropdown"><summary${groups[name].some(([url]) => url === current) ? ' class="current-group"' : ''}>${name}${icon('down')}</summary><div class="dropdown-panel">${groups[name].map(([url, label]) => navLink(url, label, current)).join('')}</div></details>`;
+export const cta = (title = 'Bring us your CAD workflow.', description = 'Tell us what you build, where repetition slows you down, and what you would want to automate first.', url = '/contact/#early-access', label = 'Discuss early access') =>
+  `<section class="wrap cta-wrap"><div class="cta-block"><div><h2>${title}</h2><p>${description}</p></div>${link(url, label, 'primary')}</div></section>`;
+export const codeBlock = (label, source) => `<div class="code-panel"><div class="panel-bar"><span>${icon('terminal')}${label}</span><button class="copy-button" type="button" data-copy>${icon('copy')}<span>Copy</span></button></div><pre><code>${escape(source)}</code></pre><p class="sr-only" role="status" data-copy-status></p></div>`;
+
+export function layout(page, body) {
+  const title = page.path === '/' ? 'AutoGenCAD | Engineering automation for native CAD' : `${page.title} | AutoGenCAD`;
+  const url = domain + page.path;
+  const socialImage = domain + '/assets/media/' + (page.image ?? 'hero') + '.webp';
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>${escape(title)}</title>
+  <meta name="description" content="${escape(page.description)}">
+  ${page.path === '/404.html' ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AutoGenCAD">
+  <meta property="og:title" content="${escape(title)}">
+  <meta property="og:description" content="${escape(page.description)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${socialImage}">
+  <meta property="og:image:alt" content="AutoGenCAD mechanical concept artwork">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/assets/brand.svg">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script defer src="/assets/site.js"></script>
+</head>
+<body class="${page.theme ?? ''}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main navigation">
+    ${brand}
+    <button class="menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false">${icon('menu')}<span>Menu</span></button>
+    <div class="site-menu" id="site-menu">
+      ${dropdown('Products', page.path)}
+      ${navLink('/demo/', 'Demos', page.path)}
+      ${navLink('/solutions/', 'Solutions', page.path)}
+      ${navLink('/docs/', 'Docs', page.path)}
+      ${dropdown('Resources', page.path)}
+      ${navLink('/pricing/', 'Pricing', page.path)}
+      ${link('/contact/#early-access', 'Request early access', 'primary nav-cta', 'external')}
+    </div>
+  </nav>
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div class="footer-grid">
+    <div>${brand}<p>Engineering software for native CAD workflows.</p></div>
+    ${Object.entries(groups).map(([label, items]) => `<div><h2>${label}</h2>${items.map(([url, name]) => navLink(url, name, page.path)).join('')}</div>`).join('')}
+  </div>
+  <div class="footer-bottom"><small>© 2026 AutoGenCAD. Independent engineering software.</small><small>SOLIDWORKS is a trademark of its owner. AutoGenCAD is independent of Dassault Systèmes.</small></div>
+</div></footer>
+</body>
+</html>
+`;
+}
