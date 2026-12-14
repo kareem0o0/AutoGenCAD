@@ -157,66 +157,98 @@ ${intro('Contact', 'Tell us what you need to automate.', 'Share your SOLIDWORKS 
 const openRoles = [
   {
     id: 'role-sw-api',
+    number: '01',
     title: 'Senior C# / .NET SOLIDWORKS API Engineer',
-    team: 'Core Platform & Client Delivery',
-    type: 'Remote · Full-Time / Project',
-    summary: 'Architect and harden CadKit’s Geometry, Model, Assembly, and Free-Space Drawing Engines and deliver turnkey Desktop SOLIDWORKS automation systems for ETO manufacturers.',
-    skills: ['C# / .NET 10 & .NET Framework 4.8', 'SOLIDWORKS COM / Interop API', 'Algorithmic .SLDDRW Drawing Layout', 'IPC (Named Pipes / gRPC)']
+    team: 'Core Platform · CadKit & Delivery',
+    type: 'Remote · Full-Time or Project',
+    mission: 'Own the deterministic .NET engines behind AutoGenCAD’s custom SOLIDWORKS systems—from Geometry, Model, and Assembly automation to our algorithmic Free-Space Drawing Engine and PDM/ERP handoffs.',
+    responsibilities: [
+      'Harden the .NET Framework 4.8 Task Pane shim ↔ .NET 10 IPC architecture so add-ins run cleanly alongside PDM, CAM, and ERP plugins without CLR conflicts.',
+      'Advance CadKit’s hybrid Model Engine (Master-Model driving + programmatic topology) and algorithmic free-space .SLDDRW dimension collision avoidance.',
+      'Build turnkey Configure-to-Order SOLIDWORKS assemblies, automated validation checks, and PDM/ERP BOM exports for industrial ETO manufacturers.',
+      'Maintain clean COM RCW lifecycle management, SNL license safety, and annual SOLIDWORKS release compatibility.'
+    ],
+    requirements: [
+      'Proven production experience with C# / .NET and the SOLIDWORKS COM / Interop API (or SOLIDWORKS PDM Professional API).',
+      'Strong command of 3D coordinate geometry, rigid-body transforms, and drawing sheet-to-view coordinate math.',
+      'Disciplined software engineering habits: automated verification, clean abstractions, and maintainable architecture over fragile macros.'
+    ],
+    niceToHave: 'Experience migrating teams off DriveWorks or legacy VBA macros; ERP BOM integrations (Epicor, SAP, NetSuite, Dynamics).',
+    skills: ['C# / .NET 10 & .NET 4.8', 'SOLIDWORKS COM API', 'Free-Space .SLDDRW Layout', 'PDM Professional API', 'Named Pipes / gRPC IPC']
   },
   {
     id: 'role-cad-specialist',
-    title: 'Mechanical CAD Automation & Drawing Specialist (CSWP / CSWE)',
-    team: 'Client Engineering & Audits',
-    type: 'Remote · Full-Time / Contract',
-    summary: 'Lead 25-point client SOLIDWORKS hygiene audits, structure clean Master Models, codify ASME/ISO GD&T drafting conventions, and validate automated manufacturing packages.',
-    skills: ['Desktop SOLIDWORKS & Sheet Metal/Weldments', 'ASME Y14.5 / ISO GD&T Standards', 'ETO Product Rules & BOM Hygiene', 'DriveWorks / Design Table Experience']
+    number: '02',
+    title: 'Mechanical CAD Automation & Drawing Engineer (CSWP / CSWE)',
+    team: 'Client Engineering · Blueprint Audits',
+    type: 'Remote · Full-Time or Contract',
+    mission: 'Bridge factory-floor mechanical engineering reality and deterministic automation—auditing client SOLIDWORKS vaults, codifying tribal design rules, and verifying shop-ready manufacturing drawing packages.',
+    responsibilities: [
+      'Lead 25-point CAD & drawing hygiene audits during 2-week Automation Blueprint engagements across rotating equipment, conveyors, HVAC/AHUs, skids, and enclosures.',
+      'Restructure legacy SOLIDWORKS Master Models, mate references, configurations, and equation tables so assemblies rebuild cleanly across full parameter ranges.',
+      'Codify ASME Y14.5 / ISO GD&T detailing conventions, section/detail views, .DRWDOT templates, weld symbols, and BOM tables for automated drawing output.',
+      'Run Factory Acceptance Tests (FAT) against real historical manufacturing orders to verify tolerances, clearances, and shop readiness before release.'
+    ],
+    requirements: [
+      'Deep production mastery of Desktop SOLIDWORKS (CSWP/CSWE caliber), including complex assemblies, sheet metal/weldments, and fabrication drawings.',
+      'Hands-on background in Configure-to-Order or Engineer-to-Order industrial equipment manufacturing.',
+      'Ability to distill unwritten senior-engineer tribal rules into explicit parameter bounds, sizing formulas, and pass/fail validation gates.'
+    ],
+    niceToHave: 'Experience with SOLIDWORKS PDM Professional workflows, DriveWorks implementations, or C#/VBA CAD scripting.',
+    skills: ['Desktop SOLIDWORKS', 'ASME / ISO GD&T', 'Master-Model Hygiene', 'ETO Product Rules', 'Drawing Templates & BOMs']
   },
   {
     id: 'role-ai-systems',
-    title: 'AI Systems Engineer (Local-First LLMs & CAD Agents)',
-    team: 'CadAI Intelligence',
-    type: 'Remote · Full-Time / Project',
-    summary: 'Build CadAI’s private BYO-LLM / on-premise orchestration, unstructured RFQ PDF-to-parameter extraction, design-rule validation, and safe typed CadKit recipe generation.',
-    skills: ['Structured Tool-Calling & Agents', 'Local LLMs (vLLM / Ollama) & Private Azure', 'C# / Python Eval Harnesses', 'Human-in-the-Loop Safety Gates']
-  },
-  {
-    id: 'role-pdm-erp',
-    title: 'SOLIDWORKS PDM & ERP Integration Engineer',
-    team: 'Enterprise Systems',
-    type: 'Remote · Contract / Full-Time',
-    summary: 'Design reliable SOLIDWORKS PDM Professional API workflows, Data Card automation, serial numbering, and bi-directional ERP BOM handoffs (Epicor, SAP, NetSuite, Dynamics).',
-    skills: ['SOLIDWORKS PDM Professional API', 'SQL Server & REST/Webhook Middleware', 'ERP BOM / Revision Control', 'Enterprise Windows Deployment']
-  },
-  {
-    id: 'role-solutions-ae',
-    title: 'Technical Solutions Engineer / Founding Account Executive',
-    team: 'Industrial Go-To-Market',
-    type: 'Remote (US / EU / EMEA) · Full-Time / Commission',
-    summary: 'Partner with VP/Directors of Engineering at 25–250 person ETO manufacturers to run 15-minute technical teardowns, scope Blueprint Audits, and build SOLIDWORKS VAR alliances.',
-    skills: ['Mechanical / Manufacturing Background', 'B2B ETO / CAD / CPQ Sales', 'ROI Scoping & Proposal Delivery', 'SOLIDWORKS Ecosystem Fluency']
-  },
-  {
-    id: 'role-general',
-    title: 'General Application — Engineering & Computational Geometry',
-    team: 'AutoGenCAD Talent Network',
-    type: 'Remote · Full-Time / Contract / Advisory',
-    summary: 'Don’t see your exact title listed? If you have deep expertise in 3D computational geometry, CAD kernels, industrial automation, or .NET desktop engineering, we want to hear from you.',
-    skills: ['Computational Geometry / B-Rep', 'CAD/CAM/CAE Automation', 'High-Ownership Engineering', 'Clear Technical Writing']
+    number: '03',
+    title: 'AI Systems & Industrial Solutions Engineer',
+    team: 'CadAI Intelligence · Private Deployments',
+    type: 'Remote · Full-Time or Project',
+    mission: 'Build CadAI’s local-first, human-reviewed engineering intelligence layer—translating unstructured RFQs and company design rules into verified CadKit operations—while helping technical buyers scope private deployments.',
+    responsibilities: [
+      'Architect BYO-LLM and on-premise model orchestration (local vLLM/Ollama, private Azure OpenAI, Zero-Data-Retention endpoints) with strict zero-cloud-CAD privacy.',
+      'Build schema-constrained extraction pipelines turning customer RFQ PDFs, spec sheets, and change requests into validated CadKit parameter payloads.',
+      'Implement typed execution boundaries, mandatory plan/diff review gates, engineering memory, and evaluation harnesses that prevent geometric hallucinations.',
+      'Partner on 15-minute technical teardowns with Engineering Directors to scope high-ROI CadAI + CadKit pilot workflows.'
+    ],
+    requirements: [
+      'Strong applied engineering in C# or Python building structured tool-calling agents, eval suites, and reliable production LLM pipelines.',
+      'Solid understanding of enterprise security, private/local LLM hosting, and combining probabilistic intake with deterministic execution.',
+      'Genuine technical interest in mechanical engineering, CAD systems, and solving real manufacturing bottlenecks.'
+    ],
+    niceToHave: 'Exposure to CAD APIs, computational geometry, industrial B2B solutions engineering, or manufacturing software.',
+    skills: ['C# / Python Agents', 'Local LLMs (vLLM / Ollama)', 'Private Azure / ZDR APIs', 'Eval Harnesses', 'Human-in-the-Loop Safety']
   }
 ];
 
 export const careers = `
-${intro('Careers', 'Build deterministic software for real factories.', 'AutoGenCAD is building a focused, remote-first engineering team at the intersection of Desktop SOLIDWORKS automation, algorithmic 2D drafting, and private industrial AI. Apply directly below—no recruiter maze.', link('#apply-form','Submit an application','primary') + link('#open-positions','View open positions','plain'))}
+${intro('Careers', 'Build deterministic software for real factories.', 'AutoGenCAD is building a focused, remote-first engineering team at the intersection of Desktop SOLIDWORKS automation, algorithmic 2D drafting, and private industrial AI. We are currently focused on three core founding roles—apply directly below.', link('#open-positions','Explore the 3 roles','primary') + link('#apply-form','Jump to application','plain'))}
 
 <section class="band" id="open-positions"><div class="wrap">
-  ${section('Open positions','Key roles we are hiring and pipelining for.','We work with high-ownership engineers and industrial specialists across both project engagements and long-term core roles. Select any position to pre-fill the application below.')}
-  <div class="roles-grid">
-    ${openRoles.map(role => `<article class="role-card" id="${role.id}">
-      <div class="role-meta"><span>${role.team}</span><span>${role.type}</span></div>
-      <h3>${role.title}</h3>
-      <p>${role.summary}</p>
-      <ul class="role-tags">${role.skills.map(s => `<li>${s}</li>`).join('')}</ul>
-      <div class="actions"><a class="button secondary" href="#apply-form" data-select-option="${role.title}">Apply for this role ${icon('arrow')}</a></div>
+  ${section('Open positions (3)','Three focused founding roles.','We keep our team small, senior, and high-ownership—hiring across both project engagements and long-term core roles. Select any position below to pre-fill your application.')}
+  <div class="roles-stack">
+    ${openRoles.map(role => `<article class="role-card role-detailed" id="${role.id}">
+      <header class="role-header">
+        <div>
+          <div class="role-meta"><span>${role.number} · ${role.team}</span><span>${role.type}</span></div>
+          <h3>${role.title}</h3>
+          <p class="role-mission">${role.mission}</p>
+        </div>
+        <a class="button primary" href="#apply-form" data-select-option="${role.title}">Apply for this role ${icon('arrow')}</a>
+      </header>
+      <div class="role-columns">
+        <div>
+          <h4>What you’ll build &amp; own</h4>
+          <ul class="role-list">${role.responsibilities.map(item => `<li>${item}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <h4>What we look for</h4>
+          <ul class="role-list">${role.requirements.map(item => `<li>${item}</li>`).join('')}</ul>
+          <p class="role-bonus"><strong>Nice to have:</strong> ${role.niceToHave}</p>
+        </div>
+      </div>
+      <footer class="role-footer">
+        <ul class="role-tags">${role.skills.map(s => `<li>${s}</li>`).join('')}</ul>
+      </footer>
     </article>`).join('')}
   </div>
 </div></section>
