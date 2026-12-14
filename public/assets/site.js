@@ -162,32 +162,42 @@
   const pointerMedia = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const formatCoord = (val) => (val >= 0 ? '+' : '-') + Math.abs(val).toFixed(1).padStart(5, '0');
 
-  // 1. Blueprint Drafting Fields (illuminated drafting grid tracking mouse across hero & page intros)
-  for (const field of document.querySelectorAll('[data-cad-field]')) {
-    let raf = 0;
-    let lx = 0;
-    let ly = 0;
-    const commit = () => {
-      raf = 0;
-      field.style.setProperty('--gx', lx + 'px');
-      field.style.setProperty('--gy', ly + 'px');
-    };
-    field.addEventListener('pointerenter', event => {
-      if (!pointerMedia.matches || event.pointerType === 'touch') return;
-      field.classList.add('is-tracking');
-    }, { passive: true });
-    field.addEventListener('pointermove', event => {
-      if (!pointerMedia.matches || event.pointerType === 'touch') return;
-      const rect = field.getBoundingClientRect();
-      lx = event.clientX - rect.left;
-      ly = event.clientY - rect.top;
-      if (!field.classList.contains('is-tracking')) field.classList.add('is-tracking');
-      if (!raf) raf = requestAnimationFrame(commit);
-    }, { passive: true });
-    field.addEventListener('pointerleave', () => {
-      field.classList.remove('is-tracking');
-    }, { passive: true });
-  }
+  // 1. Blueprint Drafting Fields across EVERY light section on the page (unified single listener)
+  const FIELD_SELECTOR = '[data-cad-field], .band, .feature-section, .solution-strip, .pricing-section, .trust-strip, .cta-wrap';
+  let activeField = null;
+  let fieldRaf = 0;
+  let fieldClientX = 0;
+  let fieldClientY = 0;
+  let fieldTarget = null;
+
+  const commitField = () => {
+    fieldRaf = 0;
+    const nextField = fieldTarget && fieldTarget.closest ? fieldTarget.closest(FIELD_SELECTOR) : null;
+    if (activeField && activeField !== nextField) {
+      activeField.classList.remove('is-tracking');
+    }
+    activeField = nextField;
+    if (!activeField) return;
+    const rect = activeField.getBoundingClientRect();
+    activeField.style.setProperty('--gx', (fieldClientX - rect.left).toFixed(1) + 'px');
+    activeField.style.setProperty('--gy', (fieldClientY - rect.top).toFixed(1) + 'px');
+    activeField.classList.add('is-tracking');
+  };
+
+  document.addEventListener('pointermove', event => {
+    if (!pointerMedia.matches || event.pointerType === 'touch') return;
+    fieldClientX = event.clientX;
+    fieldClientY = event.clientY;
+    fieldTarget = event.target;
+    if (!fieldRaf) fieldRaf = requestAnimationFrame(commitField);
+  }, { passive: true });
+
+  document.addEventListener('pointerleave', () => {
+    if (activeField) {
+      activeField.classList.remove('is-tracking');
+      activeField = null;
+    }
+  }, { passive: true });
 
   // 2. Hero CAD Stage: damped orthogonal crosshairs + live millimeter coordinate telemetry + bezel glow
   for (const stage of document.querySelectorAll('[data-cad-stage]')) {
@@ -338,6 +348,559 @@
       btn.style.removeProperty('--mag-y');
     }, { passive: true });
   }
+
+  // 6. Empty-Space Interactive Mechanical Part Spawner (click -> drop; hold -> inflate balloon -> drop; drag -> cancel for text copy)
+  (() => {
+    const BLOCKED_SELECTOR = [
+      'a', 'button', 'input', 'select', 'textarea', 'label', 'summary', 'details',
+      'video', 'audio', 'code', 'pre', 'table', '[role="button"]', '[role="tab"]',
+      '.site-header', '.site-footer', '.cad-stage', '.intake-form', '.roi-panel',
+      '.tabs', '.code-panel', '.accordion', '.dropdown-panel', '.film', '.plan',
+      '.role-row', '.role-sidebar', '.application-grid article', '.surface',
+      '.trust-grid > div', '.upload-dropzone', '.cta-block'
+    ].join(',');
+
+    const PART_KINDS = ['gear', 'flange', 'bearing', 'hexNut', 'spacer', 'plate', 'coupling', 'pulley'];
+    const HOLD_DELAY_MS = 140;
+    const HOLD_FULL_SEC = 1.35;
+    const DRAG_CANCEL_PX = 6;
+    const BASE_RADIUS = 23;
+    const GRAVITY = 1160;
+    const MAX_PARTS = 28;
+
+    let canvas = null;
+    let ctx = null;
+    let dpr = 1;
+    let cw = 0;
+    let ch = 0;
+    let raf = 0;
+    let lastTs = 0;
+    let lastKind = '';
+    const parts = [];
+    const rings = [];
+    let pending = null;
+
+    const isKitTheme = () => document.body.classList.contains('theme-kit');
+    const accentHex = () => (isKitTheme() ? '#2c5d4e' : '#a73a29');
+
+    function ensureCanvas() {
+      if (canvas) return;
+      canvas = document.createElement('canvas');
+      canvas.className = 'cad-parts-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(canvas);
+      ctx = canvas.getContext('2d');
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+    }
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function pickKind() {
+      let kind = PART_KINDS[Math.floor(Math.random() * PART_KINDS.length)];
+      if (kind === lastKind) {
+        kind = PART_KINDS[(PART_KINDS.indexOf(kind) + 1 + Math.floor(Math.random() * (PART_KINDS.length - 1))) % PART_KINDS.length];
+      }
+      lastKind = kind;
+      return kind;
+    }
+
+    function pickFinish(kind) {
+      if (kind === 'spacer' || kind === 'bearing') {
+        return { fill: '#e5cfad', shade: '#c5a273', stroke: '#4d3a24', bore: '#f8f7f2' };
+      }
+      if (kind === 'flange' || kind === 'coupling') {
+        return { fill: '#d6dfd9', shade: '#a4b5ac', stroke: '#2c3d37', bore: '#f8f7f2' };
+      }
+      return { fill: '#e1e5e1', shade: '#b3bdb7', stroke: '#26302d', bore: '#f8f7f2' };
+    }
+
+    function spawnRing(x, y, startR, endR) {
+      rings.push({ x, y, r: startR, endR, alpha: 0.72, color: accentHex() });
+    }
+
+    function createPart(x, y, state) {
+      const kind = pickKind();
+      const finish = pickFinish(kind);
+      const part = {
+        kind,
+        finish,
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 180,
+        vy: -(135 + Math.random() * 115),
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 5.2,
+        scale: state === 'inflating' ? 0.58 : 1.0,
+        state,
+        holdTime: 0,
+        alpha: 1,
+        teeth: kind === 'gear' ? (10 + Math.floor(Math.random() * 4)) : 16
+      };
+      parts.push(part);
+      if (parts.length > MAX_PARTS) parts.shift();
+      return part;
+    }
+
+    function drawCenterlines(c, r, color) {
+      c.save();
+      c.strokeStyle = color;
+      c.globalAlpha *= 0.45;
+      c.lineWidth = 0.85;
+      c.setLineDash([3.5, 3]);
+      c.beginPath();
+      c.moveTo(-r * 1.12, 0);
+      c.lineTo(r * 1.12, 0);
+      c.moveTo(0, -r * 1.12);
+      c.lineTo(0, r * 1.12);
+      c.stroke();
+      c.restore();
+    }
+
+    function drawPartShape(c, part) {
+      const r = BASE_RADIUS;
+      const { fill, shade, stroke } = part.finish;
+      const accent = accentHex();
+      const grad = c.createLinearGradient(-r, -r, r, r);
+      grad.addColorStop(0, fill);
+      grad.addColorStop(1, shade);
+
+      c.fillStyle = grad;
+      c.strokeStyle = stroke;
+      c.lineWidth = 1.45;
+      c.lineJoin = 'round';
+
+      if (part.kind === 'gear') {
+        const n = part.teeth;
+        const ro = r * 1.04;
+        const ri = r * 0.8;
+        c.beginPath();
+        for (let i = 0; i < n; i++) {
+          const a0 = (i / n) * Math.PI * 2;
+          const step = (Math.PI * 2) / n;
+          c.lineTo(Math.cos(a0) * ri, Math.sin(a0) * ri);
+          c.lineTo(Math.cos(a0 + step * 0.18) * ro, Math.sin(a0 + step * 0.18) * ro);
+          c.lineTo(Math.cos(a0 + step * 0.46) * ro, Math.sin(a0 + step * 0.46) * ro);
+          c.lineTo(Math.cos(a0 + step * 0.64) * ri, Math.sin(a0 + step * 0.64) * ri);
+        }
+        c.closePath();
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2 + Math.PI / 4;
+          const hx = Math.cos(a) * r * 0.54;
+          const hy = Math.sin(a) * r * 0.54;
+          c.moveTo(hx + r * 0.14, hy);
+          c.arc(hx, hy, r * 0.14, 0, Math.PI * 2);
+        }
+        c.moveTo(r * 0.27, 0);
+        c.arc(0, 0, r * 0.27, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+
+        // Keyway notch + dashed pitch circle
+        c.save();
+        c.strokeStyle = accent;
+        c.setLineDash([3, 2.5]);
+        c.lineWidth = 0.9;
+        c.beginPath();
+        c.arc(0, 0, r * 0.91, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+        c.strokeRect(-r * 0.075, -r * 0.35, r * 0.15, r * 0.1);
+      } else if (part.kind === 'flange') {
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const hx = Math.cos(a) * r * 0.76;
+          const hy = Math.sin(a) * r * 0.76;
+          c.moveTo(hx + r * 0.115, hy);
+          c.arc(hx, hy, r * 0.115, 0, Math.PI * 2);
+        }
+        c.moveTo(r * 0.34, 0);
+        c.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+
+        c.beginPath();
+        c.arc(0, 0, r * 0.52, 0, Math.PI * 2);
+        c.stroke();
+
+        // Dashed bolt circle
+        c.save();
+        c.strokeStyle = accent;
+        c.setLineDash([3, 2.5]);
+        c.lineWidth = 0.9;
+        c.beginPath();
+        c.arc(0, 0, r * 0.76, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      } else if (part.kind === 'bearing') {
+        // Outer race ring (transparent center)
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.moveTo(r * 0.8, 0);
+        c.arc(0, 0, r * 0.8, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+
+        // Race cage ring
+        c.save();
+        c.fillStyle = '#394643';
+        c.beginPath();
+        c.arc(0, 0, r * 0.8, 0, Math.PI * 2);
+        c.moveTo(r * 0.5, 0);
+        c.arc(0, 0, r * 0.5, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.restore();
+
+        // 8 metallic rolling balls
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          const bx = Math.cos(a) * r * 0.65;
+          const by = Math.sin(a) * r * 0.65;
+          c.fillStyle = '#eef2ef';
+          c.beginPath();
+          c.arc(bx, by, r * 0.145, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        }
+
+        // Inner race ring (transparent bore)
+        c.fillStyle = grad;
+        c.beginPath();
+        c.arc(0, 0, r * 0.5, 0, Math.PI * 2);
+        c.moveTo(r * 0.3, 0);
+        c.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+      } else if (part.kind === 'hexNut') {
+        c.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) c.moveTo(px, py);
+          else c.lineTo(px, py);
+        }
+        c.closePath();
+        c.moveTo(r * 0.4, 0);
+        c.arc(0, 0, r * 0.4, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+
+        // Chamfer ring
+        c.beginPath();
+        c.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+        c.stroke();
+
+        // ISO thread dashed arc
+        c.save();
+        c.strokeStyle = accent;
+        c.setLineDash([3, 2.5]);
+        c.lineWidth = 1.05;
+        c.beginPath();
+        c.arc(0, 0, r * 0.52, -0.4, Math.PI * 1.45);
+        c.stroke();
+        c.restore();
+      } else if (part.kind === 'spacer') {
+        c.beginPath();
+        c.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+        c.moveTo(r * 0.44, 0);
+        c.arc(0, 0, r * 0.44, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+
+        c.beginPath();
+        c.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+        c.stroke();
+        drawCenterlines(c, r, accent);
+      } else if (part.kind === 'plate') {
+        const w = r * 1.72;
+        const h = r * 1.24;
+        const rad = r * 0.24;
+        const hx = w * 0.34;
+        const hy = h * 0.29;
+        c.beginPath();
+        c.roundRect(-w / 2, -h / 2, w, h, rad);
+        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          c.moveTo(sx * hx + r * 0.11, sy * hy);
+          c.arc(sx * hx, sy * hy, r * 0.11, 0, Math.PI * 2);
+        }
+        c.moveTo(r * 0.3, 0);
+        c.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+        drawCenterlines(c, r * 0.9, accent);
+      } else if (part.kind === 'coupling') {
+        c.beginPath();
+        c.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+        for (const a of [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) {
+          const bx = Math.cos(a) * r * 0.66;
+          const by = Math.sin(a) * r * 0.66;
+          c.moveTo(bx + r * 0.13, by);
+          c.arc(bx, by, r * 0.13, 0, Math.PI * 2);
+        }
+        c.moveTo(r * 0.36, 0);
+        c.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+
+        // Clamp split slot line
+        c.beginPath();
+        c.moveTo(0, r * 0.36);
+        c.lineTo(0, r * 0.96);
+        c.stroke();
+        drawCenterlines(c, r, accent);
+      } else {
+        // Timing pulley with transparent spoked slots & hub bore
+        const n = 16;
+        c.beginPath();
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          const step = (Math.PI * 2) / n;
+          c.lineTo(Math.cos(a) * r * 0.87, Math.sin(a) * r * 0.87);
+          c.lineTo(Math.cos(a + step * 0.25) * r * 1.02, Math.sin(a + step * 0.25) * r * 1.02);
+          c.lineTo(Math.cos(a + step * 0.65) * r * 1.02, Math.sin(a + step * 0.65) * r * 1.02);
+        }
+        c.closePath();
+        for (let i = 0; i < 3; i++) {
+          const a0 = (i * Math.PI * 2) / 3 + 0.18;
+          const a1 = a0 + 1.35;
+          c.moveTo(Math.cos(a0) * r * 0.64, Math.sin(a0) * r * 0.64);
+          c.arc(0, 0, r * 0.64, a0, a1);
+          c.arc(0, 0, r * 0.36, a1, a0, true);
+          c.closePath();
+        }
+        c.moveTo(r * 0.2, 0);
+        c.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+
+        c.beginPath();
+        c.arc(0, 0, r * 0.76, 0, Math.PI * 2);
+        c.stroke();
+      }
+    }
+
+    function drawInflateHud(c, part) {
+      const accent = accentHex();
+      const ringR = BASE_RADIUS * part.scale + 11;
+      const diamMm = Math.round(part.scale * 48);
+      c.save();
+      c.translate(part.x, part.y);
+      c.strokeStyle = accent;
+      c.lineWidth = 1.1;
+      c.globalAlpha = 0.72;
+      c.setLineDash([4, 3]);
+      c.beginPath();
+      c.arc(0, 0, ringR, 0, Math.PI * 2);
+      c.stroke();
+      c.setLineDash([]);
+
+      // 4 drafting reticle ticks
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        c.beginPath();
+        c.moveTo(Math.cos(a) * (ringR - 4), Math.sin(a) * (ringR - 4));
+        c.lineTo(Math.cos(a) * (ringR + 5), Math.sin(a) * (ringR + 5));
+        c.stroke();
+      }
+
+      // Live millimeter callout tag
+      c.font = '500 11px "Plex Mono", ui-monospace, monospace';
+      const label = `Ø ${diamMm} mm`;
+      const tw = c.measureText(label).width;
+      const lx = ringR * 0.72 + 8;
+      const ly = -ringR * 0.72 - 6;
+      c.fillStyle = 'rgba(248, 247, 242, 0.92)';
+      c.beginPath();
+      c.roundRect(lx - 5, ly - 11, tw + 10, 17, 4);
+      c.fill();
+      c.strokeStyle = accent;
+      c.lineWidth = 0.9;
+      c.stroke();
+      c.fillStyle = accent;
+      c.fillText(label, lx, ly + 1.5);
+      c.restore();
+    }
+
+    function releaseInflatingPart(part, poppedAtMax) {
+      part.state = 'falling';
+      part.vx = (Math.random() - 0.5) * (poppedAtMax ? 120 : 150);
+      part.vy = poppedAtMax ? -(115 + Math.random() * 55) : -(95 + Math.random() * 70);
+      part.vr = (Math.random() - 0.5) * (poppedAtMax ? 3.2 : 4.6);
+      spawnRing(part.x, part.y, BASE_RADIUS * part.scale * 0.85, BASE_RADIUS * part.scale * 1.65);
+    }
+
+    function step(ts) {
+      raf = 0;
+      if (!ctx) return;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      // Activate balloon inflation if the user held still past HOLD_DELAY_MS
+      if (pending && !pending.cancelled && !pending.releasedByMax && !pending.part && ts - pending.startTime >= HOLD_DELAY_MS) {
+        if (window.getSelection && window.getSelection().toString().trim().length > 0) {
+          pending.cancelled = true;
+        } else {
+          pending.part = createPart(pending.x, pending.y, 'inflating');
+          spawnRing(pending.x, pending.y, 10, 34);
+        }
+      }
+
+      ctx.clearRect(0, 0, cw, ch);
+
+      // Update & render expanding blueprint rings
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const ring = rings[i];
+        ring.r += (ring.endR - ring.r) * Math.min(1, dt * 11);
+        ring.alpha -= dt * 2.1;
+        if (ring.alpha <= 0.02) {
+          rings.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = ring.color;
+        ctx.globalAlpha = ring.alpha;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Update & render mechanical parts
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        if (p.state === 'inflating') {
+          p.holdTime += dt;
+          const progress = Math.min(1, p.holdTime / HOLD_FULL_SEC);
+          const baseScale = 0.58 + 2.22 * (1 - Math.pow(1 - progress, 1.45));
+          const pulse = 1 + Math.sin(p.holdTime * 16) * 0.024 * progress;
+          p.scale = baseScale * pulse;
+          p.rot += dt * (0.9 + progress * 1.4);
+
+          if (progress >= 1) {
+            p.scale = 2.8;
+            releaseInflatingPart(p, true);
+            if (pending && pending.part === p) {
+              pending.releasedByMax = true;
+              pending.part = null;
+            }
+          }
+        } else {
+          p.vy += GRAVITY * dt;
+          p.vx *= Math.pow(0.985, dt * 60);
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+          if (p.y > ch + BASE_RADIUS * p.scale + 90) {
+            parts.splice(i, 1);
+            continue;
+          }
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(p.scale, p.scale);
+        ctx.shadowColor = 'rgba(20, 30, 26, 0.16)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 5;
+        drawPartShape(ctx, p);
+        ctx.restore();
+
+        if (p.state === 'inflating') {
+          drawInflateHud(ctx, p);
+        }
+      }
+
+      const keepRunning = parts.length > 0 || rings.length > 0 || (pending && !pending.cancelled && !pending.releasedByMax);
+      if (keepRunning) {
+        raf = requestAnimationFrame(step);
+      } else {
+        lastTs = 0;
+      }
+    }
+
+    function startLoop() {
+      ensureCanvas();
+      if (!raf) {
+        lastTs = performance.now();
+        raf = requestAnimationFrame(step);
+      }
+    }
+
+    function cancelPending() {
+      if (!pending) return;
+      pending.cancelled = true;
+      if (pending.part) {
+        const idx = parts.indexOf(pending.part);
+        if (idx >= 0) parts.splice(idx, 1);
+        pending.part = null;
+      }
+    }
+
+    document.addEventListener('pointerdown', event => {
+      if (!pointerMedia.matches || event.pointerType !== 'mouse' || event.button !== 0) return;
+      if (event.detail > 1) return; // Never trigger on double/triple-click text selection
+      if (event.target && event.target.closest && event.target.closest(BLOCKED_SELECTOR)) return;
+
+      pending = {
+        x: event.clientX,
+        y: event.clientY,
+        startTime: performance.now(),
+        part: null,
+        cancelled: false,
+        releasedByMax: false
+      };
+      startLoop();
+    }, { passive: true });
+
+    document.addEventListener('pointermove', event => {
+      if (!pending || pending.cancelled || pending.releasedByMax) return;
+      if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) > DRAG_CANCEL_PX) {
+        // User dragged away (e.g., selecting text to copy) — cancel cleanly
+        cancelPending();
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerup', event => {
+      if (!pending) return;
+      const state = pending;
+      pending = null;
+      if (state.cancelled || state.releasedByMax) return;
+      if (Math.hypot(event.clientX - state.x, event.clientY - state.y) > DRAG_CANCEL_PX) return;
+      if (window.getSelection && window.getSelection().toString().trim().length > 0) return;
+
+      if (state.part) {
+        // Released during balloon inflation — drop at current size
+        releaseInflatingPart(state.part, false);
+        startLoop();
+      } else {
+        // Crisp single click in empty space — spawn standard mechanical part and drop
+        ensureCanvas();
+        createPart(state.x, state.y, 'falling');
+        spawnRing(state.x, state.y, 8, 36);
+        startLoop();
+      }
+    }, { passive: true });
+
+    document.addEventListener('mousedown', event => {
+      if (event.detail > 1) cancelPending(); // PointerEvent.detail is 0 in browsers; catch double/triple-click here
+    }, { passive: true });
+
+    document.addEventListener('pointercancel', cancelPending, { passive: true });
+    window.addEventListener('blur', cancelPending, { passive: true });
+  })();
 
   // Pricing Founding vs Standard toggle
   for (const pricing of document.querySelectorAll('[data-pricing]')) {

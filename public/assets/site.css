@@ -95,13 +95,16 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
 .menu-toggle{display:none}
 .nav-cta{min-height:38px;padding:.5rem .76rem}
 
-/* CAD Blueprint Drafting Field */
-[data-cad-field]{position:relative;isolation:isolate;overflow:clip}
-[data-cad-field]>.wrap{position:relative;z-index:1}
-[data-cad-field]::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(53,75,67,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(53,75,67,.055) 1px,transparent 1px);background-size:32px 32px;opacity:.55}
-[data-cad-field]::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(167,58,41,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(167,58,41,.18) 1px,transparent 1px),radial-gradient(280px circle at var(--gx,-999px) var(--gy,-999px),var(--accent-soft),transparent 72%);background-size:32px 32px,32px 32px,100% 100%;-webkit-mask-image:radial-gradient(280px circle at var(--gx,-999px) var(--gy,-999px),#000 0%,rgba(0,0,0,.45) 48%,transparent 75%);mask-image:radial-gradient(280px circle at var(--gx,-999px) var(--gy,-999px),#000 0%,rgba(0,0,0,.45) 48%,transparent 75%);opacity:0;transition:opacity .32s ease}
-.theme-kit [data-cad-field]::after{background-image:linear-gradient(rgba(44,93,78,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(44,93,78,.22) 1px,transparent 1px),radial-gradient(280px circle at var(--gx,-999px) var(--gy,-999px),var(--accent-soft),transparent 72%)}
-[data-cad-field].is-tracking::after{opacity:1}
+/* CAD Blueprint Drafting Field — active across every light page section & empty canvas */
+[data-cad-field],.band,.feature-section,.solution-strip,.pricing-section,.cta-wrap,.trust-strip{position:relative;isolation:isolate;overflow:clip}
+[data-cad-field]>.wrap,.band>.wrap,.feature-section>.wrap,.solution-strip>.wrap,.pricing-section>.wrap,.cta-wrap>.cta-block,.trust-strip>.wrap{position:relative;z-index:1}
+[data-cad-field]::before,.band::before,.feature-section::before,.solution-strip::before,.pricing-section::before,.cta-wrap::before,.trust-strip::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(53,75,67,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(53,75,67,.05) 1px,transparent 1px);background-size:32px 32px;opacity:.52}
+[data-cad-field]::after,.band::after,.feature-section::after,.solution-strip::after,.pricing-section::after,.cta-wrap::after,.trust-strip::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(167,58,41,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(167,58,41,.18) 1px,transparent 1px),radial-gradient(280px circle at var(--gx,-999px) var(--gy,-999px),var(--accent-soft),transparent 72%);background-size:32px 32px,32px 32px,100% 100%;-webkit-mask-image:radial-gradient(280px circle at var(--gx,-999px) var(--gy,-999px),#000 0%,rgba(0,0,0,.45) 48%,transparent 75%);mask-image:radial-gradient(280px circle at var(--gx,-999px) var(--gy,-999px),#000 0%,rgba(0,0,0,.45) 48%,transparent 75%);opacity:0;transition:opacity .3s ease}
+.theme-kit [data-cad-field]::after,.theme-kit .band::after,.theme-kit .feature-section::after,.theme-kit .solution-strip::after,.theme-kit .pricing-section::after,.theme-kit .cta-wrap::after,.theme-kit .trust-strip::after{background-image:linear-gradient(rgba(44,93,78,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(44,93,78,.22) 1px,transparent 1px),radial-gradient(280px circle at var(--gx,-999px) var(--gy,-999px),var(--accent-soft),transparent 72%)}
+[data-cad-field].is-tracking::after,.band.is-tracking::after,.feature-section.is-tracking::after,.solution-strip.is-tracking::after,.pricing-section.is-tracking::after,.cta-wrap.is-tracking::after,.trust-strip.is-tracking::after{opacity:1}
+
+/* Interactive Falling Mechanical Parts Canvas Layer */
+.cad-parts-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 
 .home-lead{padding:clamp(2.4rem,5.25vw,5.15rem) 0 2.05rem}
 .home-head{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);gap:2rem;align-items:end;margin-bottom:clamp(1.8rem,3.7vw,3.1rem)}
@@ -497,7 +500,7 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
   .pricing-controls>p{font-size:.62rem}
 }
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){
-  [data-cad-field]::after,.cad-axis-x,.cad-axis-y,.cad-stage-body::before,[data-tilt]::after,[data-card-light]::after,.button.primary::after{display:none!important}
+  [data-cad-field]::after,.band::after,.feature-section::after,.solution-strip::after,.pricing-section::after,.cta-wrap::after,.trust-strip::after,.cad-axis-x,.cad-axis-y,.cad-stage-body::before,[data-tilt]::after,[data-card-light]::after,.button.primary::after,.cad-parts-canvas{display:none!important}
   [data-tilt],.button.primary{transform:none!important}
 }
 @media(prefers-reduced-motion:reduce){
