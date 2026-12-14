@@ -320,7 +320,7 @@ export const privacy = `
 ${intro('Privacy', 'Website privacy.', 'How this website, its interactive tools, and its inquiry and career forms handle information.')}
 <section class="band"><div class="wrap reading">
   <h2>Website and browser tools</h2><p>This website has no account registration, checkout, advertising trackers, or third-party analytics cookies. Interactive CAD simulations and the ROI estimator run 100% locally in your browser and transmit zero engineering inputs.</p>
-  <h2>Contact inquiries &amp; career applications</h2><p>When you submit the <a href="/contact/">Contact</a> or <a href="/careers/">Careers</a> form, your message is processed server-side via Cloudflare Pages Functions solely to deliver it to the AutoGenCAD team and reply to your request. We do not sell, rent, or share submitted information with third-party marketers.</p>
+  <h2>Contact inquiries &amp; career applications</h2><p>When you submit the <a href="/contact/">Contact</a> or <a href="/careers/">Careers</a> form, your message is relayed via Web3Forms solely to deliver it to the AutoGenCAD team and reply to your request. We do not sell, rent, or share submitted information with third-party marketers.</p>
   <h2>Hosting &amp; commercial confidentiality</h2><p>Cloudflare Pages hosts this website and may process standard network metadata to deliver and protect the site. All client Blueprint Audits, CAD reviews, and automation builds are governed by mutual Non-Disclosure Agreements (NDAs). Review our <a href="/security/">Security &amp; IP page</a>.</p>
 </div></section>`;
 

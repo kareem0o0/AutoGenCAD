@@ -272,6 +272,8 @@
     });
   }
 
+  const WEB3FORMS_PUBLIC_KEY = 'afbcd96e-3ec4-414e-850e-d43ed5e86509';
+
   for (const form of document.querySelectorAll('[data-intake-form]')) {
     const startedInput = form.querySelector('input[name="startedAt"]');
     const select = form.querySelector('[data-topic-select]');
@@ -302,29 +304,83 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
+      const raw = Object.fromEntries(new FormData(form).entries());
+
+      // Silent honeypot check
+      if (String(raw.website || '').trim().length > 0) {
+        status.hidden = false;
+        status.className = 'form-status is-ok';
+        status.textContent = 'Thank you. Your submission has been received.';
+        form.reset();
+        return;
+      }
+
+      const started = Number(raw.startedAt || 0);
+      if (started > 0 && Date.now() - started < 1200) {
+        status.hidden = false;
+        status.className = 'form-status is-err';
+        status.textContent = 'Please review your message and submit again.';
+        return;
+      }
+
       const defaultHtml = btn.innerHTML;
       btn.disabled = true;
       btn.textContent = 'Sending…';
       status.hidden = true;
       status.className = 'form-status';
 
+      const isCareers = raw.formType === 'careers';
+      const subject = isCareers
+        ? `[AutoGenCAD Careers] ${raw.role || 'General Application'} — ${raw.name}`
+        : `[AutoGenCAD Inquiry] ${raw.topic || 'General Inquiry'} — ${raw.company || raw.name}`;
+
+      const payload = isCareers
+        ? {
+            access_key: WEB3FORMS_PUBLIC_KEY,
+            subject,
+            from_name: 'AutoGenCAD Careers',
+            replyto: raw.email,
+            Submission_Type: 'Career Application',
+            Position: raw.role || 'General Application',
+            Applicant_Name: raw.name,
+            Email: raw.email,
+            Location_TimeZone: raw.location || 'Not provided',
+            Engagement_Preference: raw.availability || 'Not specified',
+            Portfolio_URL: raw.portfolio || 'Not provided',
+            Experience_Summary: raw.message
+          }
+        : {
+            access_key: WEB3FORMS_PUBLIC_KEY,
+            subject,
+            from_name: 'AutoGenCAD Website',
+            replyto: raw.email,
+            Submission_Type: 'Client / Partner Inquiry',
+            Inquiry_Topic: raw.topic || 'General Inquiry',
+            Contact_Name: raw.name,
+            Email: raw.email,
+            Company_Role: raw.company || 'Not provided',
+            SOLIDWORKS_Environment: raw.cadEnvironment || 'Not specified',
+            Project_Details: raw.message
+          };
+
       try {
-        const payload = Object.fromEntries(new FormData(form).entries());
-        const res = await fetch(form.action, {
+        const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload)
         });
         const data = await res.json().catch(() => ({}));
         status.hidden = false;
-        if (res.ok && data.ok) {
+        if (res.ok && data.success) {
           status.classList.add('is-ok');
-          status.textContent = data.message || 'Thank you. Your submission has been received.';
+          status.textContent = isCareers
+            ? 'Application received. Our engineering team will review your background and follow up by email.'
+            : 'Inquiry received. Our engineering team will review your requirements and respond by email.';
           form.reset();
           if (startedInput) startedInput.value = String(Date.now());
         } else {
           status.classList.add('is-err');
-          status.textContent = data.error || 'Could not deliver your submission right now. Please try again shortly.';
+          status.textContent = data.message || 'Could not deliver your submission right now. Please try again shortly.';
         }
       } catch {
         status.hidden = false;
