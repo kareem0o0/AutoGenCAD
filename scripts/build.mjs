@@ -1,4 +1,5 @@
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { domain, layout } from '../src/components.mjs';
@@ -10,10 +11,20 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(join(root, 'public'), output, { recursive: true });
 
+// Compute deterministic content hashes so Cloudflare & browser caches never serve stale CSS/JS
+const hashAsset = async (rel) =>
+  createHash('sha256').update(await readFile(join(root, 'public', rel))).digest('hex').slice(0, 8);
+
+const assetVersions = {
+  css: await hashAsset('assets/site.css'),
+  js: await hashAsset('assets/site.js'),
+  labs: await hashAsset('assets/labs.js')
+};
+
 for (const page of pages) {
   const path = join(output, page.path.endsWith('.html') ? page.path : page.path + 'index.html');
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, layout(page, page.body));
+  await writeFile(path, layout(page, page.body, assetVersions));
 }
 
 const indexable = pages.filter(page => page.path !== '/404.html');
@@ -23,4 +34,4 @@ ${indexable.map(page => `  <url><loc>${domain}${page.path}</loc></url>`).join('\
 </urlset>
 `;
 await writeFile(join(output, 'sitemap.xml'), sitemap);
-console.log(`Built ${pages.length} HTML routes in dist/`);
+console.log(`Built ${pages.length} HTML routes in dist/ (css=${assetVersions.css}, js=${assetVersions.js}, labs=${assetVersions.labs})`);

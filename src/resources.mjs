@@ -99,7 +99,7 @@ ${intro('Contact', 'Tell us what you need to automate.', 'Share your SOLIDWORKS 
   <form class="intake-form" action="/api/submit" method="post" data-intake-form="contact">
     <input type="hidden" name="formType" value="contact">
     <input type="hidden" name="startedAt" value="">
-    <div class="honeypot" aria-hidden="true"><label>Leave blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="honeypot" hidden aria-hidden="true"><label>Leave blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
     <div class="field">
       <label for="c-topic">What do you need help with?</label>
@@ -235,7 +235,7 @@ ${intro('Careers', 'Build deterministic software for real factories.', 'AutoGenC
   <form class="intake-form" action="/api/submit" method="post" data-intake-form="careers">
     <input type="hidden" name="formType" value="careers">
     <input type="hidden" name="startedAt" value="">
-    <div class="honeypot" aria-hidden="true"><label>Leave blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="honeypot" hidden aria-hidden="true"><label>Leave blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
     <div class="field">
       <label for="a-role">Position</label>

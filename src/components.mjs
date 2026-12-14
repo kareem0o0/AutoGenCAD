@@ -40,10 +40,13 @@ export const cta = (title = 'Automate one product line first.', description = 'S
   `<section class="wrap cta-wrap"><div class="cta-block"><div><h2>${title}</h2><p>${description}</p></div>${link(url, label, 'primary')}</div></section>`;
 export const codeBlock = (label, source) => `<div class="code-panel"><div class="panel-bar"><span>${icon('terminal')}${label}</span><button class="copy-button" type="button" data-copy>${icon('copy')}<span>Copy</span></button></div><pre><code>${escape(source)}</code></pre><p class="sr-only" role="status" data-copy-status></p></div>`;
 
-export function layout(page, body) {
+export function layout(page, body, versions = {}) {
   const title = page.path === '/' ? 'AutoGenCAD | Engineering automation for native CAD' : `${page.title} | AutoGenCAD`;
   const url = domain + page.path;
   const socialImage = domain + '/assets/media/' + (page.image ?? 'hero') + '.webp';
+  const vCss = versions.css ? `?v=${versions.css}` : '';
+  const vJs = versions.js ? `?v=${versions.js}` : '';
+  const vLabs = versions.labs ? `?v=${versions.labs}` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -62,9 +65,9 @@ export function layout(page, body) {
   <meta property="og:image:alt" content="AutoGenCAD mechanical concept artwork">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="/assets/brand.svg">
-  <link rel="stylesheet" href="/assets/site.css">
-  <script defer src="/assets/site.js"></script>
-  <script type="module" src="/assets/labs.js"></script>
+  <link rel="stylesheet" href="/assets/site.css${vCss}">
+  <script defer src="/assets/site.js${vJs}"></script>
+  <script type="module" src="/assets/labs.js${vLabs}"></script>
 </head>
 <body class="${page.theme ?? ''}">
 <a class="skip" href="#main">Skip to content</a>
