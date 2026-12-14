@@ -1,6 +1,6 @@
 import { demoPage, home } from './home.mjs';
 import { cadai, cadkit } from './products.mjs';
-import { about, contact, docs, downloads, faq, notFound, privacy, releases, roadmap, security, solutions } from './resources.mjs';
+import { about, careers, contact, docs, downloads, faq, notFound, privacy, releases, roadmap, security, solutions } from './resources.mjs';
 import { pricing } from './pricing.mjs';
 
 export const pages = [
@@ -14,7 +14,8 @@ export const pages = [
   ['/downloads/', 'Release status & deployment model', 'Check native validation status, target Windows Desktop SOLIDWORKS requirements, and deployment pathways for CadKit and CadAI.', downloads],
   ['/pricing/', 'Engagements, pricing & ROI estimator', 'Compare proposed B2B engagement tiers for Automation Blueprint Audits, Turnkey CadKit Systems, annual Runtime Licenses, and Private CadAI pilots, plus estimate ROI.', pricing],
   ['/about/', 'About AutoGenCAD', 'Learn how AutoGenCAD turns recurring mechanical engineering rules and drawing conventions into deterministic, maintainable SOLIDWORKS systems.', about],
-  ['/contact/', 'Contact AutoGenCAD', 'Book a 2-week Automation Blueprint Audit or discuss custom CadKit systems, Private CadAI pilots, runtime licensing, and SOLIDWORKS VAR partnerships.', contact],
+  ['/careers/', 'Careers at AutoGenCAD', 'Join AutoGenCAD to build deterministic C#/.NET SOLIDWORKS automation engines, free-space drawing software, and local-first engineering AI.', careers],
+  ['/contact/', 'Contact AutoGenCAD', 'Tell the AutoGenCAD engineering team what you need—Automation Blueprint Audits, turnkey CadKit systems, Private CadAI pilots, runtime licensing, or partnerships.', contact],
   ['/roadmap/', 'Development & validation roadmap', 'Follow native SOLIDWORKS validation, Drawing Engine standardization, and commercial rollout milestones for CadKit and CadAI.', roadmap],
   ['/releases/', 'Release notes', 'Track public release status and validation progress for CadKit and CadAI.', releases],
   ['/faq/', 'Frequently asked questions', 'Answers about Desktop SOLIDWORKS compatibility, IP ownership, local-first privacy, DriveWorks comparisons, and engagement structure.', faq],

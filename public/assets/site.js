@@ -41,7 +41,7 @@
       toggle.focus();
     }
   });
-  matchMedia('(max-width: 830px)').addEventListener('change', () => setMenu(false));
+  matchMedia('(max-width: 920px)').addEventListener('change', () => setMenu(false));
   document.documentElement.classList.add('enhanced');
 
   for (const group of document.querySelectorAll('[data-tabs]')) {
@@ -268,7 +268,72 @@
         label.textContent = 'Code selected';
         status.textContent = 'Code selected. Use your device’s copy command.';
       }
-      timer = setTimeout(() => { label.textContent = 'Copy'; status.textContent = ''; }, 2500);
+      setTimeout(() => { label.textContent = 'Copy'; status.textContent = ''; }, 2500);
+    });
+  }
+
+  for (const form of document.querySelectorAll('[data-intake-form]')) {
+    const startedInput = form.querySelector('input[name="startedAt"]');
+    const select = form.querySelector('[data-topic-select]');
+    const status = form.querySelector('[data-form-status]');
+    const btn = form.querySelector('[data-submit-btn]');
+    if (startedInput) startedInput.value = String(Date.now());
+
+    function applyHashOption() {
+      if (!select || !location.hash) return;
+      const hash = location.hash.slice(1);
+      const opt = [...select.options].find(o => o.dataset.hash === hash);
+      if (opt) select.value = opt.value;
+    }
+    applyHashOption();
+    window.addEventListener('hashchange', applyHashOption);
+
+    for (const trigger of document.querySelectorAll('[data-select-option]')) {
+      trigger.addEventListener('click', event => {
+        if (!select) return;
+        event.preventDefault();
+        select.value = trigger.dataset.selectOption;
+        form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        const nameField = form.querySelector('input[name="name"]');
+        if (nameField) setTimeout(() => nameField.focus({ preventScroll: true }), 260);
+      });
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const defaultHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      status.hidden = true;
+      status.className = 'form-status';
+
+      try {
+        const payload = Object.fromEntries(new FormData(form).entries());
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        status.hidden = false;
+        if (res.ok && data.ok) {
+          status.classList.add('is-ok');
+          status.textContent = data.message || 'Thank you. Your submission has been received.';
+          form.reset();
+          if (startedInput) startedInput.value = String(Date.now());
+        } else {
+          status.classList.add('is-err');
+          status.textContent = data.error || 'Could not deliver your submission right now. Please try again shortly.';
+        }
+      } catch {
+        status.hidden = false;
+        status.classList.add('is-err');
+        status.textContent = 'Network error while sending. Please check your connection and try again.';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = defaultHtml;
+      }
     });
   }
 })();

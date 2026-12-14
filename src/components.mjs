@@ -32,7 +32,7 @@ export const intro = (label, title, description, actions = '') => `<section clas
 const groups = {
   Products: [['/cadkit/', 'CadKit Platform'], ['/cadai/', 'CadAI Private']],
   Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Release status'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/faq/', 'FAQ']],
-  Company: [['/about/', 'About'], ['/security/', 'Security & IP'], ['/pricing/', 'Engagements & Pricing'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy']]
+  Company: [['/about/', 'About'], ['/careers/', 'Careers'], ['/security/', 'Security & IP'], ['/pricing/', 'Engagements & Pricing'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy']]
 };
 const navLink = (url, label, current) => `<a href="${url}"${url === current ? ' aria-current="page"' : ''}>${label}</a>`;
 const dropdown = (name, current) => `<details class="nav-dropdown"><summary${groups[name].some(([url]) => url === current) ? ' class="current-group"' : ''}>${name}${icon('down')}</summary><div class="dropdown-panel">${groups[name].map(([url, label]) => navLink(url, label, current)).join('')}</div></details>`;
@@ -79,6 +79,7 @@ export function layout(page, body) {
       ${navLink('/security/', 'Security', page.path)}
       ${dropdown('Resources', page.path)}
       ${navLink('/pricing/', 'Pricing', page.path)}
+      ${navLink('/careers/', 'Careers', page.path)}
       ${link('/contact/#audit', 'Book an Audit', 'primary nav-cta', 'arrow')}
     </div>
   </nav>

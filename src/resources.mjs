@@ -71,10 +71,9 @@ ${intro('About AutoGenCAD', 'Turn recurring engineering knowledge into determini
   <figure class="about-art">${image('hero','Exploded planetary gearbox concept',{width:1440,height:960})}<figcaption>Planetary drive · Concept rendering</figcaption></figure>
 </div></section>
 <section class="band"><div class="wrap application-grid"><article><h3>Desktop SOLIDWORKS First</h3><p>Built for the 240,000+ organizations running real production CAD on Windows desktops without forcing cloud migration.</p></article><article><h3>Drawing Automation Depth</h3><p>Focused squarely on the hardest industrial bottleneck: collision-free .SLDDRW manufacturing drawings, GD&amp;T, and BOMs.</p></article><article><h3>Partner-Grade Alignment</h3><p>Fixed-fee Blueprint Audits, clean client IP ownership, and annual upgrade assurance aligned with measurable factory payback.</p></article></div></section>
-${cta('Talk directly with the founder.', 'Bring one configurable SOLIDWORKS product line and let’s evaluate whether deterministic automation pays back inside 6 months.', '/contact/#audit', 'Book an Automation Audit')}
+${cta('Talk with the AutoGenCAD engineering team.', 'Bring one configurable SOLIDWORKS product line and let’s evaluate whether deterministic automation pays back inside 6 months—or explore open engineering roles on our Careers page.', '/contact/#audit', 'Book an Automation Audit')}
 `;
 
-const founderChannel = 'https://www.linkedin.com/in/kareem-salah-933435221/';
 const inquiries = [
   ['audit','check','Automation Blueprint Audit ($5k Founding)','Share your SOLIDWORKS version, product family (e.g., valves, pumps, conveyors, AHUs, enclosures), and current drafting/quoting bottleneck to scope a 2-week Audit.'],
   ['custom-build','layers','Turnkey CadKit Automation Build','Tell us about the configurable parts, assemblies, manufacturing drawings, and PDM/ERP BOM handoffs you want to automate end-to-end.'],
@@ -83,12 +82,211 @@ const inquiries = [
   ['partners','grid','SOLIDWORKS VAR & Industry Partnerships','Regional SOLIDWORKS resellers or engineering firms seeking custom .NET automation overflow or drawing-engine collaboration.'],
   ['early-access','terminal','Technical Questions & Early Access','Ask about Desktop SOLIDWORKS compatibility, .NET 4.8/10 IPC architecture, security reviews, or upcoming native demos.']
 ];
+
 export const contact = `
-${intro('Contact', 'Start with a 15-minute technical teardown.', 'Message AutoGenCAD founder Kareem Salah directly on LinkedIn to book a 2-week Automation Blueprint Audit, discuss a custom CadKit build, or explore a Private CadAI pilot.', link(founderChannel,'Message on LinkedIn','primary','external'))}
+${intro('Contact', 'Tell us what you need to automate.', 'Share your SOLIDWORKS product family, drafting bottleneck, or partnership request below. No sales clutter—your message routes directly to our engineering team.', link('#inquiry-form','Open inquiry form','primary') + link('/careers/','Looking for open roles?','plain'))}
+<section class="band" id="inquiry-form"><div class="wrap intake-shell">
+  <div class="intake-aside">
+    <p class="kicker">Direct engineering intake</p>
+    <h2>Start the conversation.</h2>
+    <p class="section-copy">Describe your engineering workflow, target deliverables, and any IT or on-premise constraints. We review every inquiry personally and follow up by email.</p>
+    <ul class="intake-points">
+      <li>${icon('lock')}<span>Handled confidentially; mutual NDA available prior to reviewing any CAD files.</span></li>
+      <li>${icon('cube')}<span>Supports Desktop SOLIDWORKS, local PDM Professional, and air-gapped environments.</span></li>
+      <li>${icon('check')}<span>Clear next step: a 15-minute technical teardown or 2-week Blueprint Audit scope.</span></li>
+    </ul>
+  </div>
+  <form class="intake-form" action="/api/submit" method="post" data-intake-form="contact">
+    <input type="hidden" name="formType" value="contact">
+    <input type="hidden" name="startedAt" value="">
+    <div class="honeypot" aria-hidden="true"><label>Leave blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <div class="field">
+      <label for="c-topic">What do you need help with?</label>
+      <select id="c-topic" name="topic" data-topic-select required>
+        ${inquiries.map(([id,,title]) => `<option value="${title}" data-hash="${id}">${title}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="c-name">Your name</label>
+        <input id="c-name" name="name" type="text" required autocomplete="name" placeholder="Alex Rivera">
+      </div>
+      <div class="field">
+        <label for="c-email">Work email (for our reply)</label>
+        <input id="c-email" name="email" type="email" required autocomplete="email" placeholder="alex@company.com">
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="c-company">Company &amp; role</label>
+        <input id="c-company" name="company" type="text" autocomplete="organization" placeholder="Director of Engineering, Acme Industrial">
+      </div>
+      <div class="field">
+        <label for="c-cad">SOLIDWORKS environment</label>
+        <select id="c-cad" name="cadEnvironment">
+          <option value="Desktop SOLIDWORKS + PDM Professional">Desktop SOLIDWORKS + PDM Professional</option>
+          <option value="Desktop SOLIDWORKS (Local / Network Folders)">Desktop SOLIDWORKS (Local / Network Folders)</option>
+          <option value="SOLIDWORKS + DriveWorks">SOLIDWORKS + DriveWorks</option>
+          <option value="3DEXPERIENCE SOLIDWORKS">3DEXPERIENCE SOLIDWORKS</option>
+          <option value="Evaluating / Other CAD">Evaluating / Other CAD</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="c-message">Tell us about your workflow or project</label>
+      <textarea id="c-message" name="message" rows="5" required minlength="10" placeholder="Example: We build custom flanged pump skids (8 SOLIDWORKS engineers). Variant 2D drawings and BOM cleanup take 2–3 days per quote..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="button primary" data-submit-btn>Send inquiry ${icon('arrow')}</button>
+      <p class="fine">Replies are sent directly to the email address you enter above.</p>
+    </div>
+    <div class="form-status" data-form-status role="status" aria-live="polite" hidden></div>
+  </form>
+</div></section>
 <section class="band"><div class="wrap">
-  ${section('Choose your inquiry track','Tell us what you build and where the bottleneck sits.','No pushy sales decks. Send one non-confidential sample part or product catalog page and we will walk through exact automation feasibility and payback.')}
-  <div class="application-grid contact-grid" id="integration">${inquiries.map(([id,symbol,title,copy]) => `<article id="${id}"><span class="square-icon">${icon(symbol)}</span><h3>${title}</h3><p>${copy}</p>${link(founderChannel,'Message on LinkedIn','secondary','external')}</article>`).join('')}</div>
+  ${section('Inquiry tracks','Select a topic to pre-fill the form above.','Choose the engagement track that best fits where you are today.')}
+  <div class="application-grid contact-grid" id="integration">${inquiries.map(([id,symbol,title,copy]) => `<article id="${id}"><span class="square-icon">${icon(symbol)}</span><h3>${title}</h3><p>${copy}</p><a class="button secondary" href="#inquiry-form" data-select-option="${title}">Select this topic ${icon('arrow')}</a></article>`).join('')}</div>
   <span id="technical" class="sr-only"></span><span id="collaboration" class="sr-only"></span>
+</div></section>`;
+
+const openRoles = [
+  {
+    id: 'role-sw-api',
+    title: 'Senior C# / .NET SOLIDWORKS API Engineer',
+    team: 'Core Platform & Client Delivery',
+    type: 'Remote · Full-Time / Project',
+    summary: 'Architect and harden CadKit’s Geometry, Model, Assembly, and Free-Space Drawing Engines and deliver turnkey Desktop SOLIDWORKS automation systems for ETO manufacturers.',
+    skills: ['C# / .NET 10 & .NET Framework 4.8', 'SOLIDWORKS COM / Interop API', 'Algorithmic .SLDDRW Drawing Layout', 'IPC (Named Pipes / gRPC)']
+  },
+  {
+    id: 'role-cad-specialist',
+    title: 'Mechanical CAD Automation & Drawing Specialist (CSWP / CSWE)',
+    team: 'Client Engineering & Audits',
+    type: 'Remote · Full-Time / Contract',
+    summary: 'Lead 25-point client SOLIDWORKS hygiene audits, structure clean Master Models, codify ASME/ISO GD&T drafting conventions, and validate automated manufacturing packages.',
+    skills: ['Desktop SOLIDWORKS & Sheet Metal/Weldments', 'ASME Y14.5 / ISO GD&T Standards', 'ETO Product Rules & BOM Hygiene', 'DriveWorks / Design Table Experience']
+  },
+  {
+    id: 'role-ai-systems',
+    title: 'AI Systems Engineer (Local-First LLMs & CAD Agents)',
+    team: 'CadAI Intelligence',
+    type: 'Remote · Full-Time / Project',
+    summary: 'Build CadAI’s private BYO-LLM / on-premise orchestration, unstructured RFQ PDF-to-parameter extraction, design-rule validation, and safe typed CadKit recipe generation.',
+    skills: ['Structured Tool-Calling & Agents', 'Local LLMs (vLLM / Ollama) & Private Azure', 'C# / Python Eval Harnesses', 'Human-in-the-Loop Safety Gates']
+  },
+  {
+    id: 'role-pdm-erp',
+    title: 'SOLIDWORKS PDM & ERP Integration Engineer',
+    team: 'Enterprise Systems',
+    type: 'Remote · Contract / Full-Time',
+    summary: 'Design reliable SOLIDWORKS PDM Professional API workflows, Data Card automation, serial numbering, and bi-directional ERP BOM handoffs (Epicor, SAP, NetSuite, Dynamics).',
+    skills: ['SOLIDWORKS PDM Professional API', 'SQL Server & REST/Webhook Middleware', 'ERP BOM / Revision Control', 'Enterprise Windows Deployment']
+  },
+  {
+    id: 'role-solutions-ae',
+    title: 'Technical Solutions Engineer / Founding Account Executive',
+    team: 'Industrial Go-To-Market',
+    type: 'Remote (US / EU / EMEA) · Full-Time / Commission',
+    summary: 'Partner with VP/Directors of Engineering at 25–250 person ETO manufacturers to run 15-minute technical teardowns, scope Blueprint Audits, and build SOLIDWORKS VAR alliances.',
+    skills: ['Mechanical / Manufacturing Background', 'B2B ETO / CAD / CPQ Sales', 'ROI Scoping & Proposal Delivery', 'SOLIDWORKS Ecosystem Fluency']
+  },
+  {
+    id: 'role-general',
+    title: 'General Application — Engineering & Computational Geometry',
+    team: 'AutoGenCAD Talent Network',
+    type: 'Remote · Full-Time / Contract / Advisory',
+    summary: 'Don’t see your exact title listed? If you have deep expertise in 3D computational geometry, CAD kernels, industrial automation, or .NET desktop engineering, we want to hear from you.',
+    skills: ['Computational Geometry / B-Rep', 'CAD/CAM/CAE Automation', 'High-Ownership Engineering', 'Clear Technical Writing']
+  }
+];
+
+export const careers = `
+${intro('Careers', 'Build deterministic software for real factories.', 'AutoGenCAD is building a focused, remote-first engineering team at the intersection of Desktop SOLIDWORKS automation, algorithmic 2D drafting, and private industrial AI. Apply directly below—no recruiter maze.', link('#apply-form','Submit an application','primary') + link('#open-positions','View open positions','plain'))}
+
+<section class="band" id="open-positions"><div class="wrap">
+  ${section('Open positions','Key roles we are hiring and pipelining for.','We work with high-ownership engineers and industrial specialists across both project engagements and long-term core roles. Select any position to pre-fill the application below.')}
+  <div class="roles-grid">
+    ${openRoles.map(role => `<article class="role-card" id="${role.id}">
+      <div class="role-meta"><span>${role.team}</span><span>${role.type}</span></div>
+      <h3>${role.title}</h3>
+      <p>${role.summary}</p>
+      <ul class="role-tags">${role.skills.map(s => `<li>${s}</li>`).join('')}</ul>
+      <div class="actions"><a class="button secondary" href="#apply-form" data-select-option="${role.title}">Apply for this role ${icon('arrow')}</a></div>
+    </article>`).join('')}
+  </div>
+</div></section>
+
+<section class="band" id="apply-form"><div class="wrap intake-shell">
+  <div class="intake-aside">
+    <p class="kicker">Direct application</p>
+    <h2>Apply to AutoGenCAD.</h2>
+    <p class="section-copy">Tell us what you’ve built in SOLIDWORKS, C#/.NET, PDM, computational geometry, or industrial B2B engineering. Real technical artifacts (GitHub, portfolios, sample macros/drawings) matter far more than buzzwords.</p>
+    <ul class="intake-points">
+      <li>${icon('terminal')}<span>Reviewed directly by engineering leadership—not automated keyword filters.</span></li>
+      <li>${icon('cube')}<span>Remote-first with flexible full-time, contract, and project-based pathways.</span></li>
+      <li>${icon('lock')}<span>Applications are handled strictly confidentially and used solely for hiring evaluation.</span></li>
+    </ul>
+  </div>
+  <form class="intake-form" action="/api/submit" method="post" data-intake-form="careers">
+    <input type="hidden" name="formType" value="careers">
+    <input type="hidden" name="startedAt" value="">
+    <div class="honeypot" aria-hidden="true"><label>Leave blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <div class="field">
+      <label for="a-role">Position</label>
+      <select id="a-role" name="role" data-topic-select required>
+        ${openRoles.map(role => `<option value="${role.title}" data-hash="${role.id}">${role.title}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="a-name">Full name</label>
+        <input id="a-name" name="name" type="text" required autocomplete="name" placeholder="Jordan Patel">
+      </div>
+      <div class="field">
+        <label for="a-email">Email address</label>
+        <input id="a-email" name="email" type="email" required autocomplete="email" placeholder="jordan@example.com">
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="a-location">Location &amp; time zone</label>
+        <input id="a-location" name="location" type="text" placeholder="Munich, Germany (CET) / Remote">
+      </div>
+      <div class="field">
+        <label for="a-avail">Engagement preference</label>
+        <select id="a-avail" name="availability">
+          <option value="Full-time">Full-time</option>
+          <option value="Contract / Project-based">Contract / Project-based</option>
+          <option value="Part-time / Advisory">Part-time / Advisory</option>
+          <option value="Open to either">Open to either</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="a-portfolio">Portfolio, GitHub, or profile URL (optional)</label>
+      <input id="a-portfolio" name="portfolio" type="url" placeholder="https://github.com/username">
+    </div>
+
+    <div class="field">
+      <label for="a-message">Relevant experience &amp; what you’ve built</label>
+      <textarea id="a-message" name="message" rows="5" required minlength="10" placeholder="Share relevant SOLIDWORKS API, C#/.NET, drawing automation, PDM/ERP, AI systems, or ETO sales projects you’ve shipped..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="button primary" data-submit-btn>Submit application ${icon('arrow')}</button>
+      <p class="fine">We review every application directly and follow up by email.</p>
+    </div>
+    <div class="form-status" data-form-status role="status" aria-live="polite" hidden></div>
+  </form>
 </div></section>`;
 
 export const roadmap = `
@@ -119,11 +317,11 @@ ${intro('FAQ', 'Frequently asked questions.', 'Straight answers for Engineering 
 </div></section>`;
 
 export const privacy = `
-${intro('Privacy', 'Website privacy.', 'How this informational website and its contact links handle information.')}
+${intro('Privacy', 'Website privacy.', 'How this website, its interactive tools, and its inquiry and career forms handle information.')}
 <section class="band"><div class="wrap reading">
-  <h2>Website and browser tools</h2><p>This website has no account registration, checkout, tracking cookies, or hidden form backends. Interactive CAD simulations and the ROI estimator run 100% locally in your browser and transmit zero engineering inputs to AutoGenCAD or any AI provider.</p>
-  <h2>Hosting and external channels</h2><p>Cloudflare Pages hosts this website. Hosting infrastructure may process standard network metadata to deliver and protect the site. Contact links direct you to LinkedIn, where LinkedIn’s privacy terms apply.</p>
-  <h2>Commercial confidentiality</h2><p>All client Blueprint Audits, CAD reviews, and automation builds are governed by mutual Non-Disclosure Agreements (NDAs). Review our <a href="/security/">Security &amp; IP page</a> or reach out via <a href="/contact/">Contact</a>.</p>
+  <h2>Website and browser tools</h2><p>This website has no account registration, checkout, advertising trackers, or third-party analytics cookies. Interactive CAD simulations and the ROI estimator run 100% locally in your browser and transmit zero engineering inputs.</p>
+  <h2>Contact inquiries &amp; career applications</h2><p>When you submit the <a href="/contact/">Contact</a> or <a href="/careers/">Careers</a> form, your message is processed server-side via Cloudflare Pages Functions solely to deliver it to the AutoGenCAD team and reply to your request. We do not sell, rent, or share submitted information with third-party marketers.</p>
+  <h2>Hosting &amp; commercial confidentiality</h2><p>Cloudflare Pages hosts this website and may process standard network metadata to deliver and protect the site. All client Blueprint Audits, CAD reviews, and automation builds are governed by mutual Non-Disclosure Agreements (NDAs). Review our <a href="/security/">Security &amp; IP page</a>.</p>
 </div></section>`;
 
 export const notFound = intro('404', 'This page couldn’t be found.', 'Return to the homepage, explore our B2B engagement tiers, or review the technical architecture.', link('/','Go to homepage','primary') + link('/pricing/','View engagements & ROI'));

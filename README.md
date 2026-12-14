@@ -38,9 +38,10 @@ The former root-level static HTML deployment needs the build command and output 
 
 | Path | Purpose |
 | --- | --- |
-| `src/pages.mjs` | Public routes (16 pages including `/security/`) and page metadata |
+| `src/pages.mjs` | Public routes (17 pages including `/security/` and `/careers/`) and page metadata |
 | `src/components.mjs` | Page layout, navigation, footer and shared components |
-| `src/home.mjs`, `src/products.mjs`, `src/resources.mjs` | Page content, B2B product positioning, Security & IP model, and inquiry tracks |
+| `src/home.mjs`, `src/products.mjs`, `src/resources.mjs` | Page content, B2B product positioning, Security & IP model, Contact intake, and Careers |
+| `functions/api/submit.js` | Cloudflare Pages Function relaying Contact & Careers submissions server-side without exposing destination emails |
 | `src/studio.mjs`, `src/demos.mjs`, `src/labs.mjs` | Interactive model, revision, part, and assembly workbenches with video embeds |
 | `src/capabilities.mjs` | Product-specific capability sections and example scenarios |
 | `src/pricing.mjs` | Editable B2B engagement tiers (Blueprint Audit, Turnkey Build, Runtime License, Private CadAI) and interactive ROI estimator |
@@ -56,5 +57,5 @@ The lead SOLIDWORKS-environment films (`cadai-solidworks` and `cadkit-solidworks
 - Publish validated API documentation as a separate generated artifact and link it from the documentation portal. Preserve the existing architecture and example anchors.
 - Extend the Downloads and Release Notes pages with a version record, platform compatibility, verified artifacts and checksums when distribution begins. Use a server-authorized download endpoint for restricted releases.
 - Keep account, licensing, activation, payments and support behind authenticated services when they are introduced. Static pages can link to those services, and private credentials and licensing rules belong on the server.
-- The contact page links to the founder’s existing LinkedIn profile. Add registration or support forms when a delivery endpoint, confirmation flow and privacy terms are ready.
+- Contact and Careers forms post to `/api/submit` (`functions/api/submit.js`), which relays inquiries server-side using encrypted Cloudflare Pages environment variables (`WEB3FORMS_ACCESS_KEY` or `RESEND_API_KEY` + `CONTACT_TO_EMAIL`), keeping destination emails completely hidden from public source and browsers.
 - The browser demos use prepared text and illustrative geometry. Native SOLIDWORKS validation takes place in the respective product projects.
