@@ -17,8 +17,7 @@ const hashAsset = async (rel) =>
 
 const assetVersions = {
   css: await hashAsset('assets/site.css'),
-  js: await hashAsset('assets/site.js'),
-  labs: await hashAsset('assets/labs.js')
+  js: await hashAsset('assets/site.js')
 };
 
 for (const page of pages) {
@@ -34,4 +33,4 @@ ${indexable.map(page => `  <url><loc>${domain}${page.path}</loc></url>`).join('\
 </urlset>
 `;
 await writeFile(join(output, 'sitemap.xml'), sitemap);
-console.log(`Built ${pages.length} HTML routes in dist/ (css=${assetVersions.css}, js=${assetVersions.js}, labs=${assetVersions.labs})`);
+console.log(`Built ${pages.length} HTML routes in dist/ (css=${assetVersions.css}, js=${assetVersions.js})`);

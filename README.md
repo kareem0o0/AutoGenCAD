@@ -42,15 +42,15 @@ The former root-level static HTML deployment needs the build command and output 
 | `src/components.mjs` | Page layout, navigation, footer and shared components |
 | `src/home.mjs`, `src/products.mjs`, `src/resources.mjs` | Page content, B2B product positioning, Security & IP model, Contact intake, and Careers |
 | `functions/api/submit.js` | Cloudflare Pages Function relaying Contact & Careers submissions server-side without exposing destination emails |
-| `src/studio.mjs`, `src/demos.mjs`, `src/labs.mjs` | Interactive model, revision, part, and assembly workbenches with video embeds |
+| `src/studio.mjs`, `src/demos.mjs`, `src/labs.mjs` | Hero SOLIDWORKS showcase, procedural 3D workflow film embeds, tabs/accordions, and product comparison matrix |
 | `src/capabilities.mjs` | Product-specific capability sections and example scenarios |
 | `src/pricing.mjs` | Editable B2B engagement tiers (Blueprint Audit, Turnkey Build, Runtime License, Private CadAI) and interactive ROI estimator |
-| `public/assets/site.css`, `public/assets/site.js` | Design tokens, responsive styling and progressive enhancement |
-| `public/assets/media/` | Replaceable concept images, recorded MP4 browser demos, WebP posters and captions |
+| `public/assets/site.css`, `public/assets/site.js` | Design tokens, responsive styling, pointer-reactive CAD drafting motion, and progressive enhancement |
+| `public/assets/media/` | Replaceable concept images, procedural 3D MP4 workflow illustrations, WebP posters and captions |
 | `public/assets/fonts/` | Locally hosted Manrope, IBM Plex Sans and IBM Plex Mono, with their licenses |
 | `scripts/` | Static build, local HTTP preview, output checks, and procedural 3D film renderer (`scripts/films/`) |
 
-The lead SOLIDWORKS-environment films (`cadai-solidworks` and `cadkit-solidworks`, rendered via `node scripts/films/render-sw-films.mjs`) and standalone workbench films (`cadai-workflow` and `cadkit-workflow`, rendered via `node scripts/films/render-films.mjs`) are reproducible procedural 3D workflow illustrations generated from `scripts/films/` with headless Chrome and `ffmpeg`. They carry persistent `Illustrated SOLIDWORKS workflow` or `Illustrated CAD workflow` labels and are not live native SOLIDWORKS screen captures. The secondary clips (`cadai-revision` and `cadkit-stack`) capture the working browser simulations. All MP4s are silent and include WebVTT captions and nearby transcripts. When replacing them with validated native recordings, update the video, poster, captions, transcript and label together. Keep published assets free of confidential engineering models, project code and customer data. The pricing page is a proposed launch model. Reconfirm amounts, terms and feature scope before publishing.
+The lead SOLIDWORKS-environment films (`cadai-solidworks` and `cadkit-solidworks`, rendered via `node scripts/films/render-sw-films.mjs`) and standalone workbench films (`cadai-workflow` and `cadkit-workflow`, rendered via `node scripts/films/render-films.mjs`) are reproducible procedural 3D workflow illustrations generated from `scripts/films/` with headless Chrome and `ffmpeg`. They carry persistent `Illustrated SOLIDWORKS workflow` or `Illustrated CAD workflow` labels and are not live native SOLIDWORKS screen captures. All MP4s are silent and include WebVTT captions and nearby transcripts. When replacing them with validated native recordings, update the video, poster, captions, transcript and label together. Keep published assets free of confidential engineering models, project code and customer data. The pricing page is a proposed launch model. Reconfirm amounts, terms and feature scope before publishing.
 
 ## Future integrations
 
@@ -58,4 +58,4 @@ The lead SOLIDWORKS-environment films (`cadai-solidworks` and `cadkit-solidworks
 - Extend the Downloads and Release Notes pages with a version record, platform compatibility, verified artifacts and checksums when distribution begins. Use a server-authorized download endpoint for restricted releases.
 - Keep account, licensing, activation, payments and support behind authenticated services when they are introduced. Static pages can link to those services, and private credentials and licensing rules belong on the server.
 - Contact and Careers forms submit via Web3Forms using a public opaque access key (keeping the destination inbox completely hidden from public source and browsers). A Cloudflare Pages Function (`functions/api/submit.js`) is also included if you later migrate to server-side Resend delivery (`RESEND_API_KEY` + `CONTACT_TO_EMAIL`).
-- The browser demos use prepared text and illustrative geometry. Native SOLIDWORKS validation takes place in the respective product projects.
+- Native SOLIDWORKS validation takes place in the respective product projects; live screen captures will replace procedural workflow illustrations as validation completes.

@@ -23,7 +23,7 @@ export function capabilityGrid(product) {
   const assistant = product === 'cadai';
   return `<section class="band capability-band"><div class="wrap">
     ${section(assistant ? 'CadAI capabilities' : 'CadKit capabilities', assistant ? 'Work through changing CAD tasks.' : 'Build every stage into the application.', assistant ? 'CadAI is designed for requests that need interpretation, review, or refinement.' : 'Each engine handles part of a workflow. Your application decides which operations to run, in what order, and what counts as a valid result.')}
-    <div class="capability-grid">${capabilities[product].map(([glyph,title,copy]) => `<article><span class="square-icon">${icon(glyph)}</span><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
+    <div class="capability-grid">${capabilities[product].map(([glyph,title,copy]) => `<article data-card-light><span class="square-icon">${icon(glyph)}</span><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
   </div></section>`;
 }
 
@@ -31,17 +31,17 @@ export const scenarios = `
 <section class="band scenario-band"><div class="wrap">
   ${section('Two real starting points','The same shop. Different jobs.','A one-off engineering change and a configurable product family call for different tools.')}
   <div class="two-grid">
-    <article class="scenario">
+    <article class="scenario" data-card-light>
       <p class="kicker">Engineering change / CadAI</p><h3>“Move the holes. Keep the plate.”</h3>
       <p>An engineer receives a revised mounting pattern for an existing plate. The new locations are negotiable, but the hole diameters and edge-clearance rule still apply.</p>
-      <dl><div><dt>Engineer supplies</dt><dd>The existing context, requested offset, and material-clearance rule.</dd></div><div><dt>Engineer reviews</dt><dd>The proposed revision, clearance failure, and corrected offset.</dd></div></dl>
-      ${textLink('/cadai/#hole-revision','Review the mounting plate')}
+      <dl><div><dt>Engineer supplies</dt><dd>The existing context, requested offset, and material-clearance rule.</dd></div><div><dt>Engineer reviews</dt><dd>The proposed revision, clearance check, and corrected offset before SOLIDWORKS rebuilds.</dd></div></dl>
+      ${textLink('/cadai/#cadai-workflow','Explore Private CadAI')}
     </article>
-    <article class="scenario">
+    <article class="scenario" data-card-light>
       <p class="kicker">Product configuration / CadKit</p><h3>“Configure every spacer stack.”</h3>
-      <p>A team needs assemblies and drawings for several stack heights. The rules for spacing and envelope checks are settled, and every configuration must use them.</p>
-      <dl><div><dt>Developer supplies</dt><dd>A quantity, spacer thickness, gap, and fixed installation envelope.</dd></div><div><dt>Application produces</dt><dd>A consistent assembly preview, section drawing, parts count, and fit check.</dd></div></dl>
-      ${textLink('/cadkit/#spacer-stack','Configure the spacer stack')}
+      <p>A team needs assemblies and drawings for several stack heights. The rules for spacing and envelope checks are settled, and every configuration must follow them deterministically.</p>
+      <dl><div><dt>Engineer supplies</dt><dd>Quantity, spacer thickness, gap, and fixed installation envelope.</dd></div><div><dt>CadKit produces</dt><dd>A mated .SLDASM, hatched Section A–A drawing, BOM table, and envelope fit check.</dd></div></dl>
+      ${textLink('/cadkit/#cadkit-workflow','Explore CadKit automation')}
     </article>
   </div>
 </div></section>`;

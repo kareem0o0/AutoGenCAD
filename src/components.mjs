@@ -27,7 +27,7 @@ export const textLink = (url, label) => `<a class="text-link" href="${url}">${la
 export const section = (label, title, description = '') => `<header class="section-head"><p class="kicker">${label}</p><h2>${title}</h2>${description ? `<p class="section-copy">${description}</p>` : ''}</header>`;
 export const badge = (label) => `<span class="badge"><span></span>${label}</span>`;
 export const image = (file, alt, options = {}) => `<img src="/assets/media/${file}.webp" alt="${alt}" width="${options.width ?? 1080}" height="${options.height ?? 608}" ${options.priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}>`;
-export const intro = (label, title, description, actions = '') => `<section class="page-intro"><div class="wrap"><p class="kicker">${label}</p><h1>${title}</h1><p class="lead">${description}</p>${actions && `<div class="actions">${actions}</div>`}</div></section>`;
+export const intro = (label, title, description, actions = '') => `<section class="page-intro" data-cad-field><div class="wrap"><p class="kicker">${label}</p><h1>${title}</h1><p class="lead">${description}</p>${actions && `<div class="actions">${actions}</div>`}</div></section>`;
 
 const groups = {
   Products: [['/cadkit/', 'CadKit Platform'], ['/cadai/', 'CadAI Private']],
@@ -37,7 +37,7 @@ const groups = {
 const navLink = (url, label, current) => `<a href="${url}"${url === current ? ' aria-current="page"' : ''}>${label}</a>`;
 const dropdown = (name, current) => `<details class="nav-dropdown"><summary${groups[name].some(([url]) => url === current) ? ' class="current-group"' : ''}>${name}${icon('down')}</summary><div class="dropdown-panel">${groups[name].map(([url, label]) => navLink(url, label, current)).join('')}</div></details>`;
 export const cta = (title = 'Automate one product line first.', description = 'Start with a fixed-fee 2-week Automation Blueprint Audit on one real SOLIDWORKS assembly—proving feasibility and CFO payback before any full build.', url = '/contact/#audit', label = 'Book an Automation Audit') =>
-  `<section class="wrap cta-wrap"><div class="cta-block"><div><h2>${title}</h2><p>${description}</p></div>${link(url, label, 'primary')}</div></section>`;
+  `<section class="wrap cta-wrap"><div class="cta-block" data-card-light><div><h2>${title}</h2><p>${description}</p></div>${link(url, label, 'primary')}</div></section>`;
 export const codeBlock = (label, source) => `<div class="code-panel"><div class="panel-bar"><span>${icon('terminal')}${label}</span><button class="copy-button" type="button" data-copy>${icon('copy')}<span>Copy</span></button></div><pre><code>${escape(source)}</code></pre><p class="sr-only" role="status" data-copy-status></p></div>`;
 
 export function layout(page, body, versions = {}) {
@@ -46,7 +46,6 @@ export function layout(page, body, versions = {}) {
   const socialImage = domain + '/assets/media/' + (page.image ?? 'hero') + '.webp';
   const vCss = versions.css ? `?v=${versions.css}` : '';
   const vJs = versions.js ? `?v=${versions.js}` : '';
-  const vLabs = versions.labs ? `?v=${versions.labs}` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -67,7 +66,6 @@ export function layout(page, body, versions = {}) {
   <link rel="icon" type="image/svg+xml" href="/assets/brand.svg">
   <link rel="stylesheet" href="/assets/site.css${vCss}">
   <script defer src="/assets/site.js${vJs}"></script>
-  <script type="module" src="/assets/labs.js${vLabs}"></script>
 </head>
 <body class="${page.theme ?? ''}">
 <a class="skip" href="#main">Skip to content</a>
@@ -86,6 +84,7 @@ export function layout(page, body, versions = {}) {
       ${link('/contact/#audit', 'Book an Audit', 'primary nav-cta', 'arrow')}
     </div>
   </nav>
+  <div class="scroll-progress" aria-hidden="true"></div>
 </header>
 <main id="main">
 ${body}

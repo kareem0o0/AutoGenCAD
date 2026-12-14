@@ -44,6 +44,26 @@
   matchMedia('(max-width: 920px)').addEventListener('change', () => setMenu(false));
   document.documentElement.classList.add('enhanced');
 
+  // Precision scroll progress hairline under the sticky header
+  const scrollBar = document.querySelector('.scroll-progress');
+  if (scrollBar) {
+    let scrollRaf = 0;
+    const syncScroll = () => {
+      scrollRaf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      scrollBar.style.setProperty('--scroll-progress', ratio.toFixed(4));
+    };
+    window.addEventListener('scroll', () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(syncScroll);
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(syncScroll);
+    }, { passive: true });
+    syncScroll();
+  }
+
+  // Tabs (CadKit 5-engine explorer)
   for (const group of document.querySelectorAll('[data-tabs]')) {
     const list = group.querySelector('.tab-list');
     const tabs = [...list.querySelectorAll('a')];
@@ -101,72 +121,225 @@
     });
   }
 
-  for (const studio of document.querySelectorAll('[data-studio]')) {
-    const choices = [...studio.querySelectorAll('[data-studio-choice]')];
-    const models = [...studio.querySelectorAll('[data-model]')];
-    const prompt = studio.querySelector('[data-studio-prompt]');
-    const file = studio.querySelector('[data-model-file]');
-    const result = studio.querySelector('[data-studio-result]');
-    const plan = studio.querySelector('[data-studio-plan]');
-    const features = studio.querySelector('[data-studio-features]');
-    const review = studio.querySelector('[data-studio-review]');
-    const status = studio.querySelector('[data-studio-status]');
-    const measures = studio.querySelector('[data-measures]');
-    let selected = choices[0];
-
-    choices.forEach(button => button.addEventListener('click', () => {
-      selected = button;
-      choices.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
-      models.forEach(model => { model.hidden = model.dataset.model !== button.dataset.studioChoice; });
-      file.textContent = button.dataset.file;
-      prompt.textContent = button.dataset.prompt;
-      result.hidden = true;
-      status.textContent = button.textContent.trim() + ' selected.';
-    }));
-    studio.querySelector('[data-studio-run]').addEventListener('click', () => {
-      plan.textContent = selected.dataset.plan;
-      review.textContent = selected.dataset.review;
-      features.replaceChildren(...selected.dataset.features.split('|').map(feature => {
-        const item = document.createElement('li');
-        item.textContent = feature;
-        return item;
-      }));
-      result.hidden = false;
-      status.textContent = selected.dataset.plan + ' ' + selected.dataset.review;
-    });
-    measures.addEventListener('click', () => {
-      const visible = measures.getAttribute('aria-pressed') === 'true';
-      measures.setAttribute('aria-pressed', String(!visible));
-      studio.classList.toggle('measure-off', visible);
-      measures.lastElementChild.textContent = visible ? '○' : '●';
-    });
-  }
-
-  const stage = document.querySelector('[data-pointer-stage] .studio-canvas');
-  if (stage) {
-    const pointerEffects = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    let frame;
-    function resetStage() {
-      cancelAnimationFrame(frame);
-      for (const property of ['--mx', '--my', '--dx', '--dy']) stage.style.removeProperty(property);
-    }
-    stage.addEventListener('pointermove', event => {
-      if (!pointerEffects.matches || event.pointerType === 'touch') return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const rect = stage.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-        stage.style.setProperty('--mx', 100 * x + '%');
-        stage.style.setProperty('--my', 100 * y + '%');
-        stage.style.setProperty('--dx', 12 * (x - .5) + 'px');
-        stage.style.setProperty('--dy', 12 * (y - .5) + 'px');
+  // Hero SOLIDWORKS Showcase Switcher
+  for (const stage of document.querySelectorAll('[data-cad-stage]')) {
+    const stageTabs = [...stage.querySelectorAll('[data-showcase-tab]')];
+    const stagePanels = [...stage.querySelectorAll('[data-showcase-panel]')];
+    const activateStage = (key) => {
+      stageTabs.forEach(tab => {
+        const active = tab.dataset.showcaseTab === key;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
       });
-    }, { passive: true });
-    stage.addEventListener('pointerleave', resetStage);
-    pointerEffects.addEventListener('change', resetStage);
+      stagePanels.forEach(panel => {
+        const active = panel.dataset.showcasePanel === key;
+        panel.hidden = !active;
+        if (!active) {
+          const vid = panel.querySelector('video');
+          if (vid && !vid.paused) vid.pause();
+        }
+      });
+    };
+    stageTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateStage(tab.dataset.showcaseTab));
+      tab.addEventListener('keydown', event => {
+        const keys = {
+          ArrowLeft: (index + stageTabs.length - 1) % stageTabs.length,
+          ArrowRight: (index + 1) % stageTabs.length,
+          Home: 0,
+          End: stageTabs.length - 1
+        };
+        if (!Object.hasOwn(keys, event.key)) return;
+        event.preventDefault();
+        const next = stageTabs[keys[event.key]];
+        activateStage(next.dataset.showcaseTab);
+        next.focus();
+      });
+    });
   }
 
+  // CAD Pointer-Reactive Motion System (desktop fine pointers + reduced-motion safe)
+  const pointerMedia = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const formatCoord = (val) => (val >= 0 ? '+' : '-') + Math.abs(val).toFixed(1).padStart(5, '0');
+
+  // 1. Blueprint Drafting Fields (illuminated drafting grid tracking mouse across hero & page intros)
+  for (const field of document.querySelectorAll('[data-cad-field]')) {
+    let raf = 0;
+    let lx = 0;
+    let ly = 0;
+    const commit = () => {
+      raf = 0;
+      field.style.setProperty('--gx', lx + 'px');
+      field.style.setProperty('--gy', ly + 'px');
+    };
+    field.addEventListener('pointerenter', event => {
+      if (!pointerMedia.matches || event.pointerType === 'touch') return;
+      field.classList.add('is-tracking');
+    }, { passive: true });
+    field.addEventListener('pointermove', event => {
+      if (!pointerMedia.matches || event.pointerType === 'touch') return;
+      const rect = field.getBoundingClientRect();
+      lx = event.clientX - rect.left;
+      ly = event.clientY - rect.top;
+      if (!field.classList.contains('is-tracking')) field.classList.add('is-tracking');
+      if (!raf) raf = requestAnimationFrame(commit);
+    }, { passive: true });
+    field.addEventListener('pointerleave', () => {
+      field.classList.remove('is-tracking');
+    }, { passive: true });
+  }
+
+  // 2. Hero CAD Stage: damped orthogonal crosshairs + live millimeter coordinate telemetry + bezel glow
+  for (const stage of document.querySelectorAll('[data-cad-stage]')) {
+    const body = stage.querySelector('.cad-stage-body');
+    const coords = stage.querySelector('[data-cad-coords]');
+    if (!body) continue;
+    let active = false;
+    let raf = 0;
+    let tx = 0, ty = 0, cx = 0, cy = 0, bw = 1, bh = 1;
+
+    const tick = () => {
+      raf = 0;
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
+      body.style.setProperty('--sx', cx.toFixed(1) + 'px');
+      body.style.setProperty('--sy', cy.toFixed(1) + 'px');
+      if (coords) {
+        const mmX = ((cx / Math.max(1, bw)) - 0.5) * 240;
+        const mmY = (0.5 - (cy / Math.max(1, bh))) * 140;
+        coords.textContent = `X ${formatCoord(mmX)} · Y ${formatCoord(mmY)} mm`;
+      }
+      if (active && (Math.abs(tx - cx) > 0.35 || Math.abs(ty - cy) > 0.35)) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    body.addEventListener('pointerenter', event => {
+      if (!pointerMedia.matches || event.pointerType === 'touch') return;
+      const rect = body.getBoundingClientRect();
+      bw = rect.width;
+      bh = rect.height;
+      tx = cx = event.clientX - rect.left;
+      ty = cy = event.clientY - rect.top;
+      active = true;
+      stage.classList.add('is-tracking');
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+
+    body.addEventListener('pointermove', event => {
+      if (!pointerMedia.matches || event.pointerType === 'touch') return;
+      const rect = body.getBoundingClientRect();
+      bw = rect.width;
+      bh = rect.height;
+      tx = Math.min(bw, Math.max(0, event.clientX - rect.left));
+      ty = Math.min(bh, Math.max(0, event.clientY - rect.top));
+      if (!active) {
+        active = true;
+        stage.classList.add('is-tracking');
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+
+    body.addEventListener('pointerleave', () => {
+      active = false;
+      stage.classList.remove('is-tracking');
+      if (coords) coords.textContent = 'X +000.0 · Y +000.0 mm';
+    }, { passive: true });
+  }
+
+  // 3. 3D Perspective Tilt + Specular Cursor Spotlight on cards
+  for (const card of document.querySelectorAll('[data-tilt]')) {
+    const maxDeg = card.dataset.tilt === 'subtle' ? 3.2 : 4.4;
+    let raf = 0;
+    let rx = 0, ry = 0, px = 0, py = 0;
+    const apply = () => {
+      raf = 0;
+      card.style.setProperty('--px', px.toFixed(1) + 'px');
+      card.style.setProperty('--py', py.toFixed(1) + 'px');
+      card.style.setProperty('--tilt-x', rx.toFixed(2) + 'deg');
+      card.style.setProperty('--tilt-y', ry.toFixed(2) + 'deg');
+    };
+    card.addEventListener('pointerenter', event => {
+      if (!pointerMedia.matches || event.pointerType === 'touch') return;
+      card.classList.add('is-hovered');
+    }, { passive: true });
+    card.addEventListener('pointermove', event => {
+      if (!pointerMedia.matches || event.pointerType === 'touch') return;
+      const rect = card.getBoundingClientRect();
+      px = event.clientX - rect.left;
+      py = event.clientY - rect.top;
+      const nx = (px / Math.max(1, rect.width)) - 0.5;
+      const ny = (py / Math.max(1, rect.height)) - 0.5;
+      rx = -ny * maxDeg * 2;
+      ry = nx * maxDeg * 2;
+      if (!card.classList.contains('is-hovered')) card.classList.add('is-hovered');
+      if (!raf) raf = requestAnimationFrame(apply);
+    }, { passive: true });
+    card.addEventListener('pointerleave', () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      card.classList.remove('is-hovered');
+      card.style.removeProperty('--tilt-x');
+      card.style.removeProperty('--tilt-y');
+    }, { passive: true });
+  }
+
+  // 4. Cursor-Tracked Surface & Border Illumination (forms, video cards, role cards, rows, banners)
+  for (const el of document.querySelectorAll('[data-card-light]')) {
+    let raf = 0;
+    let px = 0, py = 0;
+    const apply = () => {
+      raf = 0;
+      el.style.setProperty('--px', px.toFixed(1) + 'px');
+      el.style.setProperty('--py', py.toFixed(1) + 'px');
+    };
+    el.addEventListener('pointerenter', event => {
+      if (!pointerMedia.matches || event.pointerType === 'touch') return;
+      el.classList.add('is-lit');
+    }, { passive: true });
+    el.addEventListener('pointermove', event => {
+      if (!pointerMedia.matches || event.pointerType === 'touch') return;
+      const rect = el.getBoundingClientRect();
+      px = event.clientX - rect.left;
+      py = event.clientY - rect.top;
+      if (!el.classList.contains('is-lit')) el.classList.add('is-lit');
+      if (!raf) raf = requestAnimationFrame(apply);
+    }, { passive: true });
+    el.addEventListener('pointerleave', () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      el.classList.remove('is-lit');
+    }, { passive: true });
+  }
+
+  // 5. Subtle Magnetic Pull + Specular Sheen on Primary CTAs
+  for (const btn of document.querySelectorAll('.button.primary, .nav-cta')) {
+    let raf = 0;
+    let mx = 0, my = 0, px = 0, py = 0;
+    const apply = () => {
+      raf = 0;
+      btn.style.setProperty('--mag-x', mx.toFixed(2) + 'px');
+      btn.style.setProperty('--mag-y', my.toFixed(2) + 'px');
+      btn.style.setProperty('--px', px.toFixed(1) + 'px');
+      btn.style.setProperty('--py', py.toFixed(1) + 'px');
+    };
+    btn.addEventListener('pointermove', event => {
+      if (!pointerMedia.matches || event.pointerType === 'touch') return;
+      const rect = btn.getBoundingClientRect();
+      px = event.clientX - rect.left;
+      py = event.clientY - rect.top;
+      mx = ((px / Math.max(1, rect.width)) - 0.5) * 7;
+      my = ((py / Math.max(1, rect.height)) - 0.5) * 5;
+      btn.classList.add('is-magnetic');
+      if (!raf) raf = requestAnimationFrame(apply);
+    }, { passive: true });
+    btn.addEventListener('pointerleave', () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      btn.classList.remove('is-magnetic');
+      btn.style.removeProperty('--mag-x');
+      btn.style.removeProperty('--mag-y');
+    }, { passive: true });
+  }
+
+  // Pricing Founding vs Standard toggle
   for (const pricing of document.querySelectorAll('[data-pricing]')) {
     const buttons = [...pricing.querySelectorAll('[data-stage]')];
     const status = pricing.querySelector('[data-price-status]');
@@ -182,6 +355,7 @@
     }));
   }
 
+  // Interactive Engineering Automation ROI Estimator
   for (const calc of document.querySelectorAll('[data-roi-calc]')) {
     const inputs = [...calc.querySelectorAll('[data-roi-in]')];
     const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
@@ -205,48 +379,7 @@
     updateRoi();
   }
 
-  for (const demo of document.querySelectorAll('[data-geometry]')) {
-    const inputs = [...demo.querySelectorAll('[data-param]')];
-    const code = demo.querySelector('code');
-    const profile = demo.querySelector('[data-profile]');
-    const left = demo.querySelector('[data-section="left"]');
-    const right = demo.querySelector('[data-section="right"]');
-    const recipe = code.textContent;
-    const set = (element, attributes) => {
-      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-    };
-    const circle = (radius) =>
-      `M${250 - radius} 128a${radius} ${radius} 0 1 0 ${2 * radius} 0a${radius} ${radius} 0 1 0 ${-2 * radius} 0`;
-
-    function draw() {
-      const dimensions = Object.fromEntries(inputs.map(input => [input.dataset.param, input.valueAsNumber]));
-      const { outer, bore, thickness } = dimensions;
-      const outerRadius = outer * .66;
-      const boreRadius = bore * .66;
-      set(profile, { d: circle(outerRadius) + circle(boreRadius) });
-      const section = { y: 273 - thickness * .6, width: outerRadius - boreRadius, height: thickness * 1.2 };
-      set(left, { ...section, x: 250 - outerRadius });
-      set(right, { ...section, x: 250 + boreRadius });
-
-      for (const input of inputs) {
-        const key = input.dataset.param;
-        const millimeters = dimensions[key] + ' mm';
-        demo.querySelector(`[data-value="${key}"]`).textContent = millimeters;
-        demo.querySelector(`[data-dimension="${key}"]`).textContent =
-          key === 'thickness' ? millimeters : 'Ø' + dimensions[key];
-        input.setAttribute('aria-valuetext', millimeters);
-      }
-      const meters = value => (value / 1000).toFixed(3);
-      code.textContent = recipe.replace(/(outerDiameter|innerDiameter|thickness): [0-9.]+/g, (_, parameter) => {
-        const values = { outerDiameter: outer, innerDiameter: bore, thickness };
-        return parameter + ': ' + meters(values[parameter]);
-      });
-    }
-
-    inputs.forEach(input => input.addEventListener('input', draw));
-    draw();
-  }
-
+  // Copy button for C# code blocks
   for (const button of document.querySelectorAll('[data-copy]')) {
     const panel = button.closest('.code-panel');
     const code = panel.querySelector('code');
@@ -268,10 +401,11 @@
         label.textContent = 'Code selected';
         status.textContent = 'Code selected. Use your device’s copy command.';
       }
-      setTimeout(() => { label.textContent = 'Copy'; status.textContent = ''; }, 2500);
+      timer = setTimeout(() => { label.textContent = 'Copy'; status.textContent = ''; }, 2500);
     });
   }
 
+  // Contact & Careers forms (Web3Forms direct delivery)
   const WEB3FORMS_PUBLIC_KEY = 'afbcd96e-3ec4-414e-850e-d43ed5e86509';
 
   for (const form of document.querySelectorAll('[data-intake-form]')) {

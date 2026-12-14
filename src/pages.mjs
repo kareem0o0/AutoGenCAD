@@ -5,7 +5,7 @@ import { pricing } from './pricing.mjs';
 
 export const pages = [
   ['/', 'Deterministic SOLIDWORKS design & drawing automation', 'AutoGenCAD builds custom deterministic SOLIDWORKS automation systems powered by CadKit and private, local-first CadAI intelligence for ETO manufacturers.', home],
-  ['/demo/', 'Interactive & SOLIDWORKS workflow demos', 'Watch illustrated SOLIDWORKS and workbench workflows for CadKit and CadAI, plus try interactive CAD engineering workbenches in your browser.', demoPage],
+  ['/demo/', 'SOLIDWORKS & CAD workflow demos', 'Watch illustrated procedural 3D SOLIDWORKS and workbench workflows for CadKit assemblies, Section A–A drawings, and Private CadAI Task Pane modeling.', demoPage],
   ['/cadkit/', 'CadKit — Engineering Automation Platform', 'Deterministic C#/.NET platform behind custom SOLIDWORKS parts, assemblies, free-space manufacturing drawings, and PDM/BOM automation.', cadkit, 'theme-kit', 'drawing'],
   ['/cadai/', 'CadAI — Private SOLIDWORKS Assistant', 'Local-first, BYO-LLM AI assistant for the Desktop SOLIDWORKS Task Pane: spec extraction, rule verification, and human-reviewed native operations.', cadai, '', 'spacer'],
   ['/solutions/', 'ETO engineering automation solutions', 'Practical Desktop SOLIDWORKS automation for configure-to-order equipment, automated manufacturing drawings, PDM/ERP BOMs, and engineering validation.', solutions],

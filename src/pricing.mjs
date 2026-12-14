@@ -87,7 +87,7 @@ const comparisons = [
 ];
 
 export const pricing = `
-<section class="page-intro pricing-intro"><div class="wrap">
+<section class="page-intro pricing-intro" data-cad-field><div class="wrap">
   <p class="kicker"><span class="status-dot"></span> Proposed commercial engagements</p><h1>Built for measurable<br>engineering ROI<span>.</span></h1>
   <p class="lead">AutoGenCAD does not sell fragile $29 chatbots or require 3DEXPERIENCE migration. Start with a fixed-fee 2-week Blueprint Audit on your actual SOLIDWORKS models, then deploy deterministic automation with transparent milestones.</p>
 </div></section>
@@ -102,7 +102,7 @@ export const pricing = `
     <p class="sr-only" data-price-status role="status"></p>
   </div>
   <div class="pricing-grid">
-    ${tiers.map(tier => `<article class="plan${tier.primary ? ' plan-primary' : ''}">
+    ${tiers.map(tier => `<article class="plan${tier.primary ? ' plan-primary' : ''}" data-tilt>
       <p class="plan-audience">${tier.audience}</p>
       <h2>${tier.name}</h2>
       <p class="plan-description">${tier.description}</p>
@@ -120,7 +120,7 @@ export const pricing = `
     <h2>Compare automation against hiring headcount.</h2>
     <p class="section-copy">Adjust your engineering team inputs below to model illustrative annual capacity reclaimed and payback period against a representative $35,000 founding deployment. Actual project scope and ROI are verified during the 2-week Blueprint Audit.</p>
   </div>
-  <div class="roi-panel" data-roi-calc>
+  <div class="roi-panel" data-roi-calc data-card-light>
     <div class="roi-inputs">
       <div class="param"><label for="roi-eng">SOLIDWORKS design engineers</label><output for="roi-eng" data-roi-out="eng">6 engineers</output><input id="roi-eng" data-roi-in="eng" type="range" min="2" max="25" step="1" value="6"></div>
       <div class="param"><label for="roi-cost">Avg fully loaded cost / engineer</label><output for="roi-cost" data-roi-out="cost">$140,000 / yr</output><input id="roi-cost" data-roi-in="cost" type="range" min="60000" max="170000" step="5000" value="140000"></div>

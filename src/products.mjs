@@ -1,11 +1,10 @@
-import { badge, cta, icon, link, section, textLink } from './components.mjs';
-import { accordions, geometryDemo, tabs } from './demos.mjs';
-import { film, studio } from './studio.mjs';
+import { badge, codeBlock, cta, icon, link, section, textLink } from './components.mjs';
+import { accordions, sample, tabs } from './demos.mjs';
+import { film } from './studio.mjs';
 import { capabilityGrid } from './capabilities.mjs';
-import { labSection } from './labs.mjs';
 
 const productHero = ({name, title, copy, status, glyph, demo, demoLabel, ctaUrl, ctaLabel, video}) => `
-<section class="product-hero"><div class="wrap product-hero-grid">
+<section class="product-hero" data-cad-field><div class="wrap product-hero-grid">
   <div><p class="kicker product-kicker">${icon(glyph)} ${name}</p><h1>${title}</h1><p class="lead">${copy}</p>
     <div class="actions">${link(ctaUrl, ctaLabel, 'primary')}${link(demo, demoLabel, 'plain', 'play')}</div>
     ${badge(status)}
@@ -13,7 +12,7 @@ const productHero = ({name, title, copy, status, glyph, demo, demoLabel, ctaUrl,
   ${film(video)}
 </div></section>`;
 
-const architecture = (items) => `<ol class="architecture">${items.map(([glyph, heading, copy]) => `<li><span class="square-icon">${icon(glyph)}</span><div><h3>${heading}</h3><p>${copy}</p></div></li>`).join('')}</ol>`;
+const architecture = (items) => `<ol class="architecture">${items.map(([glyph, heading, copy]) => `<li data-card-light><span class="square-icon">${icon(glyph)}</span><div><h3>${heading}</h3><p>${copy}</p></div></li>`).join('')}</ol>`;
 
 export const cadai = `
 ${productHero({
@@ -22,17 +21,12 @@ ${productHero({
   copy:'Translate unstructured RFQ specs, design-rule checks, and model revisions into proposed native SOLIDWORKS operations—connecting to your own local LLM or Zero-Data-Retention tenant with mandatory engineer review before execution.',
   status:'In development · Private pilot track', glyph:'ai',
   ctaUrl:'/contact/#cadai-pilot', ctaLabel:'Discuss Private CadAI Pilot',
-  demo:'#assistant-demo', demoLabel:'Try simulation', video:'cadai-solidworks'
+  demo:'#cadai-workflow', demoLabel:'Watch flange workflow', video:'cadai-solidworks'
 })}
-<section class="band"><div class="wrap">
+<section class="band" id="cadai-workflow"><div class="wrap">
   ${section('Additional workflow','Feature-by-feature flange modeling.','Watch a second procedural workflow illustration showing sketch constraints, Boss-Extrude, through-bore cut, bolt pattern, and bore chamfer in the standalone workbench view.')}
   <div class="lab-film">${film('cadai')}</div>
 </div></section>
-<section class="band"><div class="wrap">
-  ${section('Assistant preview','Walk through an engineering request.','Choose a prompt, review the proposed strategy, and run the browser simulation to see the planned steps.')}
-  ${studio('assistant-demo')}
-</div></section>
-${labSection('revision')}
 ${capabilityGrid('cadai')}
 <section class="band"><div class="wrap">
   ${section('Safe execution workflow','Human-in-the-loop intelligence over native CAD.')}
@@ -75,9 +69,9 @@ ${productHero({
   copy:'CadKit is the reusable C#/.NET foundation behind AutoGenCAD’s turnkey ETO automation systems—turning your product rules into repeatable Desktop SOLIDWORKS parts, mated assemblies, collision-free .SLDDRW drawings, and PDM/ERP BOMs.',
   status:'Native validation & founding deployments', glyph:'layers',
   ctaUrl:'/contact/#audit', ctaLabel:'Book an Automation Audit',
-  demo:'#cadkit-spacer', demoLabel:'Try workbench', video:'cadkit-solidworks'
+  demo:'#cadkit-workflow', demoLabel:'Watch assembly workflow', video:'cadkit-solidworks'
 })}
-<section class="band"><div class="wrap">
+<section class="band" id="cadkit-workflow"><div class="wrap">
   ${section('Additional workflow','Rule-driven spacer stack and Section A–A.','Watch a second procedural workflow illustration showing C# recipe execution, concentric and coincident mating, envelope verification, and section drawing output.')}
   <div class="lab-film">${film('cadkit')}</div>
 </div></section>
@@ -93,11 +87,10 @@ ${productHero({
   ${section('Engine explorer','Explore the five CadKit engines.')}
   ${tabs('engine', engines)}
 </div></section>
-<section class="band workbench-band"><div class="wrap">
-  ${section('Illustrative parametric workbench','From engineering parameters to deterministic C#.','A spacer ring illustrates how application inputs map to concise, maintainable engineering recipes rather than fragile 23-parameter COM calls.')}
-  ${geometryDemo('cadkit-spacer')}
+<section class="band" id="cadkit-code"><div class="wrap split">
+  ${section('Developer experience','Concise C# recipes, not 23-argument COM boilerplate.','Application parameters map directly to readable, unit-normalized, version-controlled C# engineering operations—making product rules auditable and maintainable across SOLIDWORKS releases.')}
+  ${codeBlock('Illustrative C# recipe (meters)', sample)}
 </div></section>
-${labSection('stack')}
 ${capabilityGrid('cadkit')}
 <section class="band"><div class="wrap split">
   ${section('How we deploy CadKit','Start with a 2-week Blueprint Audit.','CadKit targets Windows x64, C#/.NET, and Desktop SOLIDWORKS. Native compilation, test execution, and documentation verification are underway alongside founding ETO engagements.')}
