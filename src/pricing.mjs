@@ -5,73 +5,73 @@ import { accordions } from './demos.mjs';
 const tiers = [
   {
     name: 'Automation Blueprint Audit',
-    audience: 'Layer 1 · Fixed-fee discovery',
+    audience: 'Layer 1 · Discovery',
     founding: '$5,000',
     standard: '$7,500',
     unit: '2-week fixed fee',
     foundingSub: '50% ($2,500) credited to Phase 1 within 30 days',
     standardSub: '50% ($3,750) credited to Phase 1 within 30 days',
-    description: 'Prove feasibility and CFO payback on one of your actual SOLIDWORKS assemblies before committing to a full build.',
+    description: 'Prove feasibility and payback on one real SOLIDWORKS assembly before a full build.',
     items: [
-      '25-point CAD, mate, PDM & drawing template hygiene audit',
-      'Working proof-of-concept on 1 representative part or sub-assembly',
-      'Rule separation (repeatable core vs. custom engineering)',
-      'CFO ROI model & fixed-price Phase 1 milestone proposal'
+      '25-point CAD, mate, PDM & drawing audit',
+      'Working PoC on 1 representative part/sub-assembly',
+      'Core vs. custom rule scoping',
+      'CFO payback model & fixed-price Phase 1 quote'
     ],
     action: 'Book Blueprint Audit',
     url: '/contact/#audit'
   },
   {
     name: 'Turnkey CadKit System',
-    audience: 'Layer 2 · Custom delivery',
+    audience: 'Layer 2 · Custom build',
     primary: true,
     founding: 'From $24,000',
     standard: 'From $32,000',
-    unit: '6–12 weeks · 40/30/30 milestones',
-    foundingSub: 'Full ETO assembly + drawing + PDM typically $35k founding',
-    standardSub: 'Full ETO assembly + drawing + PDM typically $48k standard',
-    description: 'Tailored deterministic C#/.NET SOLIDWORKS automation built for your product family on top of CadKit engines.',
+    unit: '6–12 weeks · 40/30/30',
+    foundingSub: 'Full assembly + drawing + PDM typically $35k founding',
+    standardSub: 'Full assembly + drawing + PDM typically $48k standard',
+    description: 'Custom deterministic C#/.NET SOLIDWORKS automation built for your product line.',
     items: [
-      'Parametric 3D parts & assemblies (hybrid Master-Model + API)',
-      'Automated collision-free .SLDDRW manufacturing drawings & BOM',
-      'Deterministic validation rules, PDM check-in & PDF/DXF exports',
-      'You retain 100% ownership of your product rules & templates'
+      'Hybrid Master-Model + API 3D parts & assemblies',
+      'Collision-free .SLDDRW drawings, GD&T & BOM',
+      'Validation gates, PDM check-in & PDF/DXF export',
+      '100% client-owned product rules & templates'
     ],
     action: 'Scope a Custom Build',
     url: '/contact/#custom-build'
   },
   {
-    name: 'CadKit Runtime & Drawing License',
-    audience: 'Layer 3 · Annual site license',
+    name: 'CadKit Runtime License',
+    audience: 'Layer 3 · Annual license',
     founding: 'From $8,000',
     standard: 'From $9,000',
     unit: 'per year · site license',
-    foundingSub: 'Includes annual SOLIDWORKS release upgrade assurance',
-    standardSub: 'Scales by product lines & automated workstation nodes',
-    description: 'Commercial runtime authorization for CadKit Core & Drawing Engine libraries running inside your Desktop SOLIDWORKS seats.',
+    foundingSub: 'Includes annual SOLIDWORKS upgrade assurance',
+    standardSub: 'Scales by product lines & automation nodes',
+    description: 'Annual site runtime license for deployed CadKit Core & Drawing Engines.',
     items: [
-      'Runs strictly on your licensed local Desktop SOLIDWORKS seats',
-      'Annual SOLIDWORKS version upgrade compatibility (e.g., 2026 → 2027)',
-      'Free-space drawing layout solver & verification engine updates',
-      'Priority engineering bug-fix & technical support SLA'
+      'Runs on your licensed local Desktop SOLIDWORKS',
+      'Annual SOLIDWORKS version upgrade compatibility',
+      'Drawing layout solver & validation updates',
+      'Priority engineering support SLA'
     ],
-    action: 'Discuss Runtime Licensing',
+    action: 'Discuss Licensing',
     url: '/contact/#licensing'
   },
   {
-    name: 'Private CadAI & Multi-Line Enterprise',
-    audience: 'Layer 4 · Expansion & AI intake',
+    name: 'Private CadAI & Enterprise',
+    audience: 'Layer 4 · Expansion',
     founding: 'From $12,000',
     standard: 'Custom',
-    unit: 'per year · scoped deployment',
-    foundingSub: 'Optional BYO-LLM / local on-prem CadAI pilot for engineering teams',
-    standardSub: 'Multi-line automation, ERP BOM sync & source-escrow option',
-    description: 'Add private, local-first AI spec intake and rule checking on top of deterministic CadKit execution—zero cloud CAD uploads.',
+    unit: 'per year · scoped',
+    foundingSub: 'Optional BYO-LLM / local CadAI pilot',
+    standardSub: 'Multi-line rollouts, ERP sync & source escrow',
+    description: 'Add private local-first AI spec intake and multi-line automation.',
     items: [
-      'Local LLM or customer-owned Azure OpenAI / Zero-Data-Retention API',
-      'Unstructured RFQ/PDF spec extraction into validated CadKit inputs',
-      'Multi-family product rollouts & ERP BOM integration',
-      'Optional third-party source escrow & InfoSec architecture review'
+      'Local LLM or private Azure / ZDR AI tenant',
+      'Unstructured RFQ extraction into CadKit inputs',
+      'Multi-family rollouts & ERP BOM sync',
+      'Optional source escrow & InfoSec review'
     ],
     action: 'Discuss Private CadAI',
     url: '/contact/#cadai-pilot'
@@ -79,17 +79,17 @@ const tiers = [
 ];
 
 const comparisons = [
-  ['Commercial purpose', 'Validate ROI & CAD readiness on 1 real family', 'Deliver production automation for 1 product line', 'Run & maintain deployed CadKit systems annually', 'Scale multi-line systems + private AI intake'],
-  ['Deliverables', 'Audit report, live PoC demo, fixed quote', '3D parts/assemblies, .SLDDRW drawings, BOM, PDM', 'Compiled CadKit runtime, SW annual upgrades, SLA', 'Private CadAI Task Pane, ERP sync, multi-line'],
-  ['Deployment environment', 'Mutual NDA · local or client VPN/RDP', 'Client-owned licensed Desktop SOLIDWORKS', 'Client-owned licensed Desktop SOLIDWORKS', 'On-prem / private tenant · zero cloud CAD upload'],
-  ['IP ownership', '100% client-owned report & product data', 'Client owns foreground rules; AutoGenCAD owns Core', 'Non-exclusive annual site runtime license', 'Optional third-party source escrow available'],
-  ['Typical payback target', 'De-risks Phase 1 before major spend', '4–8 months vs. hiring 1 additional engineer', 'Protects system across annual SW releases', 'Compounds capacity across engineering & quoting']
+  ['Purpose', 'Validate ROI & CAD readiness on 1 line', 'Production automation for 1 product line', 'Run & upgrade deployed systems annually', 'Scale multi-line + private AI intake'],
+  ['Deliverables', 'Audit report, live PoC, fixed quote', '3D CAD, .SLDDRW drawings, BOM, PDM', 'Runtime license, SW upgrades, SLA', 'Private CadAI, ERP sync, multi-line'],
+  ['Deployment', 'Mutual NDA · local or VPN/RDP', 'Client Desktop SOLIDWORKS', 'Client Desktop SOLIDWORKS', 'On-prem / ZDR · zero cloud CAD'],
+  ['IP ownership', '100% client-owned report', 'Client rules; AutoGenCAD Core', 'Annual site runtime license', 'Optional third-party source escrow'],
+  ['Payback', 'De-risks Phase 1 spend', '4–8 months vs. 1 engineering hire', 'Protects across SW releases', 'Compounds quoting capacity']
 ];
 
 export const pricing = `
 <section class="page-intro pricing-intro" data-cad-field><div class="wrap">
   <p class="kicker"><span class="status-dot"></span> Proposed commercial engagements</p><h1>Built for measurable<br>engineering ROI<span>.</span></h1>
-  <p class="lead">AutoGenCAD does not sell fragile $29 chatbots or require 3DEXPERIENCE migration. Start with a fixed-fee 2-week Blueprint Audit on your actual SOLIDWORKS models, then deploy deterministic automation with transparent milestones.</p>
+  <p class="lead">Start with a fixed-fee 2-week Blueprint Audit on your real SOLIDWORKS models, then deploy deterministic automation with transparent milestones.</p>
 </div></section>
 
 <section class="pricing-section"><div class="wrap" data-pricing>
@@ -118,7 +118,7 @@ export const pricing = `
   <div class="editorial-head">
     <p class="kicker">Illustrative ROI estimator</p>
     <h2>Compare automation against hiring headcount.</h2>
-    <p class="section-copy">Adjust your engineering team inputs below to model illustrative annual capacity reclaimed and payback period against a representative $35,000 founding deployment. Actual project scope and ROI are verified during the 2-week Blueprint Audit.</p>
+    <p class="section-copy">Model illustrative annual engineering capacity reclaimed against a representative $35,000 founding build. Exact scope is verified in the Blueprint Audit.</p>
   </div>
   <div class="roi-panel" data-roi-calc data-card-light>
     <div class="roi-inputs">
@@ -129,19 +129,19 @@ export const pricing = `
     </div>
     <div class="roi-outputs">
       <dl class="roi-metrics">
-        <div><dt>Illustrative annual capacity reclaimed</dt><dd data-roi-val="savings">$147,000 / yr</dd></div>
-        <div><dt>Equivalent engineering capacity</dt><dd data-roi-val="fte">1.05 FTE</dd></div>
-        <div><dt>Illustrative payback (vs. $35k build)</dt><dd data-roi-val="payback">3.1 months</dd></div>
-        <div><dt>Representative Year-1 net ROI</dt><dd data-roi-val="roi">292%</dd></div>
+        <div><dt>Annual capacity reclaimed</dt><dd data-roi-val="savings">$147,000 / yr</dd></div>
+        <div><dt>Equivalent headcount</dt><dd data-roi-val="fte">1.05 FTE</dd></div>
+        <div><dt>Payback (vs. $35k build)</dt><dd data-roi-val="payback">3.1 months</dd></div>
+        <div><dt>Year-1 net ROI</dt><dd data-roi-val="roi">292%</dd></div>
       </dl>
-      <p class="roi-note">Illustrative browser calculation only (assumes $5,000 Audit with 50% credit toward a $35,000 Founding Tier-B build = $37,500 net Year-1 outlay; excludes upside from faster RFQ win rates and avoided shop-floor rework).</p>
-      <div class="actions">${link('/contact/#audit', 'Verify your numbers in a 2-week Audit', 'primary')}${link('/security/', 'Review IP & local-first security', 'plain')}</div>
+      <p class="roi-note">Illustrative local calculation ($5,000 Audit with 50% credit + $35,000 Founding Tier-B build = $37,500 net Year-1 outlay; excludes faster quoting win-rate upside).</p>
+      <div class="actions">${link('/contact/#audit', 'Verify in a 2-week Audit', 'primary')}${link('/security/', 'Security & IP', 'plain')}</div>
     </div>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <div class="editorial-head"><p class="kicker">Engagement comparison</p><h2>From low-risk audit to compounding automation.</h2></div>
+  <div class="editorial-head"><p class="kicker">Engagement comparison</p><h2>From audit to compounding automation.</h2></div>
   <div class="table-scroll" role="region" aria-label="Engagement tier comparison" tabindex="0"><table class="comparison pricing-comparison">
     <thead><tr><th scope="col">Dimension</th>${tiers.map(tier => `<th scope="col">${tier.name}</th>`).join('')}</tr></thead>
     <tbody>${comparisons.map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -149,13 +149,13 @@ export const pricing = `
 </div></section>
 
 <section class="band"><div class="wrap split">
-  <div class="editorial-head"><p class="kicker">Commercial &amp; licensing FAQ</p><h2>Clear terms before day one.</h2></div>
+  <div class="editorial-head"><p class="kicker">Commercial FAQ</p><h2>Clear terms before day one.</h2></div>
   ${accordions([
-    ['Why start with a $5,000 Automation Blueprint Audit?', '<p>The #1 cause of budget overruns in SOLIDWORKS and DriveWorks projects is jumping into code before auditing legacy model hygiene, tribal engineering rules, and drawing layout crowding. The 2-week Blueprint Audit proves feasibility on one of your actual components and gives leadership a fixed-price Phase 1 quote—with 50% credited back if you proceed within 30 days.</p>'],
-    ['Who owns the intellectual property?', '<p>Clean split: you retain 100% ownership of your proprietary product rules, dimensional formulas, SOLIDWORKS templates, title blocks, and BOM mappings (Foreground IP). AutoGenCAD retains ownership of CadKit Core and CadAI platform libraries (Background IP), licensed to you annually with optional third-party source escrow for enterprise accounts.</p>'],
-    ['Are SOLIDWORKS licenses or AI API costs included?', '<p>No. Automation systems run strictly inside your existing licensed Desktop SOLIDWORKS and PDM environment so you stay compliant with Dassault Systèmes licensing terms. For optional Private CadAI deployments, you connect your own local LLM server or Zero-Data-Retention enterprise AI tenant.</p>'],
-    ['How does this compare to DriveWorks Pro + consulting?', '<p>DriveWorks Pro is strong for web CPQ forms, but multi-module licenses plus 200–600 consulting hours often push Year-1 costs to $60k–$120k+ while leaving teams fighting rigid Excel-like rules and manual .SLDDRW drawing cleanup. CadKit delivers maintainable C#/.NET logic and algorithmic free-space drawing layout at faster payback.</p>']
+    ['Why start with a $5,000 Blueprint Audit?', '<p>Auditing legacy model hygiene, tribal rules, and drawing clutter up front prevents overruns. You get a working PoC on your real geometry and a fixed Phase-1 quote—with 50% credited back if you proceed within 30 days.</p>'],
+    ['Who owns the IP?', '<p>You own 100% of your product rules, formulas, templates, and BOM mappings. AutoGenCAD retains only general-purpose CadKit Core/CadAI libraries, with optional source escrow for enterprise accounts.</p>'],
+    ['Are SOLIDWORKS or AI API licenses included?', '<p>No. Automation runs inside your licensed Desktop SOLIDWORKS and PDM seats. Optional Private CadAI connects to your own local LLM or ZDR enterprise tenant.</p>'],
+    ['How does this compare to DriveWorks Pro?', '<p>Multi-module DriveWorks stacks plus consulting often reach $60k–$120k+ in Year 1 while still requiring manual .SLDDRW cleanup. CadKit gives you maintainable C#/.NET logic and free-space drawing layout at faster payback.</p>']
   ])}
 </div></section>
-${cta('Ready to scope your highest-pain product line?', 'Share one representative SOLIDWORKS product family and your current drawing or quoting bottleneck to schedule a 15-minute technical teardown.', '/contact/#audit', 'Book an Automation Audit')}
+${cta()}
 `;

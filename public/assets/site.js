@@ -283,7 +283,7 @@
     }, { passive: true });
   }
 
-  // 4. Cursor-Tracked Surface & Border Illumination (forms, video cards, role cards, rows, banners)
+  // 4. Cursor-Tracked Surface & Border Illumination
   for (const el of document.querySelectorAll('[data-card-light]')) {
     let raf = 0;
     let px = 0, py = 0;
@@ -363,7 +363,7 @@
       const v = Object.fromEntries(inputs.map(el => [el.dataset.roiIn, el.valueAsNumber]));
       const savings = v.eng * v.cost * (v.rep / 100) * (v.save / 100);
       const fte = v.eng * (v.rep / 100) * (v.save / 100);
-      const netY1 = 37500; // $5,000 Audit (50% credited) + $35,000 Founding Tier-B build
+      const netY1 = 37500;
       const payback = savings > 0 ? netY1 / (savings / 12) : 99;
       const roiPct = ((savings - netY1) / netY1) * 100;
       calc.querySelector('[data-roi-out="eng"]').textContent = v.eng + ' engineers';
@@ -405,15 +405,82 @@
     });
   }
 
-  // Contact & Careers forms (Web3Forms direct delivery)
+  // Contact & Careers forms (with Resume upload + /api/submit native attachment + Web3Forms fallback)
   const WEB3FORMS_PUBLIC_KEY = 'afbcd96e-3ec4-414e-850e-d43ed5e86509';
+  const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+  const ALLOWED_RESUME_RE = /\.(pdf|doc|docx|txt)$/i;
+  const formatSize = (bytes) => bytes < 1024 ? bytes + ' B'
+    : bytes < 1024 * 1024 ? (bytes / 1024).toFixed(1) + ' KB'
+    : (bytes / (1024 * 1024)).toFixed(2) + ' MB';
 
   for (const form of document.querySelectorAll('[data-intake-form]')) {
     const startedInput = form.querySelector('input[name="startedAt"]');
     const select = form.querySelector('[data-topic-select]');
     const status = form.querySelector('[data-form-status]');
     const btn = form.querySelector('[data-submit-btn]');
+    const uploadZone = form.querySelector('[data-upload-zone]');
+    const resumeInput = form.querySelector('[data-resume-input]');
+    const uploadPrompt = form.querySelector('[data-upload-prompt]');
+    const uploadFileBox = form.querySelector('[data-upload-file]');
+    const uploadName = form.querySelector('[data-upload-name]');
+    const uploadClear = form.querySelector('[data-upload-clear]');
+    let selectedResume = null;
+
     if (startedInput) startedInput.value = String(Date.now());
+
+    function setResumeFile(file) {
+      if (!file) {
+        selectedResume = null;
+        if (resumeInput) resumeInput.value = '';
+        if (uploadPrompt) uploadPrompt.hidden = false;
+        if (uploadFileBox) uploadFileBox.hidden = true;
+        if (uploadZone) uploadZone.classList.remove('has-file');
+        return true;
+      }
+      if (!ALLOWED_RESUME_RE.test(file.name)) {
+        status.hidden = false;
+        status.className = 'form-status is-err';
+        status.textContent = 'Please upload a PDF, DOC, DOCX, or TXT file.';
+        setResumeFile(null);
+        return false;
+      }
+      if (file.size > MAX_RESUME_BYTES) {
+        status.hidden = false;
+        status.className = 'form-status is-err';
+        status.textContent = 'Resume file must be 5 MB or smaller.';
+        setResumeFile(null);
+        return false;
+      }
+      selectedResume = file;
+      if (status && status.classList.contains('is-err')) status.hidden = true;
+      if (uploadName) uploadName.textContent = `${file.name} · ${formatSize(file.size)}`;
+      if (uploadPrompt) uploadPrompt.hidden = true;
+      if (uploadFileBox) uploadFileBox.hidden = false;
+      if (uploadZone) uploadZone.classList.add('has-file');
+      return true;
+    }
+
+    if (resumeInput && uploadZone) {
+      resumeInput.addEventListener('change', () => setResumeFile(resumeInput.files?.[0] || null));
+      uploadZone.addEventListener('dragover', event => {
+        event.preventDefault();
+        uploadZone.classList.add('is-dragover');
+      });
+      uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('is-dragover'));
+      uploadZone.addEventListener('drop', event => {
+        event.preventDefault();
+        uploadZone.classList.remove('is-dragover');
+        const file = event.dataTransfer?.files?.[0];
+        if (file) setResumeFile(file);
+      });
+      if (uploadClear) {
+        uploadClear.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          setResumeFile(null);
+        });
+      }
+    }
 
     function applyHashOption() {
       if (!select || !location.hash) return;
@@ -438,7 +505,9 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      const raw = Object.fromEntries(new FormData(form).entries());
+      const fd = new FormData(form);
+      const raw = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string'));
+      const resumeFile = selectedResume || (resumeInput?.files?.[0] || null);
 
       // Silent honeypot check
       if (String(raw.website || '').trim().length > 0) {
@@ -446,6 +515,7 @@
         status.className = 'form-status is-ok';
         status.textContent = 'Thank you. Your submission has been received.';
         form.reset();
+        setResumeFile(null);
         return;
       }
 
@@ -468,36 +538,105 @@
         ? `[AutoGenCAD Careers] ${raw.role || 'General Application'} — ${raw.name}`
         : `[AutoGenCAD Inquiry] ${raw.topic || 'General Inquiry'} — ${raw.company || raw.name}`;
 
-      const payload = isCareers
-        ? {
-            access_key: WEB3FORMS_PUBLIC_KEY,
-            subject,
-            from_name: 'AutoGenCAD Careers',
-            replyto: raw.email,
-            Submission_Type: 'Career Application',
-            Position: raw.role || 'General Application',
-            Applicant_Name: raw.name,
-            Email: raw.email,
-            Location_TimeZone: raw.location || 'Not provided',
-            Engagement_Preference: raw.availability || 'Not specified',
-            Portfolio_URL: raw.portfolio || 'Not provided',
-            Experience_Summary: raw.message
-          }
-        : {
-            access_key: WEB3FORMS_PUBLIC_KEY,
-            subject,
-            from_name: 'AutoGenCAD Website',
-            replyto: raw.email,
-            Submission_Type: 'Client / Partner Inquiry',
-            Inquiry_Topic: raw.topic || 'General Inquiry',
-            Contact_Name: raw.name,
-            Email: raw.email,
-            Company_Role: raw.company || 'Not provided',
-            SOLIDWORKS_Environment: raw.cadEnvironment || 'Not specified',
-            Project_Details: raw.message
-          };
-
       try {
+        // When a resume file is attached, try /api/submit first (supports native PDF/DOCX attachments via Resend free tier)
+        if (isCareers && resumeFile && resumeFile.size > 0) {
+          const uploadFd = new FormData();
+          for (const [k, v] of Object.entries(raw)) uploadFd.append(k, v);
+          uploadFd.append('resume', resumeFile, resumeFile.name);
+
+          try {
+            const apiRes = await fetch('/api/submit', { method: 'POST', body: uploadFd });
+            const apiData = await apiRes.json().catch(() => ({}));
+            if (apiRes.ok && apiData.ok) {
+              status.hidden = false;
+              status.classList.add('is-ok');
+              status.textContent = apiData.message || 'Application and resume received. Our engineering team will review your background and reply by email.';
+              form.reset();
+              setResumeFile(null);
+              if (startedInput) startedInput.value = String(Date.now());
+              return;
+            }
+          } catch {
+            // Local dev or /api/submit not configured yet — fall through to Web3Forms
+          }
+
+          // Try Web3Forms multipart attachment (succeeds automatically if Web3Forms Pro is active)
+          try {
+            const w3Fd = new FormData();
+            w3Fd.append('access_key', WEB3FORMS_PUBLIC_KEY);
+            w3Fd.append('subject', subject);
+            w3Fd.append('from_name', 'AutoGenCAD Careers');
+            w3Fd.append('replyto', raw.email);
+            w3Fd.append('Submission_Type', 'Career Application');
+            w3Fd.append('Position', raw.role || 'General Application');
+            w3Fd.append('Applicant_Name', raw.name);
+            w3Fd.append('Email', raw.email);
+            w3Fd.append('Location_TimeZone', raw.location || 'Not provided');
+            w3Fd.append('Engagement_Preference', raw.availability || 'Not specified');
+            w3Fd.append('Portfolio_URL', raw.portfolio || 'Not provided');
+            w3Fd.append('Experience_Summary', raw.message);
+            w3Fd.append('attachment', resumeFile, resumeFile.name);
+
+            const w3Res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: w3Fd });
+            const w3Data = await w3Res.json().catch(() => ({}));
+            if (w3Res.ok && w3Data.success) {
+              status.hidden = false;
+              status.classList.add('is-ok');
+              status.textContent = 'Application and resume received. Our engineering team will review your background and reply by email.';
+              form.reset();
+              setResumeFile(null);
+              if (startedInput) startedInput.value = String(Date.now());
+              return;
+            }
+          } catch {
+            // Fall through to JSON submission below so the application is never lost
+          }
+        }
+
+        // Standard JSON delivery via Web3Forms (also graceful fallback when Web3Forms Free rejects binary file attachments)
+        let resumeNote = 'Not uploaded';
+        let resumeText = '';
+        if (isCareers && resumeFile && resumeFile.size > 0) {
+          resumeNote = `${resumeFile.name} (${formatSize(resumeFile.size)})`;
+          if (/\.txt$/i.test(resumeFile.name) && resumeFile.size <= 50000) {
+            resumeText = (await resumeFile.text().catch(() => '')).slice(0, 12000);
+          } else {
+            resumeNote += ' — request PDF/DOCX on reply (or review portfolio link)';
+          }
+        }
+
+        const payload = isCareers
+          ? {
+              access_key: WEB3FORMS_PUBLIC_KEY,
+              subject,
+              from_name: 'AutoGenCAD Careers',
+              replyto: raw.email,
+              Submission_Type: 'Career Application',
+              Position: raw.role || 'General Application',
+              Applicant_Name: raw.name,
+              Email: raw.email,
+              Location_TimeZone: raw.location || 'Not provided',
+              Engagement_Preference: raw.availability || 'Not specified',
+              Resume_File: resumeNote,
+              ...(resumeText ? { Resume_Text: resumeText } : {}),
+              Portfolio_URL: raw.portfolio || 'Not provided',
+              Experience_Summary: raw.message
+            }
+          : {
+              access_key: WEB3FORMS_PUBLIC_KEY,
+              subject,
+              from_name: 'AutoGenCAD Website',
+              replyto: raw.email,
+              Submission_Type: 'Client / Partner Inquiry',
+              Inquiry_Topic: raw.topic || 'General Inquiry',
+              Contact_Name: raw.name,
+              Email: raw.email,
+              Company_Role: raw.company || 'Not provided',
+              SOLIDWORKS_Environment: raw.cadEnvironment || 'Not specified',
+              Project_Details: raw.message
+            };
+
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -507,10 +646,15 @@
         status.hidden = false;
         if (res.ok && data.success) {
           status.classList.add('is-ok');
-          status.textContent = isCareers
-            ? 'Application received. Our engineering team will review your background and follow up by email.'
-            : 'Inquiry received. Our engineering team will review your requirements and respond by email.';
+          if (isCareers && resumeFile && !resumeText) {
+            status.textContent = `Application received! We noted your resume (${resumeFile.name}) and will follow up by email if we need the file directly.`;
+          } else {
+            status.textContent = isCareers
+              ? 'Application received. Our engineering team will review your background and reply by email.'
+              : 'Inquiry received. Our engineering team will review your requirements and respond by email.';
+          }
           form.reset();
+          setResumeFile(null);
           if (startedInput) startedInput.value = String(Date.now());
         } else {
           status.classList.add('is-err');

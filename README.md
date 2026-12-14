@@ -38,10 +38,10 @@ The former root-level static HTML deployment needs the build command and output 
 
 | Path | Purpose |
 | --- | --- |
-| `src/pages.mjs` | Public routes (17 pages including `/security/` and `/careers/`) and page metadata |
+| `src/pages.mjs` | Public routes (20 pages including `/security/`, `/careers/`, and 3 dedicated role pages) and page metadata |
 | `src/components.mjs` | Page layout, navigation, footer and shared components |
-| `src/home.mjs`, `src/products.mjs`, `src/resources.mjs` | Page content, B2B product positioning, Security & IP model, Contact intake, and Careers |
-| `functions/api/submit.js` | Cloudflare Pages Function relaying Contact & Careers submissions server-side without exposing destination emails |
+| `src/home.mjs`, `src/products.mjs`, `src/resources.mjs`, `src/careers.mjs` | Page content, B2B product positioning, Security & IP model, Contact intake, Careers index & dedicated role pages |
+| `functions/api/submit.js` | Cloudflare Pages Function relaying Contact & Careers submissions (including PDF/DOCX resume attachments via Resend) |
 | `src/studio.mjs`, `src/demos.mjs`, `src/labs.mjs` | Hero SOLIDWORKS showcase, procedural 3D workflow film embeds, tabs/accordions, and product comparison matrix |
 | `src/capabilities.mjs` | Product-specific capability sections and example scenarios |
 | `src/pricing.mjs` | Editable B2B engagement tiers (Blueprint Audit, Turnkey Build, Runtime License, Private CadAI) and interactive ROI estimator |

@@ -1,14 +1,19 @@
 // Cloudflare Pages Function: POST /api/submit
-// Privacy-first backend relay for Contact Inquiries and Career Applications.
+// Privacy-first backend relay for Contact Inquiries and Career Applications (with PDF/DOCX resume attachments).
 // Destination email and provider credentials stay strictly in Cloudflare Pages
 // Encrypted Environment Variables — never exposed in HTML, JS, or Git.
 //
 // Supported $0 delivery backends (configure ONE in Cloudflare Pages → Settings → Variables and Secrets):
-//   Option 1 (Fastest, 30s, zero DNS): WEB3FORMS_ACCESS_KEY  (free key from web3forms.com tied to your Gmail)
-//   Option 2 (Developer API, 3k/mo):   RESEND_API_KEY + CONTACT_TO_EMAIL (+ optional CONTACT_FROM_EMAIL)
-//   Option 3 (Cloudflare native):      EMAIL (send_email binding) + CONTACT_TO_EMAIL
+//   Option 1 (Recommended for Resume PDF attachments, 3k emails/mo free):
+//            RESEND_API_KEY + CONTACT_TO_EMAIL (+ optional CONTACT_FROM_EMAIL)
+//   Option 2 (Zero DNS, text forms or Web3Forms Pro attachments):
+//            WEB3FORMS_ACCESS_KEY
+//   Option 3 (Cloudflare native):
+//            EMAIL (send_email binding) + CONTACT_TO_EMAIL
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+const ALLOWED_RESUME_RE = /\.(pdf|doc|docx|txt)$/i;
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -24,6 +29,21 @@ function clean(value, maxLen = 500) {
   return String(value ?? '').trim().replace(/\r\n/g, '\n').slice(0, maxLen);
 }
 
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function bytesToBase64(uint8) {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < uint8.length; i += chunk) {
+    binary += String.fromCharCode(...uint8.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, ch => ({
     '&': '&amp;',
@@ -34,7 +54,7 @@ function escapeHtml(str) {
   }[ch]));
 }
 
-function buildEmailPayload(data) {
+function buildEmailPayload(data, resumeMeta) {
   const isCareers = data.formType === 'careers';
   const subject = isCareers
     ? `[AutoGenCAD Careers] ${data.role || 'General Application'} — ${data.name}`
@@ -48,7 +68,8 @@ function buildEmailPayload(data) {
         ['Reply Email', data.email],
         ['Location / Time Zone', data.location || 'Not provided'],
         ['Engagement Preference', data.availability || 'Not specified'],
-        ['Portfolio / GitHub / Profile', data.portfolio || 'Not provided'],
+        ['Resume / CV', resumeMeta ? `${resumeMeta.name} (${formatBytes(resumeMeta.size)}) — attached` : 'Not uploaded'],
+        ['Portfolio / GitHub / Link', data.portfolio || 'Not provided'],
         ['Experience & Notes', data.message]
       ]
     : [
@@ -83,14 +104,21 @@ function buildEmailPayload(data) {
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  let raw;
+  let raw = {};
+  let resumeFile = null;
   const contentType = request.headers.get('content-type') || '';
   try {
     if (contentType.includes('application/json')) {
       raw = await request.json();
     } else if (contentType.includes('application/x-www-form-urlencoded') || contentType.includes('multipart/form-data')) {
       const fd = await request.formData();
-      raw = Object.fromEntries(fd.entries());
+      for (const [key, value] of fd.entries()) {
+        if (key === 'resume' && value && typeof value === 'object' && typeof value.arrayBuffer === 'function') {
+          if (value.size > 0) resumeFile = value;
+        } else {
+          raw[key] = value;
+        }
+      }
     } else {
       return json({ ok: false, error: 'Unsupported content type.' }, 415);
     }
@@ -98,15 +126,28 @@ export async function onRequestPost(context) {
     return json({ ok: false, error: 'Invalid submission payload.' }, 400);
   }
 
-  // Silent anti-spam honeypot check (humans never fill hidden "website" input)
+  // Silent anti-spam honeypot check
   if (clean(raw.website, 200).length > 0) {
     return json({ ok: true, message: 'Thank you. Your submission has been received.' }, 200);
   }
 
-  // Anti-bot minimum fill timing guard (reject sub-1.2s automated posts when timestamp provided)
+  // Anti-bot minimum fill timing guard
   const startedAt = Number(raw.startedAt || 0);
   if (startedAt > 0 && Date.now() - startedAt < 1200) {
     return json({ ok: false, error: 'Please review your message and submit again.' }, 429);
+  }
+
+  // Validate optional resume file
+  let resumeMeta = null;
+  if (resumeFile) {
+    const safeName = clean(resumeFile.name || 'resume.pdf', 160).replace(/[^\w.\-() ]+/g, '_');
+    if (!ALLOWED_RESUME_RE.test(safeName)) {
+      return json({ ok: false, error: 'Resume must be a PDF, DOC, DOCX, or TXT file.' }, 400);
+    }
+    if (resumeFile.size > MAX_RESUME_BYTES) {
+      return json({ ok: false, error: 'Resume file exceeds the 5 MB limit.' }, 400);
+    }
+    resumeMeta = { name: safeName, size: resumeFile.size, file: resumeFile };
   }
 
   const data = {
@@ -133,26 +174,33 @@ export async function onRequestPost(context) {
     return json({ ok: false, error: 'Please provide a brief summary (at least 10 characters).' }, 400);
   }
 
-  const email = buildEmailPayload(data);
+  const email = buildEmailPayload(data, resumeMeta);
 
   try {
-    // Backend 1: Resend API (recommended free developer API: 3,000 emails/mo)
+    // Backend 1: Resend API (Free tier: 3,000 emails/mo + native PDF/DOCX attachments up to 40 MB)
     if (env.RESEND_API_KEY && env.CONTACT_TO_EMAIL) {
       const fromAddr = clean(env.CONTACT_FROM_EMAIL, 200) || 'AutoGenCAD Website <onboarding@resend.dev>';
+      const resendBody = {
+        from: fromAddr,
+        to: [clean(env.CONTACT_TO_EMAIL, 200)],
+        reply_to: data.email,
+        subject: email.subject,
+        html: email.html,
+        text: email.text
+      };
+
+      if (resumeMeta) {
+        const bytes = new Uint8Array(await resumeMeta.file.arrayBuffer());
+        resendBody.attachments = [{ filename: resumeMeta.name, content: bytesToBase64(bytes) }];
+      }
+
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${env.RESEND_API_KEY}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          from: fromAddr,
-          to: [clean(env.CONTACT_TO_EMAIL, 200)],
-          reply_to: data.email,
-          subject: email.subject,
-          html: email.html,
-          text: email.text
-        })
+        body: JSON.stringify(resendBody)
       });
 
       if (!res.ok) {
@@ -163,32 +211,44 @@ export async function onRequestPost(context) {
 
       return json({
         ok: true,
+        attached: Boolean(resumeMeta),
         message: data.formType === 'careers'
-          ? 'Application received. Our engineering team will review your background and follow up by email.'
+          ? (resumeMeta
+              ? 'Application and resume received. Our engineering team will review your background and reply by email.'
+              : 'Application received. Our engineering team will review your background and reply by email.')
           : 'Inquiry received. Our engineering team will review your requirements and respond by email.'
       }, 200);
     }
 
-    // Backend 2: Web3Forms server-side relay (free, zero DNS setup, Gmail hidden in env secret)
+    // Backend 2: Web3Forms server-side relay
     if (env.WEB3FORMS_ACCESS_KEY) {
-      const payload = {
-        access_key: env.WEB3FORMS_ACCESS_KEY,
-        subject: email.subject,
-        from_name: 'AutoGenCAD Website',
-        replyto: data.email,
-        name: data.name,
-        email: data.email,
-        message: email.text
-      };
-
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
+      let res;
+      if (resumeMeta) {
+        const fd = new FormData();
+        fd.append('access_key', env.WEB3FORMS_ACCESS_KEY);
+        fd.append('subject', email.subject);
+        fd.append('from_name', 'AutoGenCAD Website');
+        fd.append('replyto', data.email);
+        fd.append('name', data.name);
+        fd.append('email', data.email);
+        fd.append('message', email.text);
+        fd.append('attachment', resumeMeta.file, resumeMeta.name);
+        res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
+      } else {
+        res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: env.WEB3FORMS_ACCESS_KEY,
+            subject: email.subject,
+            from_name: 'AutoGenCAD Website',
+            replyto: data.email,
+            name: data.name,
+            email: data.email,
+            message: email.text
+          })
+        });
+      }
       const result = await res.json().catch(() => ({}));
 
       if (!res.ok || !result.success) {
@@ -198,13 +258,14 @@ export async function onRequestPost(context) {
 
       return json({
         ok: true,
+        attached: Boolean(resumeMeta),
         message: data.formType === 'careers'
-          ? 'Application received. Our engineering team will review your background and follow up by email.'
+          ? 'Application received. Our engineering team will review your background and reply by email.'
           : 'Inquiry received. Our engineering team will review your requirements and respond by email.'
       }, 200);
     }
 
-    // Backend 3: Native Cloudflare Email Service binding (if configured)
+    // Backend 3: Native Cloudflare Email Service binding
     if (env.EMAIL && typeof env.EMAIL.send === 'function' && env.CONTACT_TO_EMAIL) {
       await env.EMAIL.send({
         to: clean(env.CONTACT_TO_EMAIL, 200),
@@ -217,16 +278,16 @@ export async function onRequestPost(context) {
 
       return json({
         ok: true,
+        attached: false,
         message: data.formType === 'careers'
-          ? 'Application received. Our engineering team will review your background and follow up by email.'
+          ? 'Application received. Our engineering team will review your background and reply by email.'
           : 'Inquiry received. Our engineering team will review your requirements and respond by email.'
       }, 200);
     }
 
-    // Honest non-deceptive response when backend secret is not yet configured in Cloudflare Pages
     return json({
       ok: false,
-      error: 'Direct inbox routing is being finalized on the server. Please check back shortly.'
+      error: 'Direct inbox routing is not configured on /api/submit.'
     }, 503);
   } catch (err) {
     console.error('Submission handler error:', err);

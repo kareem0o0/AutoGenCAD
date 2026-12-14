@@ -2,6 +2,7 @@ export const domain = 'https://autogencad.com';
 
 export const icons = {
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  back: '<path d="M20 12H5m6-6-6 6 6 6"/>',
   external: '<path d="M6 18 18 6M7 6h11v11"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
   ai: '<path d="M12 2c.8 6.1 3.9 9.2 10 10-6.1.8-9.2 3.9-10 10-.8-6.1-3.9-9.2-10-10 6.1-.8 9.2-3.9 10-10Z"/>',
@@ -9,6 +10,7 @@ export const icons = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   cube: '<path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M3 7l9 5v10"/>',
   file: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/>',
+  upload: '<path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   terminal: '<path d="m4 6 6 6-6 6m9 0h7"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
@@ -34,9 +36,12 @@ const groups = {
   Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Release status'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/faq/', 'FAQ']],
   Company: [['/about/', 'About'], ['/careers/', 'Careers'], ['/security/', 'Security & IP'], ['/pricing/', 'Engagements & Pricing'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy']]
 };
-const navLink = (url, label, current) => `<a href="${url}"${url === current ? ' aria-current="page"' : ''}>${label}</a>`;
+const navLink = (url, label, current) => {
+  const isCurrent = url === current || (url === '/careers/' && current.startsWith('/careers/'));
+  return `<a href="${url}"${isCurrent ? ' aria-current="page"' : ''}>${label}</a>`;
+};
 const dropdown = (name, current) => `<details class="nav-dropdown"><summary${groups[name].some(([url]) => url === current) ? ' class="current-group"' : ''}>${name}${icon('down')}</summary><div class="dropdown-panel">${groups[name].map(([url, label]) => navLink(url, label, current)).join('')}</div></details>`;
-export const cta = (title = 'Automate one product line first.', description = 'Start with a fixed-fee 2-week Automation Blueprint Audit on one real SOLIDWORKS assembly—proving feasibility and CFO payback before any full build.', url = '/contact/#audit', label = 'Book an Automation Audit') =>
+export const cta = (title = 'Start with a 2-week Blueprint Audit.', description = 'We prove feasibility on one real SOLIDWORKS assembly under NDA and deliver a fixed-price payback plan before you commit.', url = '/contact/#audit', label = 'Book an Automation Audit') =>
   `<section class="wrap cta-wrap"><div class="cta-block" data-card-light><div><h2>${title}</h2><p>${description}</p></div>${link(url, label, 'primary')}</div></section>`;
 export const codeBlock = (label, source) => `<div class="code-panel"><div class="panel-bar"><span>${icon('terminal')}${label}</span><button class="copy-button" type="button" data-copy>${icon('copy')}<span>Copy</span></button></div><pre><code>${escape(source)}</code></pre><p class="sr-only" role="status" data-copy-status></p></div>`;
 
