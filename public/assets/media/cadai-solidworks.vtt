@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00.000 --> 00:03.400
+Illustrated SOLIDWORKS workflow: CadAI Task Pane generates Sketch1 on Top Plane and constrains a 124 by 56 millimeter base with R8 corners.
+
+00:03.400 --> 00:06.200
+Boss-Extrude1 previews the 12 millimeter solid base in the PropertyManager and commits machined AISI 304 steel.
+
+00:06.200 --> 00:09.600
+Sketch2 on the Front Plane defines the 64 millimeter arch pedestal centered at Z equals 42, extruded Mid-Plane to 24 millimeters.
+
+00:09.600 --> 00:12.600
+Cut-Extrude1 previews and cuts a concentric 34 millimeter through-bore cleanly through the upright housing.
+
+00:12.600 --> 00:15.900
+Cut-Extrude2 adds four 9 millimeter base mounting holes on a 94 by 28 pitch, followed by a 1.5 millimeter 45 degree bore chamfer.
+
+00:15.900 --> 00:19.000
+CadAI verifies all features in PillowBlock.SLDPRT: 9.5 millimeter minimum wall clearance, zero rebuild errors, and one solid body.

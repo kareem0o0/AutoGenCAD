@@ -1,0 +1,961 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("../../public/assets/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+}
+@font-face {
+  font-family: "Plex Sans";
+  src: url("../../public/assets/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 700;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("../../public/assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+}
+
+:root {
+  --sw-chrome: #e8edf4;
+  --sw-chrome-2: #f4f7fb;
+  --sw-border: #c2ccd8;
+  --sw-border-strong: #9fb0c4;
+  --sw-ink: #1b2633;
+  --sw-muted: #55667a;
+  --sw-blue: #236ab5;
+  --sw-blue-hi: #cde4fb;
+  --sw-blue-bd: #4589ce;
+  --sw-red: #cc2929;
+  --sw-green: #248a4c;
+  --sw-gold: #d99b26;
+  --sw-gold-soft: #f3c862;
+  --sw-kit: #3b9eff;
+  --sw-kit-soft: #7ec0ff;
+  --pane-bg: #151c24;
+  --pane-card: #1d2631;
+  --pane-border: #2c3948;
+  --pane-ink: #edf3f8;
+  --pane-muted: #97a8ba;
+  --font-display: "Manrope", system-ui, sans-serif;
+  --font-sans: "Plex Sans", system-ui, sans-serif;
+  --font-mono: "Plex Mono", ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: var(--sw-chrome);
+  color: var(--sw-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 1280 x 720 SOLIDWORKS Desktop Shell */
+.sw-shell {
+  width: 1280px;
+  height: 720px;
+  display: grid;
+  grid-template-rows: 28px 66px 602px 24px;
+}
+
+/* 1. Top Title Bar & Quick Access */
+.sw-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: linear-gradient(180deg, #f1f4f9 0%, #e1e7f0 100%);
+  border-bottom: 1px solid var(--sw-border);
+  font-size: 11px;
+}
+.sw-title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sw-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #1a2430;
+}
+.sw-cube-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: linear-gradient(145deg, #df342d 0%, #b51f19 100%);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: -0.04em;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+}
+.sw-qat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 7px;
+  border-left: 1px solid #c5cfdc;
+  border-right: 1px solid #c5cfdc;
+  color: #49596b;
+}
+.sw-qat-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sw-qat-btn.rebuild-ok {
+  background: rgba(36, 138, 76, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(36, 138, 76, 0.45);
+}
+.sw-doc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  background: #ffffff;
+  border: 1px solid #b8c5d4;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #162230;
+}
+.sw-doc-pill .doc-ext-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: #2b7bc9;
+}
+.sw-doc-pill.asm .doc-ext-dot { background: #d68e1f; }
+.sw-doc-pill.drw .doc-ext-dot { background: #2c8a57; }
+
+.sw-title-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sw-menu-hint {
+  font-size: 10px;
+  color: #5d6e82;
+  letter-spacing: 0.01em;
+}
+.sw-illustrated-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #1b2530;
+  color: #edf3f8;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.sw-illustrated-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f0b238;
+  display: inline-block;
+}
+body.sw-kit .sw-illustrated-pill i { background: #59b0ff; }
+
+/* 2. SOLIDWORKS CommandManager Ribbon */
+.sw-ribbon {
+  display: grid;
+  grid-template-rows: 20px 46px;
+  background: var(--sw-chrome-2);
+  border-bottom: 1px solid var(--sw-border-strong);
+}
+.sw-ribbon-tabs {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 8px;
+  gap: 2px;
+  background: #e1e7f0;
+  border-bottom: 1px solid #c6d0dc;
+}
+.sw-rtab {
+  padding: 2px 10px 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #495a6d;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  white-space: nowrap;
+}
+.sw-rtab.active {
+  background: var(--sw-chrome-2);
+  color: #162433;
+  border-color: #b7c4d3;
+  margin-bottom: -1px;
+  padding-bottom: 4px;
+}
+.sw-rtab.addin-ai {
+  color: #9e670b;
+  border-color: rgba(217, 155, 38, 0.4);
+  background: rgba(243, 200, 98, 0.22);
+}
+.sw-rtab.addin-kit {
+  color: #135ca8;
+  border-color: rgba(59, 158, 255, 0.45);
+  background: rgba(59, 158, 255, 0.14);
+}
+
+.sw-ribbon-tools {
+  display: flex;
+  align-items: center;
+  padding: 2px 8px;
+  gap: 3px;
+}
+.sw-rsep {
+  width: 1px;
+  height: 32px;
+  background: #cdd6e2;
+  margin: 0 4px;
+}
+.sw-cmd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 62px;
+  height: 40px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #2f3e4f;
+  white-space: nowrap;
+}
+.sw-cmd svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.sw-cmd.active {
+  background: linear-gradient(180deg, #ddeeff 0%, #bfdcf9 100%);
+  border-color: #4b8dd0;
+  color: #0e3560;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+}
+.sw-cmd.done {
+  color: #1c5e3a;
+}
+.sw-cmd.addin-badge {
+  margin-left: auto;
+  flex-direction: row;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: #1a232d;
+  border: 1px solid #303f4f;
+  color: #f3c862;
+  font-size: 10px;
+}
+body.sw-kit .sw-cmd.addin-badge { color: #7ec0ff; }
+.sw-cmd.addin-badge .pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f0b238;
+}
+body.sw-kit .sw-cmd.addin-badge .pulse-dot { background: #3b9eff; }
+
+/* 3. Main 3-Column SOLIDWORKS Workspace */
+.sw-workspace {
+  display: grid;
+  grid-template-columns: 224px 756px 300px;
+  height: 602px;
+  overflow: hidden;
+}
+
+/* Left Panel: FeatureManager & PropertyManager */
+.sw-left {
+  background: #f7f9fc;
+  border-right: 1px solid var(--sw-border-strong);
+  display: grid;
+  grid-template-rows: 26px 1fr;
+  height: 602px;
+  overflow: hidden;
+}
+.sw-mgr-tabs {
+  display: flex;
+  align-items: stretch;
+  background: #e3e8f0;
+  border-bottom: 1px solid var(--sw-border);
+  padding: 0 4px;
+  gap: 2px;
+}
+.sw-mtab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 2px solid transparent;
+  color: #5b6d82;
+  font-size: 11px;
+}
+.sw-mtab.active {
+  background: #f7f9fc;
+  border-top-color: #236ab5;
+  border-left: 1px solid #c5cfdc;
+  border-right: 1px solid #c5cfdc;
+  color: #164f8a;
+}
+
+.sw-left-body {
+  display: flex;
+  flex-direction: column;
+  height: 576px;
+  overflow: hidden;
+  padding: 6px 7px;
+  gap: 6px;
+}
+
+/* PropertyManager Card (appears cleanly when creating/editing feature or mate) */
+.sw-pm {
+  background: #ffffff;
+  border: 1px solid #a8bad0;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(20, 42, 68, 0.08);
+  flex: none;
+}
+.sw-pm.hidden { display: none; }
+.sw-pm-head {
+  background: linear-gradient(180deg, #327bc4 0%, #205c9b 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sw-pm-head .pm-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  background: rgba(255,255,255,0.18);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+.sw-pm-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #eef3f9;
+  border-bottom: 1px solid #cfd9e5;
+}
+.pm-btn-ok {
+  width: 22px;
+  height: 18px;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e4f4ea;
+  border: 1px solid #59ad77;
+  color: #187a3d;
+  font-weight: 800;
+  font-size: 12px;
+}
+.pm-btn-ok.flash {
+  background: #248a4c;
+  color: #ffffff;
+  border-color: #186335;
+}
+.pm-btn-cancel {
+  width: 22px;
+  height: 18px;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8ecec;
+  border: 1px solid #d49c9c;
+  color: #b52b2b;
+  font-weight: 700;
+  font-size: 10px;
+}
+.pm-action-note {
+  margin-left: auto;
+  font-size: 9.5px;
+  color: #4c5f75;
+  font-weight: 600;
+}
+.sw-pm-rows {
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 10.5px;
+}
+.pm-group-title {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #255a92;
+  border-bottom: 1px solid #e1e8f0;
+  padding-bottom: 2px;
+}
+.pm-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #3a4c60;
+}
+.pm-val {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #132333;
+  background: #f3f7fc;
+  border: 1px solid #b5c6da;
+  border-radius: 2px;
+  padding: 1px 6px;
+  min-width: 78px;
+  text-align: right;
+}
+.pm-val.active-num {
+  background: #e6f2ff;
+  border-color: #3680cb;
+  color: #0e3d70;
+}
+
+/* FeatureManager Tree */
+.sw-tree {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+  overflow: hidden;
+  font-size: 11px;
+}
+.sw-tree-root {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 5px;
+  font-weight: 700;
+  font-size: 11px;
+  color: #142230;
+  background: #e9eff7;
+  border: 1px solid #ccd6e3;
+  border-radius: 3px;
+  margin-bottom: 2px;
+}
+.sw-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 2.5px;
+  color: #2c3b4d;
+  border: 1px solid transparent;
+  line-height: 1.25;
+}
+.sw-tree-row.indent {
+  padding-left: 19px;
+  font-size: 10.5px;
+  color: #4f6175;
+}
+.sw-tree-row.datum {
+  color: #54667a;
+  font-size: 10.5px;
+}
+.sw-tree-row.active {
+  background: #d7ebff;
+  border-color: #5899d8;
+  color: #0e355e;
+  font-weight: 600;
+}
+.sw-tree-row.done .f-ico { color: #207d47; }
+.sw-tree-row .f-ico {
+  width: 14px;
+  text-align: center;
+  font-size: 11px;
+  flex: none;
+}
+.sw-tree-row .f-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #607286;
+}
+.sw-tree-row.active .f-meta { color: #164f8a; }
+.sw-rollback {
+  height: 3px;
+  margin: 3px 4px;
+  background: linear-gradient(90deg, #2773bf 0%, #579ee6 75%, #2773bf 100%);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(35, 106, 181, 0.35);
+}
+
+.sw-left-metrics {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px solid #d4dde8;
+}
+.sw-metric {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  padding: 4px 6px;
+}
+.sw-metric span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #637488;
+}
+.sw-metric strong {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #162433;
+}
+.sw-metric.ok {
+  background: #edf8f1;
+  border-color: #7cc497;
+}
+.sw-metric.ok strong { color: #176c3a; }
+
+/* Center Column: Authentic SOLIDWORKS Studio Viewport */
+.sw-viewport {
+  position: relative;
+  width: 756px;
+  height: 602px;
+  background: linear-gradient(180deg, #b5cbe2 0%, #d7e5f3 30%, #f3f7fb 68%, #ffffff 100%);
+  overflow: hidden;
+}
+.sw-viewport canvas {
+  position: absolute;
+  inset: 0;
+  width: 756px;
+  height: 602px;
+  display: block;
+}
+#gl-canvas { z-index: 1; }
+#hud-canvas { z-index: 2; pointer-events: none; }
+
+/* Heads-Up View Toolbar (floating top center) */
+.sw-headsup {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 5px;
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid #b3c2d3;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(24, 42, 64, 0.10);
+}
+.hu-btn {
+  width: 24px;
+  height: 22px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #394b5e;
+  border: 1px solid transparent;
+}
+.hu-btn.active {
+  background: #d2e7fc;
+  border-color: #4b8ed0;
+  color: #124a84;
+}
+.hu-sep {
+  width: 1px;
+  height: 14px;
+  background: #cdd7e3;
+  margin: 0 2px;
+}
+
+/* Top-left View Tag */
+.sw-view-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #b5c4d4;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #1c2c3d;
+}
+.sw-view-tag .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #236ab5;
+}
+
+/* Confirmation Corner (top-right inside viewport during sketch/feature edit) */
+.sw-confirm-corner {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #b5c4d4;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(24, 42, 64, 0.10);
+}
+.sw-confirm-corner.hidden { display: none; }
+.cc-ok {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background: #e2f5e9;
+  border: 1px solid #4ca66d;
+  color: #17783c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.cc-ok.active {
+  background: #208848;
+  color: #ffffff;
+}
+.cc-cancel {
+  width: 22px;
+  height: 18px;
+  border-radius: 3px;
+  background: #faeaea;
+  border: 1px solid #d79898;
+  color: #b72a2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Bottom-center compact step banner */
+.sw-beat-banner {
+  position: absolute;
+  bottom: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 5px;
+  background: rgba(21, 29, 38, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f3f7fa;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(15, 26, 38, 0.22);
+}
+.sw-beat-banner .step-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #d99b26;
+  color: #141a21;
+  font-weight: 700;
+}
+body.sw-kit .sw-beat-banner .step-num {
+  background: #3b9eff;
+  color: #0b1623;
+}
+.sw-beat-banner.ok .step-num {
+  background: #2ea15e;
+  color: #ffffff;
+}
+
+/* Right Column: Docked SOLIDWORKS Task Pane (272px Add-in + 28px Rail) */
+.sw-right {
+  display: grid;
+  grid-template-columns: 272px 28px;
+  height: 602px;
+  border-left: 1px solid var(--sw-border-strong);
+  overflow: hidden;
+}
+.sw-taskpane {
+  background: var(--pane-bg);
+  color: var(--pane-ink);
+  display: flex;
+  flex-direction: column;
+  height: 602px;
+  padding: 10px 10px 8px;
+  gap: 8px;
+  overflow: hidden;
+}
+.tp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--pane-border);
+}
+.tp-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  color: #f4f8fc;
+}
+.tp-brand svg { width: 17px; height: 17px; flex: none; }
+.tp-brand small {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 9.5px;
+  color: var(--pane-muted);
+}
+.tp-status {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(217, 155, 38, 0.20);
+  border: 1px solid rgba(217, 155, 38, 0.55);
+  color: var(--sw-gold-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+body.sw-kit .tp-status {
+  background: rgba(59, 158, 255, 0.18);
+  border-color: rgba(59, 158, 255, 0.55);
+  color: var(--sw-kit-soft);
+}
+.tp-status.ok {
+  background: rgba(46, 161, 94, 0.22);
+  border-color: rgba(74, 201, 128, 0.65);
+  color: #7ee2a8;
+}
+
+.tp-section-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--pane-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tp-prompt {
+  background: var(--pane-card);
+  border: 1px solid var(--pane-border);
+  border-left: 3px solid var(--sw-gold);
+  border-radius: 4px;
+  padding: 8px 9px;
+  font-size: 11px;
+  line-height: 1.42;
+  color: #eef4fa;
+}
+
+.tp-code {
+  background: #0f151c;
+  border: 1px solid #273444;
+  border-radius: 4px;
+  padding: 7px 6px;
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  line-height: 1.48;
+  color: #b7c8da;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+}
+.tp-code-line {
+  padding: 1.5px 5px;
+  border-radius: 2.5px;
+  border-left: 2px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tp-code-line.active {
+  background: rgba(217, 155, 38, 0.20);
+  border-left-color: var(--sw-gold-soft);
+  color: #ffffff;
+}
+body.sw-kit .tp-code-line.active {
+  background: rgba(59, 158, 255, 0.22);
+  border-left-color: var(--sw-kit-soft);
+  color: #ffffff;
+}
+.tp-code-line.done { color: #7ac99c; }
+.tp-code-line .kw { color: #7db4f2; }
+.tp-code-line .fn { color: #f3c862; }
+.tp-code-line .num { color: #8ad6ad; }
+.tp-code-line .cm { color: #677b90; }
+
+.tp-log {
+  flex: 1;
+  background: #121820;
+  border: 1px solid #253240;
+  border-radius: 4px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+.tp-log-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  line-height: 1.35;
+  color: #c2d1e0;
+}
+.tp-log-row .tag {
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 0.5px 4px;
+  border-radius: 2px;
+  flex: none;
+}
+.tp-log-row .tag.ok { background: rgba(46, 161, 94, 0.25); color: #76de9e; }
+.tp-log-row .tag.run { background: rgba(217, 155, 38, 0.25); color: #f3c862; }
+body.sw-kit .tp-log-row .tag.run { background: rgba(59, 158, 255, 0.25); color: #7ec0ff; }
+.tp-log-row .tag.chk { background: rgba(59, 158, 255, 0.24); color: #8bc6ff; }
+
+.tp-footer-card {
+  background: var(--pane-card);
+  border: 1px solid var(--pane-border);
+  border-radius: 4px;
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+}
+.tp-footer-card span { color: var(--pane-muted); }
+.tp-footer-card strong {
+  font-family: var(--font-mono);
+  color: #eef4fa;
+  font-size: 10.5px;
+}
+.tp-footer-card.verified {
+  background: rgba(36, 138, 76, 0.16);
+  border-color: rgba(74, 201, 128, 0.55);
+}
+.tp-footer-card.verified strong { color: #7fe2a8; }
+
+/* Far-right 28px SOLIDWORKS Task Pane Vertical Rail */
+.sw-rail {
+  background: #e1e7f0;
+  border-left: 1px solid #c2ccd8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 6px;
+}
+.rail-btn {
+  width: 22px;
+  height: 24px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #556679;
+  font-size: 11px;
+}
+.rail-btn.active-ai {
+  background: #171f28;
+  color: #f3c862;
+  border: 1px solid #d99b26;
+  font-weight: 800;
+  font-size: 10px;
+}
+.rail-btn.active-kit {
+  background: #171f28;
+  color: #7ec0ff;
+  border: 1px solid #3b9eff;
+  font-weight: 800;
+  font-size: 10px;
+}
+
+/* 4. Bottom SOLIDWORKS Status Bar */
+.sw-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: #e3e8f0;
+  border-top: 1px solid var(--sw-border-strong);
+  font-size: 10.5px;
+  color: #36475a;
+}
+.sw-status-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sw-status-pill {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10px;
+  color: #163d6b;
+  background: #d5e4f5;
+  border: 1px solid #a7c2e0;
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+.sw-status-ok {
+  color: #19743e;
+  font-weight: 700;
+}

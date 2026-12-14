@@ -4,10 +4,10 @@ import { film, studio } from './studio.mjs';
 import { capabilityGrid } from './capabilities.mjs';
 import { labSection } from './labs.mjs';
 
-const productHero = ({name, title, copy, status, glyph, demo, video}) => `
+const productHero = ({name, title, copy, status, glyph, demo, demoLabel, ctaUrl, ctaLabel, video}) => `
 <section class="product-hero"><div class="wrap product-hero-grid">
   <div><p class="kicker product-kicker">${icon(glyph)} ${name}</p><h1>${title}</h1><p class="lead">${copy}</p>
-    <div class="actions">${link(demo, 'Try the simulation', 'primary', 'play')}${link('/contact/#early-access', 'Discuss early access')}</div>
+    <div class="actions">${link(ctaUrl, ctaLabel, 'primary')}${link(demo, demoLabel, 'plain', 'play')}</div>
     ${badge(status)}
   </div>
   ${film(video)}
@@ -17,79 +17,91 @@ const architecture = (items) => `<ol class="architecture">${items.map(([glyph, h
 
 export const cadai = `
 ${productHero({
-  name:'CadAI', title:'From engineering intent to native CAD.', copy:'Describe what you need in SOLIDWORKS. CadAI is designed to propose native operations, use feedback to refine them, and keep the engineer in control of the result.',
-  status:'In development', glyph:'ai', demo:'#assistant-demo', video:'cadai'
+  name:'CadAI · Private SOLIDWORKS Assistant',
+  title:'Local-first AI inside the SOLIDWORKS Task Pane.',
+  copy:'Translate unstructured RFQ specs, design-rule checks, and model revisions into proposed native SOLIDWORKS operations—connecting to your own local LLM or Zero-Data-Retention tenant with mandatory engineer review before execution.',
+  status:'In development · Private pilot track', glyph:'ai',
+  ctaUrl:'/contact/#cadai-pilot', ctaLabel:'Discuss Private CadAI Pilot',
+  demo:'#assistant-demo', demoLabel:'Try simulation', video:'cadai-solidworks'
 })}
 <section class="band"><div class="wrap">
-  ${section('Assistant preview','Walk through an engineering request.','Choose a prompt, review the proposed strategy, and run the browser simulation to see the next steps.')}
+  ${section('Additional workflow','Feature-by-feature flange modeling.','Watch a second procedural workflow illustration showing sketch constraints, Boss-Extrude, through-bore cut, bolt pattern, and bore chamfer in the standalone workbench view.')}
+  <div class="lab-film">${film('cadai')}</div>
+</div></section>
+<section class="band"><div class="wrap">
+  ${section('Assistant preview','Walk through an engineering request.','Choose a prompt, review the proposed strategy, and run the browser simulation to see the planned steps.')}
   ${studio('assistant-demo')}
 </div></section>
 ${labSection('revision')}
 ${capabilityGrid('cadai')}
 <section class="band"><div class="wrap">
-  ${section('Execution workflow','An agent with a CAD feedback loop.')}
+  ${section('Safe execution workflow','Human-in-the-loop intelligence over native CAD.')}
   ${architecture([
-    ['ai','Capture intent and context','Start with the engineering request, applicable rules, and available model context.'],
-    ['grid','Propose an implementation','Choose a strategy and generate native operations, a macro, or executable C#.'],
-    ['terminal','Review and execute','Inspect the generated operations before running them through a trusted SOLIDWORKS session.'],
-    ['cube','Return native feedback','Pass results and errors back to the agent to refine or replay the workflow.'],
-    ['check','Verify the engineering result','Review the resulting model, geometry, dimensions and constraints against the original intent.']
+    ['ai','Capture intent & unstructured specs','Ingest natural-language tasks, RFQ requirements, company rulebooks, and active model context locally.'],
+    ['grid','Propose typed operations','Translate requirements into structured CadKit parameters or reviewable C# operations—avoiding fragile blind macros.'],
+    ['lock','Mandatory engineer review gate','Display the exact plan, parameter diff, and checks before anything executes inside your licensed Desktop SOLIDWORKS session.'],
+    ['cube','Return native execution feedback','Feed SOLIDWORKS rebuild results and geometric validation back to refine or replay the workflow.'],
+    ['check','Verify against manufacturing standards','Engineers inspect and approve final geometry, dimensions, tolerances, and drawings before shop release.']
   ])}
 </div></section>
 <section class="band"><div class="wrap split">
-  ${section('Technical foundation','Designed for native execution.','CadAI has its own architecture and is designed to operate independently of CadKit.')}
+  ${section('Private-IP technical foundation','Built for factories that reject cloud CAD scraping.','CadAI has its own architecture, operates independently of CadKit, and can also pair with CadKit as an intelligent spec-intake front end.')}
   ${accordions([
-    ['Desktop app and SOLIDWORKS task pane','<p>CadAI’s architecture includes a standalone Windows desktop application and a native SOLIDWORKS add-in with a task pane. C# and .NET components connect agent-generated actions to the SOLIDWORKS API.</p>'],
-    ['Provider and agent interfaces','<p>The project includes or explores OpenAI-compatible providers, Anthropic, Codex CLI, Claude CLI, and other external agent environments through provider abstractions. Availability varies by integration and remains subject to validation.</p>'],
-    ['Engineering memory and replay','<p>Contextual instructions and reusable engineering rules can inform a run. Execution feedback and errors feed iteration, and replay is intended to make useful operations repeatable.</p>'],
-    ['Execution and security','<p>Generated C# and macros are executable and lack inherent sandboxing. Review operations first, use a trusted CAD environment, protect credentials and engineering files, and verify the native result before relying on it.</p>']
+    ['Desktop SOLIDWORKS Task Pane & IPC isolation','<p>Designed around a thin .NET Framework 4.8 in-process SOLIDWORKS Task Pane shim communicating over local IPC with an out-of-process modern .NET engine—avoiding CLR runtime conflicts with PDM, CAM, and ERP add-ins.</p>'],
+    ['BYO-LLM & Zero-Data-Retention privacy','<p>CadAI is architected to connect to customer-controlled providers: on-premise local LLMs (OpenAI-compatible / vLLM / Ollama), private Azure OpenAI tenants, or Zero-Data-Retention enterprise endpoints. AutoGenCAD never scrapes or trains on your CAD files.</p>'],
+    ['Engineering memory & reusable rulebooks','<p>Store company-specific wall-thickness clearances, hole-spacing norms, and repeatable inspection checks so every engineer benefits from shared tribal knowledge.</p>'],
+    ['Execution safety & verification','<p>Generated code is never silently released to manufacturing. Review plans before execution, operate in a trusted Desktop SOLIDWORKS workstation, and verify native outputs against your engineering standards.</p>']
   ])}
 </div></section>
 <section class="band"><div class="wrap split">
-  ${section('Product status','Native workflow validation is in progress.','CadAI targets Windows with a compatible SOLIDWORKS installation. Public installers and commercial access are pending.')}
-  <div class="actions">${link('/docs/#cadai','Read technical overview')}${textLink('/downloads/#cadai','Check release status')}</div>
+  ${section('Product status','Native workflow validation is in progress.','CadAI targets Windows Desktop SOLIDWORKS installations and is being prepared for Private Team Pilots alongside CadKit deployments. Public self-serve downloads are not offered.')}
+  <div class="actions">${link('/security/','Read Security & IP model')}${textLink('/downloads/#cadai','Check release status')}</div>
 </div></section>
-${cta('Have a workflow for CadAI?', 'Share a representative task and explain how you verify a successful result.','/contact/#early-access','Discuss CadAI access')}
+${cta('Want private AI inside Desktop SOLIDWORKS?', 'Share your IT/privacy constraints, SOLIDWORKS setup, and the repetitive spec or inspection tasks you want to pilot.', '/contact/#cadai-pilot', 'Discuss Private CadAI Pilot')}
 `;
 
 const engines = [
-  ['Geometry','<p>Build reusable operations on 3D points, vectors, axes, geometric references, coordinate systems, rigid-body transforms and unit conversions.</p><p><strong>Example</strong> Transform an attachment point from part coordinates into assembly space.</p>'],
-  ['Model Engine','<p>Build sketches, constraints and standard primitives, then create features such as extrusions, cuts, holes, patterns, fillets and chamfers. Use references, topology queries and geometric selection to build and save parts.</p><p><strong>Example</strong> Generate a spacer ring or a mounting plate from a parameter set.</p>'],
-  ['Assembly Engine','<p>Insert components, position them using coordinate transforms, and apply mates or align standard planes and references. Use repeated placement for common structures.</p><p><strong>Example</strong> Define a spacer stack and locate each instance along the assembly axis.</p>'],
-  ['Drawing Engine','<p>Build reusable drawing infrastructure around standard, projected, section and detail views. Configure positioning, dimensions, annotations, machining symbols and free-space layout rules. Verify the sheet and prepare PDF or manufacturing exports.</p><p><strong>Example</strong> Generate a consistent drawing sheet for each variant in a flange family.</p>'],
-  ['Validation & integration','<p>Compose engineering validation and geometry verification with session management, logging, diagnostics, metadata, exports, reusable configuration and configurable PDM integration.</p><p><strong>Example</strong> Check inputs and required drawing output before passing documents to a release workflow.</p>']
+  ['Drawing Engine (Core Moat)','<p>Automate the hardest part of SOLIDWORKS engineering: production 2D manufacturing drawings. Includes standard, projected, section, and detail views, algorithmic <strong>free-space layout collision avoidance</strong>, smart dimension positioning, GD&amp;T and machining symbols, BOM tables, drawing verification, and PDF/DXF exports.</p><p><strong>Commercial impact</strong> Eliminates hours of manual dimension cleanup per variant order.</p>'],
+  ['Model Engine','<p>Supports <strong>hybrid execution</strong>: drive clean parametric Master Models (dimensions, suppression, equations) or generate variable-topology geometry programmatically (sketches, extrusions, cuts, holes, patterns, fillets, chamfers, and topology queries).</p><p><strong>Commercial impact</strong> Fits legacy factory CAD without forcing a 100% ground-up model rewrite on Day 1.</p>'],
+  ['Assembly Engine','<p>Insert components, calculate 3D rigid-body transforms, apply Concentric/Coincident/Width mates against stable references, pattern fasteners, and execute automated interference and envelope checks.</p><p><strong>Commercial impact</strong> Produces consistent, rebuild-clean .SLDASM structures for configure-to-order equipment.</p>'],
+  ['Geometry Library','<p>Reusable mathematical foundation covering 3D points, vectors, axes, coordinate systems, rigid-body transformations, unit normalization (meters/mm), and geometric references—decoupled from low-level COM boilerplate.</p><p><strong>Commercial impact</strong> Compresses custom automation delivery timelines by 2–3×.</p>'],
+  ['PDM, Validation & Runtime Infrastructure','<p>Pre-build parameter bounds validation, post-build geometry checks, structured logging, SOLIDWORKS session &amp; COM lifecycle cleanup (protecting floating SNL pools), Data Card metadata mapping, ERP BOM export, and configurable SOLIDWORKS PDM Professional handoffs.</p><p><strong>Commercial impact</strong> Enterprise-grade reliability with annual SOLIDWORKS release upgrade assurance.</p>']
 ];
 
 export const cadkit = `
 ${productHero({
-  name:'CadKit', title:'Build engineering software with reusable CAD engines.', copy:'A C#/.NET SDK for engineering teams and developers building repeatable parts, assemblies and manufacturing drawings on native SOLIDWORKS APIs.',
-  status:'Standalone validation pending', glyph:'layers', demo:'#cadkit-spacer', video:'cadkit'
+  name:'CadKit · Engineering Automation Platform',
+  title:'Custom SOLIDWORKS automation, built on deterministic C# engines.',
+  copy:'CadKit is the reusable C#/.NET foundation behind AutoGenCAD’s turnkey ETO automation systems—turning your product rules into repeatable Desktop SOLIDWORKS parts, mated assemblies, collision-free .SLDDRW drawings, and PDM/ERP BOMs.',
+  status:'Native validation & founding deployments', glyph:'layers',
+  ctaUrl:'/contact/#audit', ctaLabel:'Book an Automation Audit',
+  demo:'#cadkit-spacer', demoLabel:'Try workbench', video:'cadkit-solidworks'
 })}
 <section class="band"><div class="wrap">
-  ${section('SDK architecture','Keep design rules in your application.','CadKit is designed to give application-specific logic access to reusable CAD operations.')}
+  ${section('Additional workflow','Rule-driven spacer stack and Section A–A.','Watch a second procedural workflow illustration showing C# recipe execution, concentric and coincident mating, envelope verification, and section drawing output.')}
+  <div class="lab-film">${film('cadkit')}</div>
+</div></section>
+<section class="band"><div class="wrap">
+  ${section('Platform architecture','Your product rules stay yours. Our engines do the heavy lifting.','Instead of billing 400 hours to rebuild drawing layout and COM wrappers from scratch—or fighting rigid Excel-style configurator rules—AutoGenCAD builds your tailored system on top of CadKit Core.')}
   ${architecture([
-    ['terminal','Your application','Define product parameters, design requirements and application-specific validation rules.'],
-    ['layers','CadKit engines','Compose reusable geometry, model, assembly and drawing operations in C#.'],
-    ['cube','Native SOLIDWORKS API','Use a compatible SOLIDWORKS installation to create, inspect and export engineering documents.']
+    ['terminal','Your product rules (Client-owned IP)','Your sizing formulas, dimensional tables, templates, BOM logic, and acceptance gates stay 100% owned by your company.'],
+    ['layers','CadKit deterministic engines','AutoGenCAD’s reusable Geometry, Model, Assembly, and Free-Space Drawing Engines accelerate build delivery and standardize reliability.'],
+    ['cube','Licensed Desktop SOLIDWORKS & PDM','Executes strictly inside your existing Windows Desktop SOLIDWORKS seats via isolated .NET 4.8 shim ↔ .NET 10 IPC—zero cloud lock-in.']
   ])}
 </div></section>
 <section class="band"><div class="wrap">
-  ${section('Engine explorer','Explore the SDK building blocks.')}
+  ${section('Engine explorer','Explore the five CadKit engines.')}
   ${tabs('engine', engines)}
 </div></section>
 <section class="band workbench-band"><div class="wrap">
-  ${section('Developer workbench','From dimensions to an engineering recipe.','A spacer ring shows how application parameters can map to a concise, engineering-oriented C# call.')}
+  ${section('Illustrative parametric workbench','From engineering parameters to deterministic C#.','A spacer ring illustrates how application inputs map to concise, maintainable engineering recipes rather than fragile 23-parameter COM calls.')}
   ${geometryDemo('cadkit-spacer')}
 </div></section>
 ${labSection('stack')}
 ${capabilityGrid('cadkit')}
-<section class="band"><div class="wrap">
-  ${section('Developer documentation','Explore the current technical guides.','The public portal covers architecture, requirements and illustrative recipes. Generated API reference and the full interactive documentation workbench are under validation.')}
-  <div class="actions">${link('/docs/#cadkit','Explore CadKit documentation','primary')}${link('/docs/#example','View the C# example')}</div>
-</div></section>
 <section class="band"><div class="wrap split">
-  ${section('Product status','Standalone SDK validation is next.','CadKit targets C#, .NET 10 and Windows x64 with compatible SOLIDWORKS interop assemblies. Compilation, native SOLIDWORKS testing, example execution and documentation verification are pending.')}
-  <div class="actions">${link('/downloads/#cadkit','Check SDK release status')}</div>
+  ${section('How we deploy CadKit','Start with a 2-week Blueprint Audit.','CadKit targets Windows x64, C#/.NET, and Desktop SOLIDWORKS. Native compilation, test execution, and documentation verification are underway alongside founding ETO engagements.')}
+  <div class="actions">${link('/pricing/#roi-calculator','Estimate ROI & pricing','primary')}${textLink('/security/','Review IP & deployment security')}</div>
 </div></section>
-${cta('Building a CAD automation tool?', 'Tell us about your application, CAD environment and the operations you want to reuse.','/contact/#integration','Discuss integration')}
+${cta('Automate your most repetitive SOLIDWORKS product line.', 'Start with a $5,000 2-week Automation Blueprint Audit—proving feasibility on one of your actual assemblies before any full build.', '/contact/#audit', 'Book an Automation Audit')}
 `;

@@ -108,10 +108,48 @@ export function studio(id, { hero = false } = {}) {
 }
 
 const films = {
-  cadai: { title: 'A sketch, an extrusion, a check.', description: 'Choose a spacer-ring prompt, review the proposed modeling steps, then inspect the dimensions.', file: 'cadai-workflow', transcript: 'The CadAI workbench opens on an isometric spacer ring. The operator runs the spacer example, revealing a concentric sketch, an extrusion and a diameter check. They then switch to a mounting plate and run a through-hole inspection.' },
-  'cadai-revision': { title: 'A revision that clears the edge.', description: 'Check the proposed 6 mm center offset and compare it with the corrected 9 mm offset.', file: 'cadai-revision', transcript: 'An engineer asks to place four Ø8 mm holes 6 mm from the plate edges. The browser subtracts the 4 mm radius and finds only 2 mm of material. The operator reviews a corrected 9 mm offset, leaving the 5 mm required by the example rule.' },
-  cadkit: { title: 'Change the part with three numbers.', description: 'Adjust a spacer ring and see the drawing and C# update from the same inputs.', file: 'cadkit-workflow', transcript: 'The CadKit workbench opens on a 100 mm spacer ring. The operator changes the outer diameter, bore and thickness. The top and section views update, as do the three numbers in the C# recipe.' },
-  'cadkit-stack': { title: 'From stack parameters to a drawing.', description: 'Try a stack that exceeds the envelope, inspect the section view, then reduce the part count.', file: 'cadkit-stack', transcript: 'The assembly begins with three spacers in a 48 mm envelope. The operator adds spacers until there are six, making the stack 10 mm too tall. They switch to the section drawing and reduce the quantity to four, leaving 10 mm of available space.' }
+  'cadai-solidworks': {
+    label: 'CadAI / Illustrated SOLIDWORKS workflow',
+    title: 'Model a pillow-block bearing housing inside SOLIDWORKS.',
+    description: 'Procedural 3D simulation of the CadAI SOLIDWORKS Task Pane add-in: turn an engineering prompt into Sketch1, Boss-Extrude1, Mid-Plane arch pedestal, Ø34 through-bore, 4× Ø9 mounting holes, and bore chamfers.',
+    file: 'cadai-solidworks',
+    transcript: 'Illustrated SOLIDWORKS workflow simulation (not a recorded live SOLIDWORKS session). Inside a simulated SOLIDWORKS desktop with the CadAI Add-in docked in the Task Pane, an engineer requests a pillow-block bearing housing. CadAI generates C# SOLIDWORKS API operations and opens Sketch1 on the Top Plane, constraining a 124 by 56 millimeter base with R8 corners from under-defined blue to fully defined black. Boss-Extrude1 previews and commits the 12 millimeter AISI 304 steel base in the PropertyManager. Sketch2 on the Front Plane defines the 64 millimeter arch pedestal centered at Z equals 42, extruded Mid-Plane to 24 millimeters. Cut-Extrude1 removes the concentric 34 millimeter through-bore, Cut-Extrude2 adds four 9 millimeter mounting holes on a 94 by 28 millimeter pitch, and Chamfer1 bevels both bore faces at 1.5 millimeters by 45 degrees. CadAI verifies 9.5 millimeter minimum wall clearance, 0.92 kilogram estimated mass, one solid body, and zero rebuild errors in PillowBlock.SLDPRT.'
+  },
+  'cadkit-solidworks': {
+    label: 'CadKit / Illustrated SOLIDWORKS workflow',
+    title: 'Assemble a shaft coupling and export Section A–A in SOLIDWORKS.',
+    description: 'Procedural 3D simulation of the CadKit .NET 10 SDK driving ISldWorks: fix DriveFlange, mate DrivenFlange and bronze CenteringSleeve, pattern 4× M8 bolts and nuts, verify 0 interferences in 3D Section View, then generate ShaftCoupling.SLDDRW with GD&T, BOM, and Rev A PDF.',
+    file: 'cadkit-solidworks',
+    transcript: 'Illustrated SOLIDWORKS workflow simulation (not a recorded live SOLIDWORKS session). A CadKit .NET 10 C# recipe docked in the SOLIDWORKS Task Pane drives assembly creation in ShaftCoupling.SLDASM. DriveFlange with a 36.0 millimeter pilot spigot is fixed at the origin. DrivenFlange aligns concentrically clear of the spigot and slides coincident flush at X equals zero over the spigot into a 36.2 millimeter recess with 0.5 millimeter axial clearance. A bronze CenteringSleeve aligns concentrically outside the hub and glides into the 20.0 millimeter bore. Four M8 by 26 hex bolts and four matching M8 hex nuts seat on the 68 millimeter bolt circle. Interference detection confirms zero interferences across 11 parts, and a live 3D Front Plane section view verifies the 0.5 millimeter spigot gap and sleeve seating. DrawingSession then switches to ShaftCoupling.SLDDRW to lay out the Front view, hatched Section A-A, concentricity GD&T frame, Ra 1.6 machining finish, shaded isometric view, 11-part bill of materials, and Rev A PDF export.'
+  },
+  cadai: {
+    label: 'CadAI / Illustrated CAD workflow',
+    title: 'From blank sketch plane to verified flange.',
+    description: 'Procedural 3D workflow illustration: sketch a dimensioned flange, grow the 12 mm extrusion, cut a Ø34 mm through-bore, pattern 4× Ø10 mm bolt holes, and bevel a 1.5 mm bore chamfer with synchronized feature history.',
+    file: 'cadai-workflow',
+    transcript: 'Illustrated CAD workflow in the AutoGenCAD Workbench. Starting from a blank Top Plane in Normal-To view, CadAI sketches and fully defines a 120 by 80 millimeter rounded flange with R16 corners. The camera orbits to 3D isometric as Boss-Extrude grows the solid flange to 12 millimeters. A concentric 34 millimeter bore sketch is cut all the way through the solid, followed by a 10 millimeter corner bolt hole expanded into a 2 by 2 pattern on an 88 by 48 millimeter pitch. After a closeup 1.5 millimeter by 45 degree chamfer on the central bore, the finished isometric view verifies all six synchronized features.'
+  },
+  'cadai-revision': {
+    label: 'CadAI / Recorded browser demo',
+    title: 'A revision that clears the edge.',
+    description: 'Check the proposed 6 mm center offset and compare it with the corrected 9 mm offset.',
+    file: 'cadai-revision',
+    transcript: 'An engineer asks to place four Ø8 mm holes 6 mm from the plate edges. The browser subtracts the 4 mm radius and finds only 2 mm of material. The operator reviews a corrected 9 mm offset, leaving the 5 mm required by the example rule.'
+  },
+  cadkit: {
+    label: 'CadKit / Illustrated CAD workflow',
+    title: 'Mate five parts, verify fit, and cut Section A–A.',
+    description: 'Procedural 3D workflow illustration: fix the base flange, insert and mate a bronze bushing, two spacer rings, and a retainer cap, check the 44 / 50 mm envelope, then generate a hatched Section A–A drawing with a 5-part BOM.',
+    file: 'cadkit-workflow',
+    transcript: 'Illustrated CAD workflow in the AutoGenCAD Workbench driven by a CadKit C# recipe in meters. The assembly fixes a 92 millimeter BaseFlange with an integral 28 millimeter guide shaft (top at 42 millimeters) at the origin. BronzeBushing (28.2 millimeter bore), two 8 millimeter SpacerRing instances (28.4 millimeter bores), and an anodized RetainerCap (29.0 millimeter counterbore) each move laterally above the shaft tip, align concentrically to the nominal shaft axis, and lower vertically to seat flush with coincident mates to reach a 44 millimeter total height. An envelope check confirms 6 millimeters of axial clearance and 2 millimeters of radial (4 millimeters diametral) clearance inside the 50 by 96 millimeter limit with zero collisions. A 3D midplane section cut verifies 1.0 millimeter axial and 0.5 millimeter radial (1.0 millimeter diametral) cap clearance over the shaft before transitioning into a synchronized Section A–A engineering drawing with isometric inset, callout balloons, and a bill of materials totaling five parts.'
+  },
+  'cadkit-stack': {
+    label: 'CadKit / Recorded browser demo',
+    title: 'From stack parameters to a drawing.',
+    description: 'Try a stack that exceeds the envelope, inspect the section view, then reduce the part count.',
+    file: 'cadkit-stack',
+    transcript: 'The assembly begins with three spacers in a 48 mm envelope. The operator adds spacers until there are six, making the stack 10 mm too tall. They switch to the section drawing and reduce the quantity to four, leaving 10 mm of available space.'
+  }
 };
 
 export function film(key) {
@@ -120,8 +158,8 @@ export function film(key) {
     <video controls playsinline muted preload="none" poster="/assets/media/${item.file}.webp" width="1280" height="720" aria-label="${escape(item.title)}">
       <source src="/assets/media/${item.file}.mp4" type="video/mp4">
       <track kind="captions" src="/assets/media/${item.file}.vtt" srclang="en" label="English">
-      <a href="/assets/media/${item.file}.mp4">Play the workflow recording</a>
+      <a href="/assets/media/${item.file}.mp4">Play the workflow film</a>
     </video>
-    <figcaption><span>${key.startsWith('cadai') ? 'CadAI' : 'CadKit'} / Recorded browser demo</span><h3>${item.title}</h3><p>${item.description}</p><details class="transcript"><summary>Read video transcript</summary><p>${item.transcript}</p></details></figcaption>
+    <figcaption><span>${item.label}</span><h3>${item.title}</h3><p>${item.description}</p><details class="transcript"><summary>Read video transcript</summary><p>${item.transcript}</p></details></figcaption>
   </figure>`;
 }

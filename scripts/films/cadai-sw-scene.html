@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CadAI — Illustrated SOLIDWORKS Workflow</title>
+  <link rel="stylesheet" href="./solidworks-ui.css">
+</head>
+<body class="sw-ai">
+<div class="sw-shell">
+  <!-- 1. SOLIDWORKS Title Bar & Quick Access -->
+  <header class="sw-titlebar">
+    <div class="sw-title-left">
+      <div class="sw-logo">
+        <span class="sw-cube-badge">SW</span>
+        <span>SOLIDWORKS</span>
+      </div>
+      <div class="sw-qat" aria-hidden="true">
+        <span class="sw-qat-btn" title="New">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></svg>
+        </span>
+        <span class="sw-qat-btn" title="Save">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 2h8l2 2v10H3z"/><path d="M5 2v4h5V2M5 10h6v4H5z"/></svg>
+        </span>
+        <span class="sw-qat-btn" id="btn-rebuild" title="Rebuild">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5" y="1.5" width="6" height="13" rx="2" stroke="#455568" stroke-width="1.3"/><circle cx="8" cy="4.8" r="1.5" fill="#d13b32"/><circle cx="8" cy="8" r="1.5" fill="#e5a626"/><circle cx="8" cy="11.2" r="1.5" fill="#259954"/></svg>
+        </span>
+      </div>
+      <div class="sw-doc-pill"><span class="doc-ext-dot"></span><span>PillowBlock.SLDPRT</span></div>
+    </div>
+    <div class="sw-title-right">
+      <span class="sw-menu-hint">File · Edit · View · Insert · Tools · CadAI</span>
+      <span class="sw-illustrated-pill"><i></i>Illustrated SOLIDWORKS workflow</span>
+    </div>
+  </header>
+
+  <!-- 2. SOLIDWORKS CommandManager Ribbon -->
+  <section class="sw-ribbon">
+    <div class="sw-ribbon-tabs">
+      <span class="sw-rtab active" id="rtab-features">Features</span>
+      <span class="sw-rtab" id="rtab-sketch">Sketch</span>
+      <span class="sw-rtab" id="rtab-eval">Evaluate</span>
+      <span class="sw-rtab">MBD Dimensions</span>
+      <span class="sw-rtab">SOLIDWORKS Add-Ins</span>
+      <span class="sw-rtab addin-ai">CadAI</span>
+    </div>
+    <div class="sw-ribbon-tools" id="ribbon-tools">
+      <div class="sw-cmd" data-cmd="sketch">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="14" height="11" rx="2" stroke="#1f6ed4" stroke-width="1.8" fill="#e3f0ff"/><path d="M14 15l6 6M18 11l3 3" stroke="#d4881c" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Sketch</span>
+      </div>
+      <div class="sw-cmd" data-cmd="smartdim">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 18V7M20 18V7M4 11h16" stroke="#1e3c5c" stroke-width="1.6"/><path d="M7 9l-3 2 3 2M17 9l3 2-3 2" stroke="#1e3c5c" stroke-width="1.5"/><rect x="8.5" y="14" width="7" height="5" rx="1" fill="#236ab5"/></svg>
+        <span>Smart Dim</span>
+      </div>
+      <div class="sw-rsep"></div>
+      <div class="sw-cmd" data-cmd="boss">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 14l8-4 8 4-8 4z" fill="#f2c44d" stroke="#8a6210" stroke-width="1.4"/><path d="M4 14v5l8 4v-5M20 14v5l-8 4" fill="#d9a52c" stroke="#8a6210" stroke-width="1.4"/><path d="M12 11V3m0 0-3 3m3-3 3 3" stroke="#1e6fd6" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Extruded Boss</span>
+      </div>
+      <div class="sw-cmd" data-cmd="cut">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 10l8-4 8 4v8l-8 4-8-4z" fill="#d2dfec" stroke="#455b73" stroke-width="1.4"/><ellipse cx="12" cy="11" rx="4" ry="2.2" fill="#f5c953" stroke="#8f630d" stroke-width="1.3"/><path d="M12 11v7m0 0-2.5-2.5m2.5 2.5 2.5-2.5" stroke="#c8352b" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>Extruded Cut</span>
+      </div>
+      <div class="sw-cmd" data-cmd="holes">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" fill="#d8e3ef" stroke="#455b73" stroke-width="1.4"/><circle cx="8" cy="10" r="1.8" fill="#236ab5"/><circle cx="16" cy="10" r="1.8" fill="#236ab5"/><circle cx="8" cy="15" r="1.8" fill="#236ab5"/><circle cx="16" cy="15" r="1.8" fill="#236ab5"/></svg>
+        <span>Hole Wizard</span>
+      </div>
+      <div class="sw-cmd" data-cmd="chamfer">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V7h9l7 7v5z" fill="#d6e2ee" stroke="#455b73" stroke-width="1.5"/><path d="M13 7l7 7" stroke="#1f74d4" stroke-width="2.4"/><path d="M13 7h7v7" stroke="#97a9bc" stroke-width="1.2" stroke-dasharray="2 2"/></svg>
+        <span>Chamfer</span>
+      </div>
+      <div class="sw-rsep"></div>
+      <div class="sw-cmd" data-cmd="verify">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#e5f6ec" stroke="#248a4c" stroke-width="1.7"/><path d="M8.5 12.2l2.4 2.4 4.8-5.1" stroke="#248a4c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Mass Props</span>
+      </div>
+
+      <div class="sw-cmd addin-badge">
+        <span class="pulse-dot"></span>
+        <span id="ribbon-ai-state">CadAI · API Active</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Main 3-Column SOLIDWORKS Workspace -->
+  <div class="sw-workspace">
+    <!-- Left: FeatureManager Design Tree + Live PropertyManager -->
+    <aside class="sw-left">
+      <div class="sw-mgr-tabs" aria-hidden="true">
+        <div class="sw-mtab active" id="mtab-tree" title="FeatureManager Design Tree">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 3h10M5 7h8M5 11h8M3 3v8h2"/></svg>
+        </div>
+        <div class="sw-mtab" id="mtab-pm" title="PropertyManager">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5 6h6M5 9.5h4"/></svg>
+        </div>
+        <div class="sw-mtab" title="ConfigurationManager">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="4" height="4"/><rect x="9" y="9" width="4" height="4"/><path d="M7 5h4v4"/></svg>
+        </div>
+        <div class="sw-mtab" title="DimXpertManager">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5"/><path d="M4 12L12 4"/></svg>
+        </div>
+      </div>
+
+      <div class="sw-left-body">
+        <!-- Live SOLIDWORKS PropertyManager -->
+        <div class="sw-pm hidden" id="sw-pm">
+          <div class="sw-pm-head">
+            <span id="pm-title">Boss-Extrude1</span>
+            <span class="pm-tag" id="pm-tag">FEATURE</span>
+          </div>
+          <div class="sw-pm-actions">
+            <span class="pm-btn-ok" id="pm-ok">✓</span>
+            <span class="pm-btn-cancel">✕</span>
+            <span class="pm-action-note" id="pm-note">Preview active</span>
+          </div>
+          <div class="sw-pm-rows" id="pm-rows"></div>
+        </div>
+
+        <!-- FeatureManager Design Tree -->
+        <div class="sw-tree">
+          <div class="sw-tree-root">
+            <span style="color:#236ab5">▣</span>
+            <span>PillowBlock (Default)</span>
+          </div>
+          <div class="sw-tree-row datum"><span class="f-ico" style="color:#5c748d">⚙</span><span>Material</span><span class="f-meta">AISI 304</span></div>
+          <div class="sw-tree-row datum" id="row-front"><span class="f-ico" style="color:#367dc4">◇</span><span>Front Plane</span><span class="f-meta">XZ</span></div>
+          <div class="sw-tree-row datum" id="row-top"><span class="f-ico" style="color:#367dc4">◇</span><span>Top Plane</span><span class="f-meta">XY</span></div>
+          <div class="sw-tree-row datum"><span class="f-ico" style="color:#367dc4">◇</span><span>Right Plane</span><span class="f-meta">YZ</span></div>
+          <div class="sw-tree-row datum"><span class="f-ico" style="color:#c43a31">⊕</span><span>Origin</span><span class="f-meta">0,0,0</span></div>
+          <div id="dynamic-tree"></div>
+          <div class="sw-rollback"></div>
+        </div>
+
+        <div class="sw-left-metrics">
+          <div class="sw-metric">
+            <span>Envelope (mm)</span>
+            <strong id="m-env">124×56×74</strong>
+          </div>
+          <div class="sw-metric" id="m-val-card">
+            <span>Rebuild</span>
+            <strong id="m-val">In progress</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center: SOLIDWORKS 3D Viewport (756 x 602) -->
+    <main class="sw-viewport">
+      <canvas id="gl-canvas" width="1512" height="1204"></canvas>
+      <canvas id="hud-canvas" width="1512" height="1204"></canvas>
+
+      <div class="sw-view-tag"><span class="dot"></span><span id="vp-view-label">*Top · Normal To</span></div>
+
+      <!-- Heads-Up View Toolbar -->
+      <div class="sw-headsup" aria-hidden="true">
+        <span class="hu-btn" title="Zoom to Fit">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3"/><rect x="5" y="5" width="6" height="6" rx="1"/></svg>
+        </span>
+        <span class="hu-btn" id="hu-section" title="Section View">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M8 2v12" stroke="#236ab5" stroke-width="1.6"/></svg>
+        </span>
+        <span class="hu-sep"></span>
+        <span class="hu-btn active" title="Shaded With Edges">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2l5.5 3v6L8 14l-5.5-3V5z" fill="#b7d4f2" stroke="#205b98" stroke-width="1.3"/><path d="M8 8l5.5-3M8 8L2.5 5M8 8v6" stroke="#205b98" stroke-width="1.1"/></svg>
+        </span>
+        <span class="hu-btn" title="View Orientation">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="10" height="10" rx="1.5"/><path d="M3 8h10M8 3v10"/></svg>
+        </span>
+        <span class="hu-btn" title="Hide/Show Planes">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 8s2.5-4 6-4 6 4 6 4-2.5 4-6 4-6-4-6-4z"/><circle cx="8" cy="8" r="1.8"/></svg>
+        </span>
+      </div>
+
+      <!-- Confirmation Corner -->
+      <div class="sw-confirm-corner hidden" id="confirm-corner">
+        <span class="cc-ok" id="cc-ok">✓</span>
+        <span class="cc-cancel">✕</span>
+      </div>
+
+      <!-- Compact Step Banner -->
+      <div class="sw-beat-banner" id="beat-banner">
+        <span class="step-num" id="beat-num">01</span>
+        <span id="beat-text">CadAI opens Sketch1 on Top Plane</span>
+      </div>
+    </main>
+
+    <!-- Right: Docked SOLIDWORKS Task Pane (CadAI Add-in) -->
+    <aside class="sw-right">
+      <div class="sw-taskpane">
+        <div class="tp-head">
+          <div class="tp-brand">
+            <svg viewBox="0 0 38 36" aria-hidden="true">
+              <path fill="#f0f4f8" d="M19 1 37 33h-8L19 15 9 33H1Z"/>
+              <path fill="#e3a835" d="m19 1 18 32h-8L15 8Z"/>
+              <path fill="#f0f4f8" d="M13 30h12l3 5H10Z"/>
+            </svg>
+            <div>
+              <span>CadAI Add-in</span>
+              <small>SOLIDWORKS Task Pane</small>
+            </div>
+          </div>
+          <span class="tp-status" id="tp-status">Modeling</span>
+        </div>
+
+        <div class="tp-section-label">
+          <span>Engineer Prompt</span>
+          <span>ISldWorks</span>
+        </div>
+        <div class="tp-prompt">
+          “Model a pillow-block bearing housing: 124×56×12 mm base (R8), 64×24 mm arch pedestal centered at Z=42, Ø34 through-bore with C1.5 bevel, and 4× Ø9 mounting holes.”
+        </div>
+
+        <div class="tp-section-label">
+          <span>Generated SOLIDWORKS API (C#)</span>
+          <span id="code-step">Step 1/6</span>
+        </div>
+        <div class="tp-code" id="tp-code">
+          <div class="tp-code-line" data-line="0"><span class="fn">Sketch1</span>.RoundedRect(<span class="num">0.124</span>,<span class="num">0.056</span>,<span class="num">0.008</span>);</div>
+          <div class="tp-code-line" data-line="1">feat.<span class="fn">Extrude</span>(<span class="num">"Boss-Extrude1"</span>, <span class="num">0.012</span>);</div>
+          <div class="tp-code-line" data-line="2">feat.<span class="fn">ExtrudeMid</span>(<span class="num">"Boss-Extrude2"</span>, <span class="num">0.024</span>);</div>
+          <div class="tp-code-line" data-line="3">feat.<span class="fn">CutThru</span>(<span class="num">"Cut-Extrude1"</span>, d:<span class="num">0.034</span>);</div>
+          <div class="tp-code-line" data-line="4">feat.<span class="fn">CutHoles</span>(<span class="num">"Cut-Extrude2"</span>,<span class="num">4</span>,<span class="num">0.009</span>);</div>
+          <div class="tp-code-line" data-line="5">feat.<span class="fn">Chamfer</span>(<span class="num">"Chamfer1"</span>, <span class="num">0.0015</span>, <span class="num">45</span>);</div>
+        </div>
+
+        <div class="tp-section-label">
+          <span>Execution & Verification Feedback</span>
+        </div>
+        <div class="tp-log" id="tp-log"></div>
+
+        <div class="tp-footer-card" id="tp-footer">
+          <span id="tp-foot-lbl">Rule Check</span>
+          <strong id="tp-foot-val">Pending rebuild</strong>
+        </div>
+      </div>
+
+      <!-- SOLIDWORKS Task Pane Vertical Icon Rail -->
+      <div class="sw-rail" aria-hidden="true">
+        <span class="rail-btn" title="SOLIDWORKS Resources">⌂</span>
+        <span class="rail-btn" title="Design Library">▤</span>
+        <span class="rail-btn" title="File Explorer">◫</span>
+        <span class="rail-btn" title="Appearances">◉</span>
+        <span class="rail-btn active-ai" title="CadAI Add-in">AI</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 4. Bottom SOLIDWORKS Status Bar -->
+  <footer class="sw-statusbar">
+    <div class="sw-status-group">
+      <span id="st-mode">Editing Sketch1</span>
+      <span id="st-sketch">Under Defined</span>
+      <span id="st-bodies">Solid Bodies: 0</span>
+    </div>
+    <div class="sw-status-group">
+      <span>Simulated SOLIDWORKS environment · Procedural 3D render</span>
+      <span class="sw-status-pill">MMGS</span>
+      <span class="sw-status-ok" id="st-rebuild">Rebuild: Active</span>
+    </div>
+  </footer>
+</div>
+
+<script type="module">
+import {
+  CadGL, M4, makeCamera, projectToScreen, lerp, clamp, seg,
+  easeInOutCubic, easeOutCubic, easeOutQuart,
+  roundedRectLoop, circleLoop, buildFlangePlateMesh, buildCylinderMesh, buildPlaneQuadMesh,
+  drawTriad, drawSmartDimension, drawVerticalDimension, drawLeaderCallout, drawRelationBadge, drawProjectedPolyline
+} from './cad-engine.js';
+import {
+  archPedestalLoopXZ, buildExtrudedXZMesh, buildCylinderYMesh
+} from './sw-cad-extras.js';
+
+const VP_W = 756;
+const VP_H = 602;
+const DPR = 2;
+
+const glCanvas = document.getElementById('gl-canvas');
+const hudCanvas = document.getElementById('hud-canvas');
+const glr = new CadGL(glCanvas);
+const hud = hudCanvas.getContext('2d');
+hud.scale(DPR, DPR);
+
+// Exact Geometry Constants (mm) — Verified mathematically for >= 9.5 mm edge clearance everywhere
+const BASE_W = 124;
+const BASE_D = 56;
+const BASE_R = 8;
+const BASE_H = 12;
+
+const ARCH_HALF_W = 32; // 64 mm width
+const ARCH_DEPTH = 24;  // Mid-Plane Y = -12 .. +12
+const BORE_Z = 42;      // Centerline height from Z = 0
+const BORE_R = 17;      // Ø34.0 mm bore
+const BORE_CHAMFER = 1.5;
+
+const MOUNT_HOLES = [
+  { cx: -47, cy: -14, r: 4.5, segs: 32 },
+  { cx:  47, cy: -14, r: 4.5, segs: 32 },
+  { cx: -47, cy:  14, r: 4.5, segs: 32 },
+  { cx:  47, cy:  14, r: 4.5, segs: 32 }
+];
+
+// Prebuilt datum plane quads & reference loops
+const topPlaneMesh = buildPlaneQuadMesh(168, 102, 0);
+const baseOutline2D = roundedRectLoop(BASE_W, BASE_D, BASE_R, 12);
+const baseOutline3D = baseOutline2D.map(([x, y]) => [x, y, 0.15]);
+const archLoopXZ = archPedestalLoopXZ(ARCH_HALF_W, BASE_H, BORE_Z, 44);
+const archOutline3D = archLoopXZ.map(([x, z]) => [x, 0, z]);
+const boreCircleFront3D = circleLoop(0, BORE_Z, BORE_R, 56).map(([x, z]) => [x, -ARCH_DEPTH / 2 - 0.12, z]);
+const boreCircleBack3D = circleLoop(0, BORE_Z, BORE_R, 56).map(([x, z]) => [x, ARCH_DEPTH / 2 + 0.12, z]);
+
+// Cached finished meshes for speed
+const finishedBaseSolid = buildFlangePlateMesh({
+  width: BASE_W, height: BASE_D, cornerRadius: BASE_R,
+  z0: 0, z1: BASE_H, holes: [], outerChamfer: 0.6
+});
+const finishedBaseWithHoles = buildFlangePlateMesh({
+  width: BASE_W, height: BASE_D, cornerRadius: BASE_R,
+  z0: 0, z1: BASE_H, holes: MOUNT_HOLES, outerChamfer: 0.6
+});
+const finishedArchNoBore = buildExtrudedXZMesh({
+  outerLoopXZ: archLoopXZ, y0: -ARCH_DEPTH / 2, y1: ARCH_DEPTH / 2, holesXZ: []
+});
+const finishedArchWithBore = buildExtrudedXZMesh({
+  outerLoopXZ: archLoopXZ, y0: -ARCH_DEPTH / 2, y1: ARCH_DEPTH / 2,
+  holesXZ: [{ cx: 0, cz: BORE_Z, r: BORE_R, chamfer: 0, segs: 56 }]
+});
+const finishedArchChamfered = buildExtrudedXZMesh({
+  outerLoopXZ: archLoopXZ, y0: -ARCH_DEPTH / 2, y1: ARCH_DEPTH / 2,
+  holesXZ: [{ cx: 0, cz: BORE_Z, r: BORE_R, chamfer: BORE_CHAMFER, segs: 56 }]
+});
+
+// Front Plane quad (XZ plane at Y = 0)
+function buildFrontPlaneQuad(w, z0, z1) {
+  const hw = w / 2;
+  const pos = new Float32Array([
+    -hw,0,z0, hw,0,z0, hw,0,z1,
+    -hw,0,z0, hw,0,z1, -hw,0,z1
+  ]);
+  const norm = new Float32Array([
+    0,-1,0, 0,-1,0, 0,-1,0,
+    0,-1,0, 0,-1,0, 0,-1,0
+  ]);
+  const edges = new Float32Array([
+    -hw,0,z0, hw,0,z0, hw,0,z0, hw,0,z1,
+    hw,0,z1, -hw,0,z1, -hw,0,z1, -hw,0,z0
+  ]);
+  return { positions: pos, normals: norm, edges, vertexCount: 6, edgeVertexCount: 8 };
+}
+const frontPlaneMesh = buildFrontPlaneQuad(112, 4, 86);
+
+// Materials (Classic SOLIDWORKS Machined AISI 304 Stainless Steel + Yellow Preview)
+const STEEL_MAT = {
+  color: [0.76, 0.81, 0.86, 1.0],
+  edgeColor: [0.15, 0.21, 0.28, 0.90],
+  metallic: 0.44,
+  shininess: 48
+};
+const SW_PREVIEW_MAT = {
+  color: [0.96, 0.78, 0.20, 0.42],
+  edgeColor: [0.74, 0.48, 0.04, 0.95],
+  metallic: 0.08,
+  shininess: 18,
+  depthWrite: false
+};
+const SW_CUT_PREVIEW_MAT = {
+  color: [0.96, 0.74, 0.18, 0.36],
+  edgeColor: [0.78, 0.34, 0.08, 0.96],
+  metallic: 0.05,
+  shininess: 14,
+  depthWrite: false
+};
+
+// FeatureManager Tree definition
+const TREE_ITEMS = [
+  { id: 'sk1', label: 'Sketch1', meta: '124×56 R8', icon: '✎', indent: false },
+  { id: 'ext1', label: 'Boss-Extrude1', meta: '12.0 mm', icon: '▣', indent: false },
+  { id: 'ext2', label: 'Boss-Extrude2', meta: 'Mid 24 mm', icon: '▣', indent: false },
+  { id: 'cut1', label: 'Cut-Extrude1', meta: 'Ø34 Thru', icon: '◔', indent: false },
+  { id: 'cut2', label: 'Cut-Extrude2', meta: '4× Ø9.0', icon: '∷', indent: false },
+  { id: 'chm1', label: 'Chamfer1', meta: '1.5×45°', icon: '◿', indent: false }
+];
+
+// Camera trajectory across 19.0 s
+function getCameraParams(t) {
+  const aspect = VP_W / VP_H;
+  if (t < 3.4) {
+    // Normal-To Top Plane (generous margins for dimensions & R8 callout)
+    return { azDeg: -90, elDeg: 89.5, dist: 278, target: [4, 0, 0], fovDeg: 28, aspect };
+  }
+  if (t < 6.2) {
+    // Smooth orbit Top -> 3D Isometric for Boss-Extrude1
+    const q = seg(t, 3.4, 4.5, easeInOutCubic);
+    return {
+      azDeg: lerp(-90, -52, q),
+      elDeg: lerp(89.5, 31, q),
+      dist: lerp(278, 246, q),
+      target: [lerp(4, 0, q), 0, lerp(0, 12, q)],
+      fovDeg: 28, aspect
+    };
+  }
+  if (t < 9.6) {
+    // Swing toward Front-3/4 so Front Plane arch sketch & Mid-Plane extrude read clearly
+    const q = seg(t, 6.2, 7.1, easeInOutCubic);
+    const orbit = seg(t, 7.6, 9.4, easeInOutCubic);
+    return {
+      azDeg: lerp(-52, -74, q) + orbit * 20,
+      elDeg: lerp(31, 18, q) + orbit * 8,
+      dist: lerp(246, 250, q),
+      target: [0, 0, lerp(12, 34, q)],
+      fovDeg: 28, aspect
+    };
+  }
+  if (t < 12.6) {
+    // Frame upright front face for Ø34 through-bore Cut-Extrude1
+    const q = seg(t, 9.6, 10.4, easeInOutCubic);
+    const sweep = seg(t, 10.9, 12.5, easeInOutCubic);
+    return {
+      azDeg: lerp(-54, -64, q) + sweep * 14,
+      elDeg: lerp(26, 20, q) + sweep * 4,
+      dist: lerp(250, 224, q),
+      target: [0, 0, lerp(34, 38, q)],
+      fovDeg: 28, aspect
+    };
+  }
+  if (t < 14.2) {
+    // Elevate slightly to show all 4 base mounting holes cleanly
+    const q = seg(t, 12.6, 13.3, easeInOutCubic);
+    return {
+      azDeg: lerp(-50, -42, q),
+      elDeg: lerp(24, 38, q),
+      dist: lerp(224, 246, q),
+      target: [0, 0, lerp(38, 28, q)],
+      fovDeg: 28, aspect
+    };
+  }
+  if (t < 15.9) {
+    // Zoom into crisp bore closeup for 1.5x45 deg Chamfer1
+    const q = seg(t, 14.2, 14.9, easeInOutCubic);
+    return {
+      azDeg: lerp(-42, -59, q),
+      elDeg: lerp(38, 21, q),
+      dist: lerp(246, 144, q),
+      target: [0, 0, lerp(28, 41, q)],
+      fovDeg: 28, aspect
+    };
+  }
+  // Final hero Trimetric pullback & gentle turntable (clean room for all 5 callouts above bottom banner)
+  const q = seg(t, 15.9, 17.0, easeInOutCubic);
+  const turn = seg(t, 17.0, 19.0, easeInOutCubic);
+  return {
+    azDeg: lerp(-59, -50, q) + turn * 12,
+    elDeg: lerp(21, 30, q),
+    dist: lerp(144, 272, q),
+    target: [0, 0, lerp(41, 28, q)],
+    fovDeg: 28, aspect
+  };
+}
+
+// DOM Refs
+const elTree = document.getElementById('dynamic-tree');
+const elPm = document.getElementById('sw-pm');
+const elPmTitle = document.getElementById('pm-title');
+const elPmTag = document.getElementById('pm-tag');
+const elPmOk = document.getElementById('pm-ok');
+const elPmNote = document.getElementById('pm-note');
+const elPmRows = document.getElementById('pm-rows');
+const elMtabTree = document.getElementById('mtab-tree');
+const elMtabPm = document.getElementById('mtab-pm');
+const elConfirm = document.getElementById('confirm-corner');
+const elCcOk = document.getElementById('cc-ok');
+const elViewLabel = document.getElementById('vp-view-label');
+const elBeatNum = document.getElementById('beat-num');
+const elBeatText = document.getElementById('beat-text');
+const elBeatBanner = document.getElementById('beat-banner');
+const elTpStatus = document.getElementById('tp-status');
+const elCodeStep = document.getElementById('code-step');
+const elTpLog = document.getElementById('tp-log');
+const elTpFooter = document.getElementById('tp-footer');
+const elTpFootVal = document.getElementById('tp-foot-val');
+const elStMode = document.getElementById('st-mode');
+const elStSketch = document.getElementById('st-sketch');
+const elStBodies = document.getElementById('st-bodies');
+const elStRebuild = document.getElementById('st-rebuild');
+const elMVal = document.getElementById('m-val');
+const elMValCard = document.getElementById('m-val-card');
+const elBtnRebuild = document.getElementById('btn-rebuild');
+const elRibbonAi = document.getElementById('ribbon-ai-state');
+const elRtabFeat = document.getElementById('rtab-features');
+const elRtabSketch = document.getElementById('rtab-sketch');
+const elRtabEval = document.getElementById('rtab-eval');
+const elRowTop = document.getElementById('row-top');
+const elRowFront = document.getElementById('row-front');
+const cmdEls = [...document.querySelectorAll('.sw-cmd[data-cmd]')];
+const codeLineEls = [...document.querySelectorAll('.tp-code-line')];
+
+function setPropertyManager(cfg) {
+  if (!cfg) {
+    elPm.classList.add('hidden');
+    elMtabTree.classList.add('active');
+    elMtabPm.classList.remove('active');
+    return;
+  }
+  elPm.classList.remove('hidden');
+  elMtabTree.classList.remove('active');
+  elMtabPm.classList.add('active');
+  elPmTitle.textContent = cfg.title;
+  elPmTag.textContent = cfg.tag || 'FEATURE';
+  elPmNote.textContent = cfg.note || 'Preview';
+  elPmOk.classList.toggle('flash', !!cfg.flashOk);
+  elPmRows.innerHTML = cfg.rows.map((r) => {
+    if (r.group) return `<div class="pm-group-title">${r.group}</div>`;
+    return `<div class="pm-field"><span>${r.k}</span><span class="pm-val${r.active ? ' active-num' : ''}">${r.v}</span></div>`;
+  }).join('');
+}
+
+function updateUI(t) {
+  let activeCmd = 'sketch';
+  let activeCode = 0;
+  let completedTree = 0;
+  let activeTree = 0;
+  let pmCfg = null;
+  let showConfirm = false;
+  let confirmFlash = false;
+  let beatNum = '01';
+  let beatText = '';
+  let viewLabel = '*Top · Normal To';
+  let stMode = 'Editing Sketch1';
+  let stSketch = 'Under Defined';
+  let stBodies = 'Solid Bodies: 0';
+  let tpStatus = 'Modeling';
+  let verified = false;
+
+  elRowTop.classList.toggle('active', t < 3.4);
+  elRowFront.classList.toggle('active', t >= 6.2 && t < 7.8);
+
+  if (t < 3.4) {
+    const defined = t >= 2.25;
+    activeCmd = t < 1.7 ? 'sketch' : 'smartdim';
+    activeCode = 0;
+    completedTree = 0;
+    activeTree = 0;
+    showConfirm = true;
+    confirmFlash = t >= 3.05;
+    beatNum = '01';
+    beatText = defined
+      ? 'Sketch1 fully defined · 124 × 56 mm, R8 corners'
+      : 'CadAI sketches base profile on Top Plane';
+    viewLabel = '*Top · Normal To';
+    stMode = 'Editing Sketch1';
+    stSketch = defined ? 'Fully Defined' : 'Under Defined';
+  } else if (t < 6.2) {
+    const extH = 12 * seg(t, 4.0, 5.25, easeOutCubic);
+    const done = t >= 5.35;
+    activeCmd = 'boss';
+    activeCode = 1;
+    completedTree = done ? 2 : 1;
+    activeTree = done ? -1 : 1;
+    showConfirm = !done;
+    confirmFlash = t >= 5.15 && !done;
+    beatNum = '02';
+    beatText = done
+      ? 'Boss-Extrude1 committed · 12.0 mm steel base'
+      : `Boss-Extrude1 preview · Blind ${extH.toFixed(1)} mm`;
+    viewLabel = '*Isometric';
+    stMode = done ? 'Editing Part' : 'Boss-Extrude1';
+    stSketch = 'Fully Defined';
+    stBodies = done ? 'Solid Bodies: 1' : 'Solid Bodies: 0';
+    if (!done) {
+      pmCfg = {
+        title: 'Boss-Extrude1',
+        tag: 'SOLID',
+        note: t >= 5.15 ? 'Committing' : 'Yellow preview',
+        flashOk: t >= 5.15,
+        rows: [
+          { group: 'Direction 1' },
+          { k: 'End Cond.', v: 'Blind' },
+          { k: 'Depth D1', v: `${extH.toFixed(2)} mm`, active: true },
+          { k: 'Merge', v: 'Checked' }
+        ]
+      };
+    }
+  } else if (t < 9.6) {
+    const inSketch = t < 7.65;
+    const midDepth = 24 * seg(t, 7.8, 8.95, easeOutCubic);
+    const done = t >= 9.05;
+    activeCmd = inSketch ? 'sketch' : 'boss';
+    activeCode = 2;
+    completedTree = done ? 3 : 2;
+    activeTree = done ? -1 : 2;
+    showConfirm = !done;
+    confirmFlash = (inSketch && t >= 7.4) || (!inSketch && t >= 8.85 && !done);
+    beatNum = '03';
+    beatText = inSketch
+      ? 'Sketch2 on Front Plane · 64 mm arch centered at Z=42'
+      : (done
+          ? 'Boss-Extrude2 merged · 24.0 mm Mid-Plane pedestal'
+          : `Boss-Extrude2 · Mid-Plane ${midDepth.toFixed(1)} mm`);
+    viewLabel = '*Front-Iso';
+    stMode = inSketch ? 'Editing Sketch2' : (done ? 'Editing Part' : 'Boss-Extrude2');
+    stSketch = t >= 7.1 ? 'Fully Defined' : 'Under Defined';
+    stBodies = 'Solid Bodies: 1';
+    if (!inSketch && !done) {
+      pmCfg = {
+        title: 'Boss-Extrude2',
+        tag: 'MID PLANE',
+        note: t >= 8.85 ? 'Merging' : 'Mid Plane',
+        flashOk: t >= 8.85,
+        rows: [
+          { group: 'Direction 1' },
+          { k: 'End Cond.', v: 'Mid Plane' },
+          { k: 'Depth D1', v: `${midDepth.toFixed(2)} mm`, active: true },
+          { k: 'Merge result', v: '☑ Yes' }
+        ]
+      };
+    }
+  } else if (t < 12.6) {
+    const inSketch = t < 10.9;
+    const done = t >= 12.0;
+    activeCmd = inSketch ? 'sketch' : 'cut';
+    activeCode = 3;
+    completedTree = done ? 4 : 3;
+    activeTree = done ? -1 : 3;
+    showConfirm = !done;
+    confirmFlash = !inSketch && t >= 11.8 && !done;
+    beatNum = '04';
+    beatText = inSketch
+      ? 'Sketch3 on upright face · Concentric Ø34.0 mm bore'
+      : (done
+          ? 'Cut-Extrude1 complete · Ø34.0 mm bearing bore through'
+          : 'Cut-Extrude1 · Through All bearing bore cut');
+    viewLabel = '*Isometric';
+    stMode = inSketch ? 'Editing Sketch3' : (done ? 'Editing Part' : 'Cut-Extrude1');
+    stSketch = 'Fully Defined';
+    stBodies = 'Solid Bodies: 1';
+    if (!inSketch && !done) {
+      pmCfg = {
+        title: 'Cut-Extrude1',
+        tag: 'THRU ALL',
+        note: t >= 11.8 ? 'Cutting' : 'Through All',
+        flashOk: t >= 11.8,
+        rows: [
+          { group: 'Direction 1' },
+          { k: 'End Cond.', v: 'Through All', active: true },
+          { k: 'Diameter', v: 'Ø34.00 mm' },
+          { k: 'Center Z', v: '42.00 mm' }
+        ]
+      };
+    }
+  } else if (t < 14.2) {
+    const done = t >= 13.75;
+    activeCmd = 'holes';
+    activeCode = 4;
+    completedTree = done ? 5 : 4;
+    activeTree = done ? -1 : 4;
+    showConfirm = !done;
+    confirmFlash = t >= 13.6 && !done;
+    beatNum = '05';
+    beatText = done
+      ? 'Cut-Extrude2 · 4× Ø9.0 mm base mounting holes complete'
+      : 'Cut-Extrude2 · Cutting 4× Ø9.0 mm holes (94 × 28 pitch)';
+    viewLabel = '*Trimetric';
+    stMode = done ? 'Editing Part' : 'Cut-Extrude2';
+    stSketch = 'Fully Defined';
+    stBodies = 'Solid Bodies: 1';
+    if (!done) {
+      pmCfg = {
+        title: 'Cut-Extrude2',
+        tag: '4× HOLES',
+        note: 'Through All',
+        flashOk: t >= 13.6,
+        rows: [
+          { group: 'Mounting Pattern' },
+          { k: 'Size', v: '4× Ø9.00 mm', active: true },
+          { k: 'Pitch', v: '94 × 28 mm' },
+          { k: 'Min Wall', v: '9.50 mm OK' }
+        ]
+      };
+    }
+  } else if (t < 15.9) {
+    const chVal = 1.5 * seg(t, 14.8, 15.5, easeOutCubic);
+    const done = t >= 15.55;
+    activeCmd = 'chamfer';
+    activeCode = 5;
+    completedTree = done ? 6 : 5;
+    activeTree = done ? -1 : 5;
+    showConfirm = !done;
+    confirmFlash = t >= 15.4 && !done;
+    beatNum = '06';
+    beatText = done
+      ? 'Chamfer1 complete · 1.5 × 45° bevel on both bore faces'
+      : `Chamfer1 · Beveling Ø34 bore edges (${chVal.toFixed(1)} × 45°)`;
+    viewLabel = 'Zoom · Bore Detail';
+    stMode = done ? 'Editing Part' : 'Chamfer1';
+    stSketch = 'Fully Defined';
+    stBodies = 'Solid Bodies: 1';
+    if (!done) {
+      pmCfg = {
+        title: 'Chamfer1',
+        tag: 'ANGLE-DIST',
+        note: '2 Edges',
+        flashOk: t >= 15.4,
+        rows: [
+          { group: 'Chamfer Parameters' },
+          { k: 'Distance', v: `${chVal.toFixed(2)} mm`, active: true },
+          { k: 'Angle', v: '45.0 deg' },
+          { k: 'Edges', v: 'Bore Front/Back' }
+        ]
+      };
+    }
+  } else {
+    activeCmd = 'verify';
+    activeCode = 6;
+    completedTree = 6;
+    activeTree = -1;
+    beatNum = 'OK';
+    beatText = 'PillowBlock.SLDPRT verified · 5 features · 0 rebuild errors';
+    viewLabel = '*Trimetric · Verified';
+    stMode = 'Editing Part';
+    stSketch = 'Fully Defined';
+    stBodies = 'Solid Bodies: 1';
+    tpStatus = 'Verified';
+    verified = true;
+  }
+
+  // Ribbon tabs & active commands
+  elRtabSketch.classList.toggle('active', activeCmd === 'sketch' || activeCmd === 'smartdim');
+  elRtabEval.classList.toggle('active', activeCmd === 'verify');
+  elRtabFeat.classList.toggle('active', !(activeCmd === 'sketch' || activeCmd === 'smartdim' || activeCmd === 'verify'));
+  for (const el of cmdEls) {
+    el.classList.toggle('active', el.dataset.cmd === activeCmd);
+  }
+
+  // PropertyManager & Confirmation Corner
+  setPropertyManager(pmCfg);
+  elConfirm.classList.toggle('hidden', !showConfirm);
+  elCcOk.classList.toggle('active', confirmFlash);
+
+  // FeatureManager Tree
+  let html = '';
+  for (let i = 0; i < TREE_ITEMS.length; i++) {
+    const it = TREE_ITEMS[i];
+    if (i < completedTree || i === activeTree) {
+      const cls = i === activeTree ? 'active' : 'done';
+      html += `<div class="sw-tree-row ${cls}"><span class="f-ico">${it.icon}</span><span>${it.label}</span><span class="f-meta">${it.meta}</span></div>`;
+    }
+  }
+  elTree.innerHTML = html;
+
+  // Task Pane Code & Execution Log
+  elCodeStep.textContent = verified ? '6/6 Complete' : `Step ${Math.min(activeCode + 1, 6)}/6`;
+  for (const el of codeLineEls) {
+    const idx = Number(el.dataset.line);
+    el.classList.toggle('active', idx === activeCode);
+    el.classList.toggle('done', idx < activeCode);
+  }
+
+  const logs = [];
+  if (t >= 0.4) logs.push({ tag: t >= 3.2 ? 'ok' : 'run', lbl: t >= 3.2 ? 'OK' : 'RUN', txt: 'Sketch1 · 124×56 R8 Fully Defined' });
+  if (t >= 3.8) logs.push({ tag: t >= 5.35 ? 'ok' : 'run', lbl: t >= 5.35 ? 'OK' : 'RUN', txt: 'Boss-Extrude1 · 12.0 mm Blind' });
+  if (t >= 6.5) logs.push({ tag: t >= 9.05 ? 'ok' : 'run', lbl: t >= 9.05 ? 'OK' : 'RUN', txt: 'Boss-Extrude2 · 24.0 mm Mid-Plane' });
+  if (t >= 9.9) logs.push({ tag: t >= 12.0 ? 'ok' : 'run', lbl: t >= 12.0 ? 'OK' : 'RUN', txt: 'Cut-Extrude1 · Ø34.0 Thru @ Z=42' });
+  if (t >= 12.8) logs.push({ tag: t >= 13.75 ? 'ok' : 'run', lbl: t >= 13.75 ? 'OK' : 'RUN', txt: 'Cut-Extrude2 · 4× Ø9.0 (94×28)' });
+  if (t >= 14.4) logs.push({ tag: t >= 15.55 ? 'ok' : 'run', lbl: t >= 15.55 ? 'OK' : 'RUN', txt: 'Chamfer1 · 1.5×45° bore bevel' });
+  if (t >= 16.2) logs.push({ tag: 'chk', lbl: 'CHK', txt: 'Min edge wall 9.5 mm ≥ 5.0 · PASS' });
+  if (t >= 16.8) logs.push({ tag: 'ok', lbl: 'OK', txt: 'Mass 0.92 kg (AISI 304) · 0 err' });
+
+  elTpLog.innerHTML = logs.slice(-7).map((r) =>
+    `<div class="tp-log-row"><span class="tag ${r.tag}">${r.lbl}</span><span>${r.txt}</span></div>`
+  ).join('');
+
+  elTpStatus.textContent = tpStatus;
+  elTpStatus.classList.toggle('ok', verified);
+  elTpFooter.classList.toggle('verified', verified);
+  elTpFootVal.textContent = verified ? 'PASS · 9.5 mm min wall' : 'Executing API calls...';
+  elRibbonAi.textContent = verified ? 'CadAI · Verified' : 'CadAI · API Active';
+
+  elViewLabel.textContent = viewLabel;
+  elBeatNum.textContent = beatNum;
+  elBeatText.textContent = beatText;
+  elBeatBanner.classList.toggle('ok', verified);
+
+  elStMode.textContent = stMode;
+  elStSketch.textContent = stSketch;
+  elStBodies.textContent = stBodies;
+  elStRebuild.textContent = verified ? 'Rebuild: Clean (0 err)' : 'Rebuild: Active';
+  const solidFeatsDone = Math.max(0, completedTree - 1);
+  elMVal.textContent = verified ? 'Clean (0 err)' : `${solidFeatsDone}/5 feats`;
+  elMValCard.classList.toggle('ok', verified);
+  elBtnRebuild.classList.toggle('rebuild-ok', verified || confirmFlash);
+}
+
+// ---------- Main Deterministic Render Function ----------
+window.renderFrame = function renderFrame(t) {
+  updateUI(t);
+
+  const cam = makeCamera(getCameraParams(t));
+  glr.beginFrame(cam);
+
+  // 1. Top Plane translucent blue datum during Sketch1
+  if (t < 4.5) {
+    const a = t < 3.4 ? 1 : 1 - seg(t, 3.4, 4.5);
+    glr.drawMesh(topPlaneMesh, {
+      color: [0.35, 0.62, 0.92, 0.16 * a],
+      edgeColor: [0.22, 0.50, 0.82, 0.65 * a],
+      drawEdges: true,
+      metallic: 0.0,
+      shininess: 8,
+      depthWrite: false
+    });
+  }
+
+  // 2. Front Plane translucent blue datum during Sketch2
+  if (t >= 6.2 && t < 8.4) {
+    const a = seg(t, 6.2, 6.6) * (1 - seg(t, 7.7, 8.4));
+    glr.drawMesh(frontPlaneMesh, {
+      color: [0.32, 0.60, 0.92, 0.18 * a],
+      edgeColor: [0.18, 0.48, 0.84, 0.72 * a],
+      drawEdges: true,
+      metallic: 0.0,
+      shininess: 8,
+      depthWrite: false
+    });
+  }
+
+  // 3. Base Plate Solid / Yellow Extrude Preview
+  if (t >= 3.9 && t < 5.35) {
+    const extH = Math.max(0.3, BASE_H * seg(t, 4.0, 5.25, easeOutCubic));
+    const prevBase = buildFlangePlateMesh({
+      width: BASE_W, height: BASE_D, cornerRadius: BASE_R,
+      z0: 0, z1: extH, holes: [], outerChamfer: 0
+    });
+    glr.drawMesh(prevBase, SW_PREVIEW_MAT);
+  } else if (t >= 5.35) {
+    const baseMesh = t >= 13.75 ? finishedBaseWithHoles : finishedBaseSolid;
+    const hiBase = (t >= 12.6 && t < 13.1) ? 0.22 * seg(t, 12.6, 12.85) * (1 - seg(t, 12.85, 13.1)) : 0;
+    glr.drawMesh(baseMesh, { ...STEEL_MAT, highlight: [0.22, 0.58, 0.94], highlightAmt: hiBase });
+  }
+
+  // 4. Upright Arch Pedestal (Boss-Extrude2 Mid-Plane -> Cut-Extrude1 -> Chamfer1)
+  if (t >= 7.75 && t < 9.05) {
+    const halfY = Math.max(0.4, (ARCH_DEPTH / 2) * seg(t, 7.8, 8.95, easeOutCubic));
+    const prevArch = buildExtrudedXZMesh({
+      outerLoopXZ: archLoopXZ, y0: -halfY, y1: halfY, holesXZ: []
+    });
+    glr.drawMesh(prevArch, SW_PREVIEW_MAT);
+  } else if (t >= 9.05) {
+    let archMesh = finishedArchNoBore;
+    if (t >= 12.0 && t < 14.8) {
+      archMesh = finishedArchWithBore;
+    } else if (t >= 14.8 && t < 15.55) {
+      const ch = BORE_CHAMFER * seg(t, 14.8, 15.5, easeOutCubic);
+      archMesh = buildExtrudedXZMesh({
+        outerLoopXZ: archLoopXZ, y0: -ARCH_DEPTH / 2, y1: ARCH_DEPTH / 2,
+        holesXZ: [{ cx: 0, cz: BORE_Z, r: BORE_R, chamfer: ch, segs: 56 }]
+      });
+    } else if (t >= 15.55) {
+      archMesh = finishedArchChamfered;
+    }
+    const hiFace = (t >= 9.6 && t < 10.1) ? 0.28 * seg(t, 9.6, 9.85) * (1 - seg(t, 9.85, 10.1)) : 0;
+    glr.drawMesh(archMesh, { ...STEEL_MAT, highlight: [0.22, 0.58, 0.95], highlightAmt: hiFace });
+  }
+
+  // 5. Cut-Extrude1 Yellow Translucent Bore Cut Cylinder Preview (10.9 .. 12.0s)
+  if (t >= 10.9 && t < 12.0) {
+    const cutP = seg(t, 10.95, 11.85, easeOutCubic);
+    const yEnd = lerp(-ARCH_DEPTH / 2 - 1, ARCH_DEPTH / 2 + 2.5, cutP);
+    const cutCyl = buildCylinderYMesh(0, BORE_Z, BORE_R, -ARCH_DEPTH / 2 - 2.0, yEnd, 48);
+    glr.drawMesh(cutCyl, SW_CUT_PREVIEW_MAT);
+  }
+
+  // 6. Cut-Extrude2 Yellow Translucent 4x Mounting Hole Cut Previews (13.05 .. 13.75s)
+  if (t >= 13.05 && t < 13.75) {
+    const cutP = seg(t, 13.08, 13.65, easeOutCubic);
+    const zBot = lerp(BASE_H + 1, -2.0, cutP);
+    for (const h of MOUNT_HOLES) {
+      const cMesh = buildCylinderMesh(h.r, zBot, BASE_H + 1.5, 28, h.cx, h.cy);
+      glr.drawMesh(cMesh, SW_CUT_PREVIEW_MAT);
+    }
+  }
+
+  // ---------- 2D CAD HUD, Sketch Entities, Smart Dimensions & Callouts ----------
+  hud.clearRect(0, 0, VP_W, VP_H);
+  const proj = (p) => projectToScreen(cam.vp, p, VP_W, VP_H);
+
+  // Origin axes & subtle grid on Top Plane during Sketch1
+  if (t < 3.6) {
+    const ga = t < 3.2 ? 1 : 1 - seg(t, 3.2, 3.6);
+    hud.save();
+    hud.globalAlpha = 0.20 * ga;
+    hud.strokeStyle = '#6f8aa6';
+    hud.lineWidth = 1;
+    for (let x = -70; x <= 70; x += 14) {
+      const a = proj([x, -42, 0]), b = proj([x, 42, 0]);
+      hud.beginPath(); hud.moveTo(a.x, a.y); hud.lineTo(b.x, b.y); hud.stroke();
+    }
+    for (let y = -42; y <= 42; y += 14) {
+      const a = proj([-70, y, 0]), b = proj([70, y, 0]);
+      hud.beginPath(); hud.moveTo(a.x, a.y); hud.lineTo(b.x, b.y); hud.stroke();
+    }
+    // Red SOLIDWORKS sketch origin arrows
+    const o0 = proj([0, 0, 0.2]), ox = proj([10, 0, 0.2]), oy = proj([0, 10, 0.2]);
+    hud.globalAlpha = 0.9 * ga;
+    hud.strokeStyle = '#d1362e';
+    hud.lineWidth = 1.6;
+    hud.beginPath(); hud.moveTo(o0.x, o0.y); hud.lineTo(ox.x, ox.y); hud.moveTo(o0.x, o0.y); hud.lineTo(oy.x, oy.y); hud.stroke();
+    hud.restore();
+  }
+
+  // Beat 1: Sketch1 (Under-Defined Blue -> Fully Defined Black + Smart Dimensions)
+  if (t >= 0.35 && t < 4.35) {
+    const drawP = seg(t, 0.4, 1.75, easeInOutCubic);
+    const defined = t >= 2.25;
+    const fade = t < 3.6 ? 1 : 1 - seg(t, 3.6, 4.35);
+    const tip = drawProjectedPolyline(hud, cam.vp, baseOutline3D, VP_W, VP_H, {
+      stroke: defined ? '#141920' : '#1664d8',
+      lineWidth: 2.3,
+      progress: drawP,
+      closed: true,
+      alpha: fade
+    });
+    // Animated pencil cursor while drawing
+    if (drawP > 0.02 && drawP < 0.99 && tip) {
+      hud.save();
+      hud.fillStyle = '#1664d8';
+      hud.beginPath(); hud.arc(tip.x, tip.y, 3.5, 0, Math.PI * 2); hud.fill();
+      hud.strokeStyle = '#ffffff'; hud.lineWidth = 1.4; hud.stroke();
+      hud.restore();
+    }
+    // Smart Dimensions (124.0, 56.0, R8.0)
+    const dimA = seg(t, 1.75, 2.35) * fade;
+    if (dimA > 0.01) {
+      drawSmartDimension(hud, proj([-62, -28, 0.2]), proj([62, -28, 0.2]), { x: 0, y: 38 }, '124.0 mm', { alpha: dimA });
+      drawSmartDimension(hud, proj([62, -28, 0.2]), proj([62, 28, 0.2]), { x: 54, y: 0 }, '56.0 mm', { alpha: dimA });
+      const cornerPt = proj([62 - 8 + 8 * 0.707, 28 - 8 + 8 * 0.707, 0.2]);
+      drawLeaderCallout(hud, cornerPt, { x: cornerPt.x + 26, y: cornerPt.y - 26 }, '4× R8.0', { alpha: dimA });
+    }
+    // SOLIDWORKS Green Relation Badges
+    const relA = seg(t, 2.2, 2.6) * fade;
+    if (relA > 0.01) {
+      const mTop = proj([0, 28, 0.2]);
+      const mLeft = proj([-62, 0, 0.2]);
+      drawRelationBadge(hud, mTop.x, mTop.y - 14, '—', relA);
+      drawRelationBadge(hud, mLeft.x - 14, mLeft.y, '|', relA);
+    }
+  }
+
+  // Beat 2: Boss-Extrude1 live height dimension
+  if (t >= 4.0 && t < 5.7) {
+    const extH = BASE_H * seg(t, 4.0, 5.25, easeOutCubic);
+    const a = seg(t, 4.0, 4.3) * (1 - seg(t, 5.35, 5.7));
+    const pBot = proj([62, -28, 0]);
+    const pTop = proj([62, -28, extH]);
+    drawVerticalDimension(hud, pBot, pTop, pBot.x + 48, `${extH.toFixed(1)} mm`, {
+      color: '#0e3c70', bg: '#e9f3ff', border: '#3881cc', alpha: a
+    });
+  }
+
+  // Beat 3: Sketch2 on Front Plane (Arch Pedestal) + Mid-Plane depth callout
+  if (t >= 6.4 && t < 8.1) {
+    const drawP = seg(t, 6.45, 7.2, easeInOutCubic);
+    const defined = t >= 7.1;
+    const fade = t < 7.65 ? 1 : 1 - seg(t, 7.65, 8.1);
+    drawProjectedPolyline(hud, cam.vp, archOutline3D, VP_W, VP_H, {
+      stroke: defined ? '#141920' : '#1664d8',
+      lineWidth: 2.3,
+      progress: drawP,
+      closed: true,
+      alpha: fade
+    });
+    const dA = seg(t, 7.0, 7.35) * fade;
+    if (dA > 0.01) {
+      const crown = proj([32 * 0.707, 0, 42 + 32 * 0.707]);
+      drawLeaderCallout(hud, crown, { x: crown.x + 28, y: crown.y - 24 }, 'R32.0', { alpha: dA });
+      drawSmartDimension(hud, proj([-32, 0, 12]), proj([32, 0, 12]), { x: 0, y: 28 }, '64.0 mm', { alpha: dA });
+      const ctr = proj([0, 0, 42]);
+      drawRelationBadge(hud, ctr.x, ctr.y, '◎', dA);
+    }
+  }
+  if (t >= 7.8 && t < 9.35) {
+    const depth = ARCH_DEPTH * seg(t, 7.8, 8.95, easeOutCubic);
+    const a = seg(t, 7.8, 8.1) * (1 - seg(t, 9.0, 9.35));
+    const pF = proj([32, -depth / 2, 42]);
+    const pB = proj([32, depth / 2, 42]);
+    drawSmartDimension(hud, pF, pB, { x: 46, y: -14 }, `MID ${depth.toFixed(1)}`, {
+      color: '#0e3c70', bg: '#e9f3ff', border: '#3881cc', alpha: a
+    });
+  }
+
+  // Beat 4: Sketch3 Bore circle + Ø34.0 Smart Dimension
+  if (t >= 10.0 && t < 11.7) {
+    const drawP = seg(t, 10.05, 10.65, easeInOutCubic);
+    const defined = t >= 10.6;
+    const fade = t < 11.1 ? 1 : 1 - seg(t, 11.1, 11.7);
+    drawProjectedPolyline(hud, cam.vp, boreCircleFront3D, VP_W, VP_H, {
+      stroke: defined ? '#141920' : '#1664d8',
+      lineWidth: 2.3,
+      progress: drawP,
+      closed: true,
+      alpha: fade
+    });
+    const dA = seg(t, 10.55, 10.85) * fade;
+    if (dA > 0.01) {
+      const rim = proj([17 * 0.707, -12, 42 + 17 * 0.707]);
+      drawLeaderCallout(hud, rim, { x: rim.x + 36, y: rim.y - 26 }, 'Ø34.0 THRU', { alpha: dA });
+      const ctr = proj([0, -12, 42]);
+      drawRelationBadge(hud, ctr.x, ctr.y, '◎', dA);
+    }
+  }
+
+  // Beat 5a: 4x Mounting Holes sketch preview (12.8..13.4s)
+  if (t >= 12.75 && t < 13.7) {
+    const drawP = seg(t, 12.78, 13.15, easeOutCubic);
+    const fade = t < 13.35 ? 1 : 1 - seg(t, 13.35, 13.7);
+    for (const h of MOUNT_HOLES) {
+      const loop = circleLoop(h.cx, h.cy, h.r, 32).map(([x, y]) => [x, y, BASE_H + 0.18]);
+      drawProjectedPolyline(hud, cam.vp, loop, VP_W, VP_H, {
+        stroke: '#1664d8', lineWidth: 2.0, progress: drawP, closed: true, alpha: fade
+      });
+    }
+    const anchor = proj([47, -14, BASE_H + 0.2]);
+    drawLeaderCallout(hud, anchor, { x: anchor.x + 28, y: anchor.y - 26 }, '4× Ø9.0 THRU', { alpha: fade });
+  }
+
+  // Beat 5b: Bore Chamfer edge highlight & closeup callout (14.4..15.9s)
+  if (t >= 14.35 && t < 15.9) {
+    const selA = seg(t, 14.4, 14.7) * (1 - seg(t, 14.9, 15.2));
+    if (selA > 0.01) {
+      drawProjectedPolyline(hud, cam.vp, boreCircleFront3D, VP_W, VP_H, {
+        stroke: '#1f88f0', lineWidth: 3.4, closed: true, alpha: selA
+      });
+    }
+    const callA = seg(t, 14.85, 15.2) * (1 - seg(t, 15.65, 15.9));
+    if (callA > 0.01) {
+      const pt = proj([18.2 * 0.707, -12, 42 + 18.2 * 0.707]);
+      drawLeaderCallout(hud, pt, { x: pt.x + 34, y: pt.y - 28 }, 'C1.5 × 45° (2×)', {
+        color: '#0f3c6e', bg: '#ebf5ff', border: '#3a84cf', alpha: callA
+      });
+    }
+  }
+
+  // Beat 6: Final Clean Engineering Callouts (16.4..19.0s)
+  if (t >= 16.4) {
+    const a = seg(t, 16.4, 17.0);
+    // Base length 124 mm along front bottom edge (offset cleanly above bottom step banner)
+    drawSmartDimension(hud, proj([-62, -28, 0]), proj([62, -28, 0]), { x: -16, y: 26 }, '124.0 mm', { alpha: a });
+    // Base depth 56 mm along right bottom edge
+    drawSmartDimension(hud, proj([62, -28, 0]), proj([62, 28, 0]), { x: 34, y: 12 }, '56.0 mm', { alpha: a });
+    // Total height 74.0 mm on left side
+    const pH0 = proj([-62, 0, 0]);
+    const pH1 = proj([0, 0, 74]);
+    drawVerticalDimension(hud, pH0, pH1, Math.min(pH0.x, pH1.x) - 44, '74.0 mm', { alpha: a });
+    // Main bore callout upper-right
+    const pBore = proj([18.5 * 0.65, -12, 42 + 18.5 * 0.76]);
+    drawLeaderCallout(hud, pBore, { x: pBore.x + 48, y: pBore.y - 36 }, 'Ø34.0 THRU · C1.5', { alpha: a });
+    // Mounting hole callout upper-left
+    const pHole = proj([-47, -14, BASE_H]);
+    drawLeaderCallout(hud, pHole, { x: pHole.x - 36, y: pHole.y - 46 }, '4× Ø9.0 THRU', {
+      alignRight: true, alpha: a
+    });
+  }
+
+  // SOLIDWORKS Reference Triad bottom-left
+  drawTriad(hud, cam, 46, VP_H - 44, 28);
+};
+
+window.renderFrame(17.5);
+</script>
+</body>
+</html>

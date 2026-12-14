@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CadKit — Illustrated SOLIDWORKS Workflow</title>
+  <link rel="stylesheet" href="./solidworks-ui.css">
+</head>
+<body class="sw-kit">
+<div class="sw-shell">
+  <!-- 1. SOLIDWORKS Title Bar & Quick Access -->
+  <header class="sw-titlebar">
+    <div class="sw-title-left">
+      <div class="sw-logo">
+        <span class="sw-cube-badge">SW</span>
+        <span>SOLIDWORKS</span>
+      </div>
+      <div class="sw-qat" aria-hidden="true">
+        <span class="sw-qat-btn" title="New">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></svg>
+        </span>
+        <span class="sw-qat-btn" title="Save">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 2h8l2 2v10H3z"/><path d="M5 2v4h5V2M5 10h6v4H5z"/></svg>
+        </span>
+        <span class="sw-qat-btn" id="btn-rebuild" title="Rebuild">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5" y="1.5" width="6" height="13" rx="2" stroke="#455568" stroke-width="1.3"/><circle cx="8" cy="4.8" r="1.5" fill="#d13b32"/><circle cx="8" cy="8" r="1.5" fill="#e5a626"/><circle cx="8" cy="11.2" r="1.5" fill="#259954"/></svg>
+        </span>
+      </div>
+      <div class="sw-doc-pill asm" id="doc-pill"><span class="doc-ext-dot"></span><span id="doc-name">ShaftCoupling.SLDASM</span></div>
+    </div>
+    <div class="sw-title-right">
+      <span class="sw-menu-hint">File · Edit · View · Insert · Tools · CadKit</span>
+      <span class="sw-illustrated-pill"><i></i>Illustrated SOLIDWORKS workflow</span>
+    </div>
+  </header>
+
+  <!-- 2. SOLIDWORKS CommandManager Ribbon -->
+  <section class="sw-ribbon">
+    <div class="sw-ribbon-tabs">
+      <span class="sw-rtab active" id="rtab-asm">Assembly</span>
+      <span class="sw-rtab" id="rtab-eval">Evaluate</span>
+      <span class="sw-rtab" id="rtab-drw">Drawing</span>
+      <span class="sw-rtab">Annotation</span>
+      <span class="sw-rtab">SOLIDWORKS Add-Ins</span>
+      <span class="sw-rtab addin-kit">CadKit SDK</span>
+    </div>
+    <div class="sw-ribbon-tools">
+      <div class="sw-cmd" data-cmd="insert">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="9" height="11" rx="1.5" fill="#d3e3f4" stroke="#365778" stroke-width="1.4"/><rect x="13" y="4" width="8" height="9" rx="1.5" fill="#f3ca5a" stroke="#8a6210" stroke-width="1.4"/><path d="M17 15v5m-2.5-2.5h5" stroke="#1f75d1" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Insert Comp.</span>
+      </div>
+      <div class="sw-cmd" data-cmd="mate">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M8.5 14.5l-2 2a3.5 3.5 0 0 0 5 5l3-3a3.5 3.5 0 0 0 0-5" stroke="#3b5169" stroke-width="1.9" stroke-linecap="round"/><path d="M15.5 9.5l2-2a3.5 3.5 0 0 0-5-5l-3 3a3.5 3.5 0 0 0 0 5" stroke="#2271c4" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <span>Mate</span>
+      </div>
+      <div class="sw-cmd" data-cmd="pattern">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#7f95ab" stroke-width="1.2" stroke-dasharray="2.5 2"/><circle cx="12" cy="4.5" r="2.2" fill="#236ab5"/><circle cx="12" cy="19.5" r="2.2" fill="#236ab5"/><circle cx="4.5" cy="12" r="2.2" fill="#236ab5"/><circle cx="19.5" cy="12" r="2.2" fill="#236ab5"/></svg>
+        <span>CirPattern</span>
+      </div>
+      <div class="sw-rsep"></div>
+      <div class="sw-cmd" data-cmd="interfere">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="12" r="5.5" fill="#d8e9fa" stroke="#256ab5" stroke-width="1.5"/><circle cx="14.5" cy="12" r="5.5" fill="#d8f2e4" fill-opacity="0.7" stroke="#21854b" stroke-width="1.5"/></svg>
+        <span>Interference</span>
+      </div>
+      <div class="sw-cmd" data-cmd="section">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="1.5" fill="#e3ecf5" stroke="#455b73" stroke-width="1.4"/><path d="M12 3v18" stroke="#c8352b" stroke-width="1.8"/><path d="M14 7l5 5M14 11l5 5M14 15l3 3" stroke="#236ab5" stroke-width="1.2"/></svg>
+        <span>Section View</span>
+      </div>
+      <div class="sw-rsep"></div>
+      <div class="sw-cmd" data-cmd="drawing">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="#ffffff" stroke="#3c5268" stroke-width="1.4"/><circle cx="9" cy="11" r="3.5" stroke="#236ab5" stroke-width="1.3"/><rect x="14.5" y="7.5" width="4.5" height="7" stroke="#455b73" stroke-width="1.2"/><path d="M13 17h6" stroke="#21854b" stroke-width="1.5"/></svg>
+        <span>Section A-A</span>
+      </div>
+      <div class="sw-cmd" data-cmd="pdf">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 3h9l5 5v13H5z" fill="#eef6f1" stroke="#248a4c" stroke-width="1.5"/><path d="M14 3v5h5" stroke="#248a4c" stroke-width="1.4"/><path d="M8.5 14l2.2 2.2 4.8-4.8" stroke="#248a4c" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <span>BOM & PDF</span>
+      </div>
+
+      <div class="sw-cmd addin-badge">
+        <span class="pulse-dot"></span>
+        <span id="ribbon-sdk-state">CadKit · ISldWorks</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Main 3-Column SOLIDWORKS Workspace -->
+  <div class="sw-workspace">
+    <!-- Left: FeatureManager Design Tree & PropertyManager -->
+    <aside class="sw-left">
+      <div class="sw-mgr-tabs" aria-hidden="true">
+        <div class="sw-mtab active" id="mtab-tree" title="FeatureManager Design Tree">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 3h10M5 7h8M5 11h8M3 3v8h2"/></svg>
+        </div>
+        <div class="sw-mtab" id="mtab-pm" title="PropertyManager">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5 6h6M5 9.5h4"/></svg>
+        </div>
+        <div class="sw-mtab" title="ConfigurationManager">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="4" height="4"/><rect x="9" y="9" width="4" height="4"/><path d="M7 5h4v4"/></svg>
+        </div>
+        <div class="sw-mtab" title="DisplayManager">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5"/><path d="M8 3v10"/></svg>
+        </div>
+      </div>
+
+      <div class="sw-left-body">
+        <!-- Live Mate / Section PropertyManager -->
+        <div class="sw-pm hidden" id="sw-pm">
+          <div class="sw-pm-head">
+            <span id="pm-title">Mate</span>
+            <span class="pm-tag" id="pm-tag">STD MATE</span>
+          </div>
+          <div class="sw-pm-actions">
+            <span class="pm-btn-ok" id="pm-ok">✓</span>
+            <span class="pm-btn-cancel">✕</span>
+            <span class="pm-action-note" id="pm-note">Aligned</span>
+          </div>
+          <div class="sw-pm-rows" id="pm-rows"></div>
+        </div>
+
+        <!-- FeatureManager Assembly / Drawing Tree -->
+        <div class="sw-tree">
+          <div class="sw-tree-root">
+            <span id="tree-root-ico" style="color:#d68e1f">⊞</span>
+            <span id="tree-root-name">ShaftCoupling.SLDASM</span>
+          </div>
+          <div id="dynamic-tree"></div>
+          <div class="sw-rollback"></div>
+        </div>
+
+        <div class="sw-left-metrics">
+          <div class="sw-metric">
+            <span>Parts / Mates</span>
+            <strong id="m-parts">1 / 0</strong>
+          </div>
+          <div class="sw-metric" id="m-fit-card">
+            <span>Interference</span>
+            <strong id="m-fit">Pending</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center: SOLIDWORKS 3D Viewport / SLDDRW Drawing Canvas (756 x 602) -->
+    <main class="sw-viewport" id="sw-viewport">
+      <canvas id="gl-canvas" width="1512" height="1204"></canvas>
+      <canvas id="hud-canvas" width="1512" height="1204"></canvas>
+
+      <div class="sw-view-tag"><span class="dot"></span><span id="vp-view-label">*Isometric · Assembly</span></div>
+
+      <!-- Heads-Up View Toolbar -->
+      <div class="sw-headsup" aria-hidden="true">
+        <span class="hu-btn" title="Zoom to Fit">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3"/><rect x="5" y="5" width="6" height="6" rx="1"/></svg>
+        </span>
+        <span class="hu-btn" id="hu-section" title="Section View">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M8 2v12" stroke="#236ab5" stroke-width="1.6"/></svg>
+        </span>
+        <span class="hu-sep"></span>
+        <span class="hu-btn active" id="hu-shaded" title="Shaded With Edges">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2l5.5 3v6L8 14l-5.5-3V5z" fill="#b7d4f2" stroke="#205b98" stroke-width="1.3"/><path d="M8 8l5.5-3M8 8L2.5 5M8 8v6" stroke="#205b98" stroke-width="1.1"/></svg>
+        </span>
+        <span class="hu-btn" title="View Orientation">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="10" height="10" rx="1.5"/><path d="M3 8h10M8 3v10"/></svg>
+        </span>
+      </div>
+
+      <!-- Confirmation Corner -->
+      <div class="sw-confirm-corner hidden" id="confirm-corner">
+        <span class="cc-ok" id="cc-ok">✓</span>
+        <span class="cc-cancel">✕</span>
+      </div>
+
+      <!-- Compact Step Banner -->
+      <div class="sw-beat-banner" id="beat-banner">
+        <span class="step-num" id="beat-num">01</span>
+        <span id="beat-text">CadKit fixes DriveFlange &lt;1&gt; at assembly origin</span>
+      </div>
+    </main>
+
+    <!-- Right: Docked SOLIDWORKS Task Pane (CadKit .NET 10 SDK Runner) -->
+    <aside class="sw-right">
+      <div class="sw-taskpane">
+        <div class="tp-head">
+          <div class="tp-brand">
+            <svg viewBox="0 0 38 36" aria-hidden="true">
+              <path fill="#f0f4f8" d="M19 1 37 33h-8L19 15 9 33H1Z"/>
+              <path fill="#3b9eff" d="m19 1 18 32h-8L15 8Z"/>
+              <path fill="#f0f4f8" d="M13 30h12l3 5H10Z"/>
+            </svg>
+            <div>
+              <span>CadKit .NET 10</span>
+              <small>SOLIDWORKS API Runner</small>
+            </div>
+          </div>
+          <span class="tp-status" id="tp-status">Assembly</span>
+        </div>
+
+        <div class="tp-section-label">
+          <span>CouplingWorkflow.cs (m)</span>
+          <span id="code-step">Line 1/7</span>
+        </div>
+        <div class="tp-code" id="tp-code">
+          <div class="tp-code-line" data-line="0"><span class="kw">var</span> a = asm.<span class="fn">Fix</span>(<span class="num">"DriveFlange"</span>);</div>
+          <div class="tp-code-line" data-line="1"><span class="kw">var</span> b = asm.<span class="fn">Mate</span>(<span class="num">"DrivenFlange"</span>, a);</div>
+          <div class="tp-code-line" data-line="2">asm.<span class="fn">Insert</span>(<span class="num">"CenterSleeve"</span>, Bore);</div>
+          <div class="tp-code-line" data-line="3">asm.<span class="fn">Fasten</span>(<span class="num">"M8Hex"</span>, bcd:<span class="num">0.068</span>,<span class="num">4</span>);</div>
+          <div class="tp-code-line" data-line="4">asm.<span class="fn">CheckInterference</span>(); <span class="cm">// 0 err</span></div>
+          <div class="tp-code-line" data-line="5">dwg.<span class="fn">SectionAA</span>(gdt:<span class="kw">true</span>,bom:<span class="kw">true</span>);</div>
+          <div class="tp-code-line" data-line="6">dwg.<span class="fn">ExportPdf</span>(<span class="num">"Coupling_A.pdf"</span>);</div>
+        </div>
+
+        <div class="tp-section-label">
+          <span>Native SOLIDWORKS API Telemetry</span>
+        </div>
+        <div class="tp-log" id="tp-log"></div>
+
+        <div class="tp-footer-card" id="tp-footer">
+          <span id="tp-foot-lbl">API Session</span>
+          <strong id="tp-foot-val">ISldWorks Connected</strong>
+        </div>
+      </div>
+
+      <!-- SOLIDWORKS Task Pane Vertical Icon Rail -->
+      <div class="sw-rail" aria-hidden="true">
+        <span class="rail-btn" title="SOLIDWORKS Resources">⌂</span>
+        <span class="rail-btn" title="Design Library">▤</span>
+        <span class="rail-btn" title="View Palette">◫</span>
+        <span class="rail-btn" title="Appearances">◉</span>
+        <span class="rail-btn active-kit" title="CadKit SDK Runner">CK</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 4. Bottom SOLIDWORKS Status Bar -->
+  <footer class="sw-statusbar">
+    <div class="sw-status-group">
+      <span id="st-mode">Editing Assembly</span>
+      <span id="st-mates">Fully Defined · Mates: 0</span>
+      <span id="st-check">Interference: Pending</span>
+    </div>
+    <div class="sw-status-group">
+      <span>Simulated SOLIDWORKS environment · Procedural 3D render</span>
+      <span class="sw-status-pill">MMGS</span>
+      <span class="sw-status-ok" id="st-rebuild">API: Active</span>
+    </div>
+  </footer>
+</div>
+
+<script type="module">
+import {
+  CadGL, M4, makeCamera, projectToScreen, lerp, clamp, seg,
+  easeInOutCubic, easeOutCubic,
+  drawTriad, drawSmartDimension, drawLeaderCallout, drawArrowHead, roundRect
+} from './cad-engine.js';
+import { buildCouplingParts } from './sw-cad-extras.js';
+
+const VP_W = 756;
+const VP_H = 602;
+const DPR = 2;
+
+const glCanvas = document.getElementById('gl-canvas');
+const hudCanvas = document.getElementById('hud-canvas');
+const glr = new CadGL(glCanvas);
+const hud = hudCanvas.getContext('2d');
+hud.scale(DPR, DPR);
+
+const parts = buildCouplingParts();
+
+// 4 Bolt positions on Ø68 mm BCD at 0°, 90°, 180°, 270° around X axis
+// (so Y=0 mid-plane cuts directly through top Z=+34 and bottom Z=-34 bolts!)
+const BOLT_YZ = [
+  [  0,  34],
+  [  0, -34],
+  [ 34,   0],
+  [-34,   0]
+];
+
+// Materials (Distinct machined metals so every component reads unmistakably)
+const MAT_DRIVE = {
+  color: [0.73, 0.79, 0.85, 1.0],
+  edgeColor: [0.16, 0.22, 0.29, 0.90],
+  metallic: 0.45,
+  shininess: 48
+};
+const MAT_DRIVEN = {
+  color: [0.80, 0.83, 0.86, 1.0],
+  edgeColor: [0.18, 0.23, 0.28, 0.90],
+  metallic: 0.40,
+  shininess: 44
+};
+const MAT_SLEEVE = {
+  color: [0.83, 0.65, 0.34, 1.0],
+  edgeColor: [0.34, 0.23, 0.08, 0.92],
+  metallic: 0.56,
+  shininess: 56
+};
+const MAT_FASTENER = {
+  color: [0.34, 0.39, 0.45, 1.0],
+  edgeColor: [0.10, 0.13, 0.17, 0.94],
+  metallic: 0.50,
+  shininess: 42
+};
+
+// Exact collision-free kinematic poses for all components at time t (0 .. 19.5 s)
+function getPartPoses(t) {
+  // 1. DriveFlange <1>: slides softly onto origin 0.2..1.2s, fixed thereafter
+  const driveX = lerp(-24, 0, seg(t, 0.2, 1.2, easeOutCubic));
+  const driveAlpha = seg(t, 0.1, 0.6);
+
+  // 2. DrivenFlange <1>:
+  // Appears completely clear at dx = +44, dy = +16, dz = +12 (X_min = +44 >> +4 spigot!)
+  // Concentric align (2.5..3.6s): moves to (dx = +22, dy = 0, dz = 0) -> still 18 mm clear of spigot!
+  // Coincident seat (3.7..4.85s): slides purely along -X from +22 -> 0 over Ø36 spigot into Ø36.2 recess!
+  let drivenVis = t >= 2.25;
+  let drivenPos = [44, 16, 12];
+  let drivenAlpha = 0;
+  if (drivenVis) {
+    drivenAlpha = seg(t, 2.25, 2.55);
+    const qConc = seg(t, 2.55, 3.65, easeInOutCubic);
+    const qSeat = seg(t, 3.75, 4.85, easeOutCubic);
+    const dx = lerp(44, 22, qConc) - lerp(0, 22, qSeat);
+    const dy = lerp(16, 0, qConc);
+    const dz = lerp(12, 0, qConc);
+    drivenPos = [dx, dy, dz];
+  }
+
+  // 3. CenteringSleeve <1> (X_local in [-24, +24]):
+  // Appears at (dx = +66, dy = 0, dz = +15) -> X_min = +42 > +32 DrivenFlange hub end (10 mm clear!)
+  // Concentric align (5.55..6.3s): dz +15 -> 0 while dx stays +66 (completely outside!)
+  // Axial insert (6.35..7.55s): dx +66 -> 0 gliding straight inside Ø20 bore (Ø19.8 sleeve)!
+  let sleeveVis = t >= 5.25;
+  let sleevePos = [66, 0, 15];
+  let sleeveAlpha = 0;
+  if (sleeveVis) {
+    sleeveAlpha = seg(t, 5.25, 5.55);
+    const qConc = seg(t, 5.55, 6.3, easeInOutCubic);
+    const qIns = seg(t, 6.35, 7.55, easeOutCubic);
+    sleevePos = [lerp(66, 0, qIns), 0, lerp(15, 0, qConc)];
+  }
+
+  // 4. 4x M8x26 HexBolt (shank X_local in [-10, +18]):
+  // Starts at dx = -34 on exact bolt axes -> tip at X = -16 < -10 (6 mm clear behind DriveFlange!)
+  // Glides along +X (8.1..9.35s) from -34 -> 0!
+  let boltVis = t >= 7.95;
+  let boltDx = -34;
+  let boltAlpha = 0;
+  if (boltVis) {
+    boltAlpha = seg(t, 7.95, 8.2);
+    boltDx = lerp(-34, 0, seg(t, 8.15, 9.35, easeOutCubic));
+  }
+
+  // 5. 4x M8 HexNut (X_local in [+10, +16.5]):
+  // Starts at dx = +24 on exact bolt axes -> X_min = +34 > +18 bolt tip!
+  // Glides along -X (9.55..10.55s) from +24 -> 0 flush against X = +10!
+  let nutVis = t >= 9.4;
+  let nutDx = 24;
+  let nutAlpha = 0;
+  if (nutVis) {
+    nutAlpha = seg(t, 9.4, 9.65);
+    nutDx = lerp(24, 0, seg(t, 9.55, 10.55, easeOutCubic));
+  }
+
+  return {
+    drive: { pos: [driveX, 0, 0], alpha: driveAlpha },
+    driven: { vis: drivenVis, pos: drivenPos, alpha: drivenAlpha },
+    sleeve: { vis: sleeveVis, pos: sleevePos, alpha: sleeveAlpha },
+    bolts: { vis: boltVis, dx: boltDx, alpha: boltAlpha },
+    nuts: { vis: nutVis, dx: nutDx, alpha: nutAlpha }
+  };
+}
+
+// Camera trajectory
+function getCameraParams(t) {
+  const aspect = VP_W / VP_H;
+  if (t < 2.2) {
+    return { azDeg: -50, elDeg: 26, dist: 224, target: [4, 0, 2], fovDeg: 28, aspect };
+  }
+  if (t < 5.2) {
+    const q = seg(t, 2.2, 3.0);
+    return {
+      azDeg: lerp(-50, -47, q),
+      elDeg: lerp(26, 25, q),
+      dist: lerp(224, 246, q),
+      target: [lerp(4, 14, q), 0, 2],
+      fovDeg: 28, aspect
+    };
+  }
+  if (t < 7.9) {
+    const q = seg(t, 5.2, 5.9);
+    const back = seg(t, 6.4, 7.6);
+    return {
+      azDeg: lerp(-47, -43, q) - back * 6,
+      elDeg: lerp(25, 22, q) + back * 4,
+      dist: lerp(246, 278, q) - back * 36,
+      target: [lerp(14, 26, q) - back * 24, 0, 2],
+      fovDeg: 28, aspect
+    };
+  }
+  if (t < 11.9) {
+    const q = seg(t, 7.9, 8.7);
+    const orbit = seg(t, 10.7, 11.9);
+    return {
+      azDeg: lerp(-49, -56, q) + orbit * 14,
+      elDeg: lerp(26, 28, q) - orbit * 4,
+      dist: lerp(242, 266, q),
+      target: [lerp(2, 0, q), 0, lerp(0, -4, q)],
+      fovDeg: 28, aspect
+    };
+  }
+  if (t < 14.3) {
+    // Swing cleanly toward Front-3/4 for 3D mid-plane Section View (Y = 0)
+    const q = seg(t, 11.9, 12.7, easeInOutCubic);
+    return {
+      azDeg: lerp(-42, -76, q),
+      elDeg: lerp(24, 15, q),
+      dist: lerp(256, 232, q),
+      target: [0, 0, 0],
+      fovDeg: 28, aspect
+    };
+  }
+  // During .SLDDRW drawing view (14.3..19.5s), render crisp full isometric coupling for the drawing sheet inset!
+  const spin = seg(t, 14.8, 19.5, easeInOutCubic);
+  return {
+    azDeg: -48 + spin * 14,
+    elDeg: 27,
+    dist: 196,
+    target: [0, 0, 0],
+    fovDeg: 28, aspect
+  };
+}
+
+// DOM Refs
+const elDocPill = document.getElementById('doc-pill');
+const elDocName = document.getElementById('doc-name');
+const elTreeRootIco = document.getElementById('tree-root-ico');
+const elTreeRootName = document.getElementById('tree-root-name');
+const elTree = document.getElementById('dynamic-tree');
+const elPm = document.getElementById('sw-pm');
+const elPmTitle = document.getElementById('pm-title');
+const elPmTag = document.getElementById('pm-tag');
+const elPmOk = document.getElementById('pm-ok');
+const elPmNote = document.getElementById('pm-note');
+const elPmRows = document.getElementById('pm-rows');
+const elMtabTree = document.getElementById('mtab-tree');
+const elMtabPm = document.getElementById('mtab-pm');
+const elConfirm = document.getElementById('confirm-corner');
+const elCcOk = document.getElementById('cc-ok');
+const elHuSection = document.getElementById('hu-section');
+const elHuShaded = document.getElementById('hu-shaded');
+const elViewLabel = document.getElementById('vp-view-label');
+const elBeatNum = document.getElementById('beat-num');
+const elBeatText = document.getElementById('beat-text');
+const elBeatBanner = document.getElementById('beat-banner');
+const elTpStatus = document.getElementById('tp-status');
+const elCodeStep = document.getElementById('code-step');
+const elTpLog = document.getElementById('tp-log');
+const elTpFooter = document.getElementById('tp-footer');
+const elTpFootVal = document.getElementById('tp-foot-val');
+const elStMode = document.getElementById('st-mode');
+const elStMates = document.getElementById('st-mates');
+const elStCheck = document.getElementById('st-check');
+const elStRebuild = document.getElementById('st-rebuild');
+const elMParts = document.getElementById('m-parts');
+const elMFit = document.getElementById('m-fit');
+const elMFitCard = document.getElementById('m-fit-card');
+const elBtnRebuild = document.getElementById('btn-rebuild');
+const elRibbonSdk = document.getElementById('ribbon-sdk-state');
+const elRtabAsm = document.getElementById('rtab-asm');
+const elRtabEval = document.getElementById('rtab-eval');
+const elRtabDrw = document.getElementById('rtab-drw');
+const cmdEls = [...document.querySelectorAll('.sw-cmd[data-cmd]')];
+const codeLineEls = [...document.querySelectorAll('.tp-code-line')];
+
+function setPropertyManager(cfg) {
+  if (!cfg) {
+    elPm.classList.add('hidden');
+    elMtabTree.classList.add('active');
+    elMtabPm.classList.remove('active');
+    return;
+  }
+  elPm.classList.remove('hidden');
+  elMtabTree.classList.remove('active');
+  elMtabPm.classList.add('active');
+  elPmTitle.textContent = cfg.title;
+  elPmTag.textContent = cfg.tag || 'MATE';
+  elPmNote.textContent = cfg.note || 'Aligned';
+  elPmOk.classList.toggle('flash', !!cfg.flashOk);
+  elPmRows.innerHTML = cfg.rows.map((r) => {
+    if (r.group) return `<div class="pm-group-title">${r.group}</div>`;
+    return `<div class="pm-field"><span>${r.k}</span><span class="pm-val${r.active ? ' active-num' : ''}">${r.v}</span></div>`;
+  }).join('');
+}
+
+function updateUI(t) {
+  const isDrawing = t >= 14.3;
+  const isSection3D = t >= 12.1 && t < 14.3;
+  const isFinal = t >= 17.2;
+
+  let activeCmd = 'insert';
+  let activeCode = 0;
+  let pmCfg = null;
+  let showConfirm = false;
+  let confirmFlash = false;
+  let beatNum = '01';
+  let beatText = '';
+  let viewLabel = '*Isometric · Assembly';
+  let partsCount = 1;
+  let matesCount = 0;
+  let tpStatus = 'Assembly';
+  let fitLabel = 'Pending';
+  let fitOk = false;
+
+  if (t < 2.2) {
+    activeCmd = 'insert'; activeCode = 0;
+    partsCount = 1; matesCount = 0;
+    beatNum = '01';
+    beatText = 'CadKit fixes DriveFlange <1> at origin (Ø36.0 pilot spigot)';
+  } else if (t < 5.2) {
+    activeCmd = 'mate'; activeCode = 1;
+    partsCount = 2; matesCount = t >= 4.85 ? 2 : (t >= 3.65 ? 1 : 0);
+    const isConc = t < 3.7;
+    showConfirm = t < 4.95;
+    confirmFlash = t >= 4.75 && t < 4.95;
+    beatNum = '02';
+    beatText = isConc
+      ? 'DrivenFlange <1> · Concentric mate to shaft axis (18 mm clear)'
+      : 'DrivenFlange <1> · Coincident mate flush at X=0 over Ø36 spigot';
+    if (t < 4.95) {
+      pmCfg = {
+        title: 'Mate',
+        tag: isConc ? 'CONCENTRIC' : 'COINCIDENT',
+        note: isConc ? 'Axis align' : 'Flush X=0',
+        flashOk: confirmFlash,
+        rows: [
+          { group: 'Mate Selections' },
+          { k: 'Entity 1', v: 'DriveFlange' },
+          { k: 'Entity 2', v: 'DrivenFlange' },
+          { k: 'Type', v: isConc ? '◎ Concentric' : '⫶ Coincident', active: true }
+        ]
+      };
+    }
+  } else if (t < 7.9) {
+    activeCmd = 'mate'; activeCode = 2;
+    partsCount = 3; matesCount = t >= 7.55 ? 4 : (t >= 6.3 ? 3 : 2);
+    const isConc = t < 6.35;
+    showConfirm = t < 7.65;
+    confirmFlash = t >= 7.45 && t < 7.65;
+    beatNum = '03';
+    beatText = isConc
+      ? 'CenteringSleeve <1> · Aligning concentric outside hub end'
+      : 'CenteringSleeve <1> · Sliding Ø19.8 bronze sleeve into Ø20 bore';
+    if (t < 7.65) {
+      pmCfg = {
+        title: 'Mate',
+        tag: isConc ? 'CONCENTRIC' : 'WIDTH',
+        note: isConc ? 'Bore axis' : 'Centered X=0',
+        flashOk: confirmFlash,
+        rows: [
+          { group: 'Bore Fit (H7/g6)' },
+          { k: 'Sleeve OD', v: 'Ø19.80 mm' },
+          { k: 'Bore ID', v: 'Ø20.00 mm' },
+          { k: 'Clearance', v: '0.10 mm rad', active: true }
+        ]
+      };
+    }
+  } else if (t < 10.9) {
+    activeCmd = 'pattern'; activeCode = 3;
+    partsCount = t >= 9.4 ? 11 : 7;
+    matesCount = t >= 10.55 ? 12 : (t >= 9.35 ? 8 : 4);
+    beatNum = '04';
+    beatText = t < 9.4
+      ? 'CirPattern · Inserting 4× M8×26 HexBolts on Ø68 mm BCD'
+      : 'Fasteners · Seating 4× M8 HexNuts flush on DrivenFlange';
+  } else if (t < 12.1) {
+    activeCmd = 'interfere'; activeCode = 4;
+    partsCount = 11; matesCount = 12;
+    tpStatus = 'VerifyFit';
+    fitLabel = '0 err · PASS'; fitOk = true;
+    beatNum = '05';
+    beatText = 'Interference Detection · 0 interferences across 11 components';
+  } else if (t < 14.3) {
+    activeCmd = 'section'; activeCode = 4;
+    partsCount = 11; matesCount = 12;
+    tpStatus = 'Section 3D';
+    fitLabel = '0 err · PASS'; fitOk = true;
+    viewLabel = '*Section View · Front Plane';
+    beatNum = '06';
+    beatText = '3D Section View (Y=0) · Verifying 0.5 mm spigot clearance & bolts';
+    pmCfg = {
+      title: 'Section View',
+      tag: 'Y = 0.00',
+      note: 'Half section',
+      flashOk: false,
+      rows: [
+        { group: 'Section 1' },
+        { k: 'Plane', v: 'Front (XZ)', active: true },
+        { k: 'Offset', v: '0.00 mm' },
+        { k: 'Spigot Clr', v: '0.50 mm OK' }
+      ]
+    };
+  } else {
+    activeCmd = isFinal ? 'pdf' : 'drawing';
+    activeCode = isFinal ? 6 : 5;
+    partsCount = 11; matesCount = 12;
+    tpStatus = isFinal ? 'Exported' : 'Drawing';
+    fitLabel = '0 err · PASS'; fitOk = true;
+    viewLabel = 'Sheet1 · A3-ISO (Scale 2:1)';
+    beatNum = isFinal ? 'OK' : '07';
+    beatText = isFinal
+      ? 'ShaftCoupling.SLDDRW & Rev A PDF exported · 11 parts · 0 errors'
+      : 'DrawingSession · Generating Front, Section A–A, GD&T & BOM table';
+  }
+
+  // Document header pill (SLDASM -> SLDDRW)
+  elDocPill.classList.toggle('asm', !isDrawing);
+  elDocPill.classList.toggle('drw', isDrawing);
+  elDocName.textContent = isDrawing ? 'ShaftCoupling.SLDDRW' : 'ShaftCoupling.SLDASM';
+
+  // Ribbon tabs & active command
+  elRtabAsm.classList.toggle('active', !isDrawing && activeCmd !== 'interfere' && activeCmd !== 'section');
+  elRtabEval.classList.toggle('active', !isDrawing && (activeCmd === 'interfere' || activeCmd === 'section'));
+  elRtabDrw.classList.toggle('active', isDrawing);
+  for (const el of cmdEls) el.classList.toggle('active', el.dataset.cmd === activeCmd);
+
+  // Heads-Up toolbar states
+  elHuSection.classList.toggle('active', isSection3D);
+  elHuShaded.classList.toggle('active', !isDrawing);
+
+  // PropertyManager & Confirmation Corner
+  setPropertyManager(pmCfg);
+  elConfirm.classList.toggle('hidden', !showConfirm);
+  elCcOk.classList.toggle('active', confirmFlash);
+
+  // FeatureManager Tree (switches cleanly from SLDASM tree to SLDDRW tree!)
+  if (!isDrawing) {
+    elTreeRootIco.textContent = '⊞';
+    elTreeRootIco.style.color = '#d68e1f';
+    elTreeRootName.textContent = 'ShaftCoupling.SLDASM';
+    const rows = [
+      { show: true, cls: t < 2.2 ? 'active' : 'done', ico: '▣', lbl: '(f) DriveFlange <1>', meta: 'Fixed' },
+      { show: t >= 2.25, cls: t < 5.2 ? 'active' : 'done', ico: '▣', lbl: 'DrivenFlange <1>', meta: 'X=0' },
+      { show: t >= 5.25, cls: t < 7.9 ? 'active' : 'done', ico: '◉', lbl: 'CenteringSleeve <1>', meta: 'Bronze' },
+      { show: t >= 7.95, cls: t < 9.4 ? 'active' : 'done', ico: '⬡', lbl: 'M8HexBolt <1..4>', meta: 'Ø68 BCD' },
+      { show: t >= 9.4, cls: t < 10.9 ? 'active' : 'done', ico: '⬡', lbl: 'M8HexNut <1..4>', meta: '4× M8' },
+      { show: matesCount > 0, cls: (t >= 2.5 && t < 10.9) ? 'active' : 'done', ico: '☍', lbl: `Mates (${matesCount})`, meta: 'Conc+Coinc' },
+      { show: t >= 11.0, cls: t < 14.3 ? 'active' : 'done', ico: '✓', lbl: 'Interference Check', meta: '0 err' }
+    ];
+    elTree.innerHTML = rows.filter(r => r.show).map(r =>
+      `<div class="sw-tree-row ${r.cls}"><span class="f-ico">${r.ico}</span><span>${r.lbl}</span><span class="f-meta">${r.meta}</span></div>`
+    ).join('');
+  } else {
+    elTreeRootIco.textContent = '◫';
+    elTreeRootIco.style.color = '#248a4c';
+    elTreeRootName.textContent = 'ShaftCoupling.SLDDRW';
+    const drows = [
+      { show: true, cls: 'done', ico: '▤', lbl: 'Sheet1 (A3-ISO)', meta: 'MMGS' },
+      { show: t >= 14.4, cls: t < 15.1 ? 'active' : 'done', ico: '◎', lbl: 'Drawing View1 (Front)', meta: '1:1' },
+      { show: t >= 15.0, cls: t < 16.0 ? 'active' : 'done', ico: '◧', lbl: 'Section View A-A', meta: '2:1' },
+      { show: t >= 15.7, cls: t < 16.4 ? 'active' : 'done', ico: '◇', lbl: 'Isometric View', meta: 'Shaded' },
+      { show: t >= 16.1, cls: t < 17.0 ? 'active' : 'done', ico: '▦', lbl: 'Bill of Materials1', meta: '11 pcs' },
+      { show: t >= 16.6, cls: t < 17.4 ? 'active' : 'done', ico: '⌖', lbl: 'GD&T + Ra 1.6', meta: 'ISO' },
+      { show: t >= 17.2, cls: 'done', ico: '✓', lbl: 'PDF Export (Rev A)', meta: 'Saved' }
+    ];
+    elTree.innerHTML = drows.filter(r => r.show).map(r =>
+      `<div class="sw-tree-row ${r.cls}"><span class="f-ico">${r.ico}</span><span>${r.lbl}</span><span class="f-meta">${r.meta}</span></div>`
+    ).join('');
+  }
+
+  // Right Task Pane Code & Telemetry
+  elCodeStep.textContent = isFinal ? '7/7 Complete' : `Line ${activeCode + 1}/7`;
+  for (const el of codeLineEls) {
+    const idx = Number(el.dataset.line);
+    el.classList.toggle('active', idx === activeCode && !isFinal);
+    el.classList.toggle('done', idx < activeCode || isFinal);
+  }
+
+  const logs = [];
+  if (t >= 0.2) logs.push({ tag: t >= 1.5 ? 'ok' : 'run', lbl: t >= 1.5 ? 'OK' : 'API', txt: 'AddComponent5("DriveFlange") Fixed' });
+  if (t >= 2.3) logs.push({ tag: t >= 4.85 ? 'ok' : 'run', lbl: t >= 4.85 ? 'OK' : 'API', txt: 'AddMate5(Concentric + Coincident)' });
+  if (t >= 5.3) logs.push({ tag: t >= 7.55 ? 'ok' : 'run', lbl: t >= 7.55 ? 'OK' : 'API', txt: 'Insert("CenterSleeve") H7/g6 fit' });
+  if (t >= 8.0) logs.push({ tag: t >= 10.55 ? 'ok' : 'run', lbl: t >= 10.55 ? 'OK' : 'API', txt: 'Pattern 4× M8 Bolts + Nuts Ø68 BCD' });
+  if (t >= 11.0) logs.push({ tag: 'chk', lbl: 'CHK', txt: 'Interference: 0 · Spigot 0.5mm OK' });
+  if (t >= 14.35) logs.push({ tag: t >= 16.5 ? 'ok' : 'run', lbl: t >= 16.5 ? 'OK' : 'API', txt: 'CreateSectionViewAt5("A-A") + BOM' });
+  if (t >= 17.2) logs.push({ tag: 'ok', lbl: 'PDF', txt: 'SaveAs("ShaftCoupling_RevA.pdf")' });
+
+  elTpLog.innerHTML = logs.slice(-7).map(r =>
+    `<div class="tp-log-row"><span class="tag ${r.tag}">${r.lbl}</span><span>${r.txt}</span></div>`
+  ).join('');
+
+  elTpStatus.textContent = tpStatus;
+  elTpStatus.classList.toggle('ok', isFinal);
+  elTpFooter.classList.toggle('verified', isFinal);
+  elTpFootVal.textContent = isFinal ? 'Rev A PDF Saved · 0 err' : (fitOk ? '0 Interferences · OK' : 'ISldWorks Connected');
+  elRibbonSdk.textContent = isFinal ? 'CadKit · Complete' : 'CadKit · ISldWorks';
+
+  elViewLabel.textContent = viewLabel;
+  elBeatNum.textContent = beatNum;
+  elBeatText.textContent = beatText;
+  elBeatBanner.classList.toggle('ok', isFinal);
+
+  elMParts.textContent = `${partsCount} / ${matesCount}`;
+  elMFit.textContent = fitLabel;
+  elMFitCard.classList.toggle('ok', fitOk);
+  elBtnRebuild.classList.toggle('rebuild-ok', fitOk || confirmFlash);
+
+  elStMode.textContent = isDrawing ? 'Editing Sheet1' : 'Editing Assembly';
+  elStMates.textContent = isDrawing ? 'Views: 3 · BOM: 11 parts' : `Fully Defined · Mates: ${matesCount}`;
+  elStCheck.textContent = fitOk ? 'Interference: 0 (PASS)' : 'Interference: Pending';
+  elStRebuild.textContent = isFinal ? 'Export: Complete' : 'API: Active';
+}
+
+// ---------- Crisp 2D SOLIDWORKS .SLDDRW Engineering Drawing Renderer ----------
+function drawHatchRects(ctx, rects, angleDeg, spacing, color) {
+  ctx.save();
+  ctx.beginPath();
+  for (const [x, y, w, h] of rects) ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 0.85;
+  const rad = (angleDeg * Math.PI) / 180;
+  const dx = Math.cos(rad), dy = Math.sin(rad);
+  // Cover entire middle column bounding box cleanly
+  const cx = 371, cy = 290, span = 260;
+  for (let d = -span; d <= span; d += spacing) {
+    const px = cx - dy * d, py = cy + dx * d;
+    ctx.beginPath();
+    ctx.moveTo(px - dx * span, py - dy * span);
+    ctx.lineTo(px + dx * span, py + dy * span);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPolygonHatch(ctx, polyPts, angleDeg, spacing, color) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(polyPts[0][0], polyPts[0][1]);
+  for (let i = 1; i < polyPts.length; i++) ctx.lineTo(polyPts[i][0], polyPts[i][1]);
+  ctx.closePath();
+  ctx.clip();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 0.85;
+  const rad = (angleDeg * Math.PI) / 180;
+  const dx = Math.cos(rad), dy = Math.sin(rad);
+  const cx = 371, cy = 290, span = 260;
+  for (let d = -span; d <= span; d += spacing) {
+    const px = cx - dy * d, py = cy + dx * d;
+    ctx.beginPath();
+    ctx.moveTo(px - dx * span, py - dy * span);
+    ctx.lineTo(px + dx * span, py + dy * span);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawDrawingBalloon(ctx, ax, ay, bx, by, num, alpha) {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#1d2b3a';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.stroke();
+  ctx.fillStyle = '#1d2b3a';
+  ctx.beginPath();
+  ctx.arc(ax, ay, 2.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#1d2b3a';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#12202e';
+  ctx.font = '700 10.5px "Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(num), bx, by + 0.5);
+  ctx.restore();
+}
+
+function drawSolidWorksDrawingSheet(ctx, t, sheetAlpha) {
+  ctx.save();
+  ctx.globalAlpha = sheetAlpha;
+
+  // Classic SOLIDWORKS dark gray drawing canvas surround + crisp white A3-ISO sheet
+  ctx.fillStyle = '#c5cdd8';
+  ctx.fillRect(0, 0, VP_W, VP_H);
+
+  // Paper drop shadow & white sheet (x=16..740, y=42..556)
+  ctx.fillStyle = 'rgba(20, 32, 46, 0.14)';
+  ctx.fillRect(20, 46, 722, 514);
+  ctx.fillStyle = '#fdfefd';
+  ctx.fillRect(16, 42, 724, 514);
+  ctx.strokeStyle = '#5c6c7d';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(16, 42, 724, 514);
+
+  // Inner engineering border with zone markers
+  ctx.strokeStyle = '#1f2d3b';
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(24, 50, 708, 498);
+
+  // Column divider hairlines (clean drawing layout zones)
+  ctx.strokeStyle = '#dce3ec';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(234, 50); ctx.lineTo(234, 548);
+  ctx.moveTo(506, 50); ctx.lineTo(506, 548);
+  ctx.stroke();
+
+  // ---- 1. FRONT VIEW (Left Column: x=24..234) ----
+  const frontA = seg(t, 14.35, 14.95);
+  if (frontA > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = sheetAlpha * frontA;
+    const fcx = 129, fcy = 232, fs = 1.44; // 46mm -> 66.2px
+
+    ctx.fillStyle = '#1e3044';
+    ctx.font = '700 10.5px "Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('FRONT VIEW · SCALE 1:1', fcx, 68);
+
+    // Outer flange Ø92
+    ctx.strokeStyle = '#182430';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(fcx, fcy, 46 * fs, 0, Math.PI * 2); ctx.stroke();
+    // Chamfer rim
+    ctx.strokeStyle = '#627488';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.arc(fcx, fcy, 45.2 * fs, 0, Math.PI * 2); ctx.stroke();
+    // Hub Ø46
+    ctx.strokeStyle = '#182430';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(fcx, fcy, 23 * fs, 0, Math.PI * 2); ctx.stroke();
+    // Bore Ø20 & Sleeve ID Ø12
+    ctx.beginPath(); ctx.arc(fcx, fcy, 10 * fs, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#75541a';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(fcx, fcy, 6 * fs, 0, Math.PI * 2); ctx.stroke();
+
+    // Dashed Bolt Circle Diameter Ø68
+    ctx.save();
+    ctx.strokeStyle = '#2466ab';
+    ctx.lineWidth = 0.9;
+    ctx.setLineDash([6, 3, 1.5, 3]);
+    ctx.beginPath(); ctx.arc(fcx, fcy, 34 * fs, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // 4 Hex Bolt Heads on Ø68 BCD (0°, 90°, 180°, 270°)
+    const bPts = [[0, -34], [0, 34], [34, 0], [-34, 0]];
+    for (const [bx, by] of bPts) {
+      const px = fcx + bx * fs, py = fcy + by * fs;
+      const rHex = 7.5 * fs;
+      ctx.fillStyle = '#eef3f8';
+      ctx.strokeStyle = '#182430';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
+        const vx = px + rHex * Math.cos(a), vy = py + rHex * Math.sin(a);
+        if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 4.5 * fs, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Centerlines
+    ctx.save();
+    ctx.strokeStyle = '#7b8c9e';
+    ctx.lineWidth = 0.8;
+    ctx.setLineDash([8, 3, 2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(fcx - 76, fcy); ctx.lineTo(fcx + 76, fcy);
+    ctx.stroke();
+    ctx.restore();
+
+    // Bold Section Cutting Plane Line A–A (vertical through center)
+    ctx.save();
+    ctx.strokeStyle = '#b92d24';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([12, 4, 3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(fcx, fcy - 80); ctx.lineTo(fcx, fcy + 80);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Thick end bars & direction arrows pointing right (viewing section A-A)
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(fcx, fcy - 80); ctx.lineTo(fcx + 18, fcy - 80);
+    ctx.moveTo(fcx, fcy + 80); ctx.lineTo(fcx + 18, fcy + 80);
+    ctx.stroke();
+    drawArrowHead(ctx, fcx + 22, fcy - 80, 0, 7, '#b92d24');
+    drawArrowHead(ctx, fcx + 22, fcy + 80, 0, 7, '#b92d24');
+    ctx.fillStyle = '#b92d24';
+    ctx.font = '700 11px "Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('A', fcx + 25, fcy - 76);
+    ctx.fillText('A', fcx + 25, fcy + 84);
+    ctx.restore();
+
+    // Front View Dimensions (Ø92.0 below, Ø68 BCD callout cleanly above Section A arrow with zero overlap)
+    drawSmartDimension(ctx, { x: fcx - 46 * fs, y: fcy + 46 * fs + 8 }, { x: fcx + 46 * fs, y: fcy + 46 * fs + 8 },
+      { x: 0, y: 34 }, 'Ø92.0', { font: '600 10.5px "Plex Mono", monospace' });
+    drawLeaderCallout(ctx, { x: fcx - 34 * fs * 0.707, y: fcy - 34 * fs * 0.707 },
+      { x: 56, y: 122 }, 'Ø68 BCD · 4×M8', { alignRight: false });
+
+    // GD&T & Engineering Spec Block (Bottom Left: x=32..226, y=384..538)
+    ctx.fillStyle = '#f5f8fc';
+    ctx.strokeStyle = '#9db0c4';
+    ctx.lineWidth = 1;
+    roundRect(ctx, 32, 384, 194, 152, 3);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#183a61';
+    ctx.font = '700 9.5px "Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('GD&T & FIT SPECIFICATION', 42, 401);
+
+    // Feature Control Frame [ ◎ | Ø0.05 | A ]
+    const fcfY = 412;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#1d2d3d';
+    ctx.lineWidth = 1.1;
+    ctx.fillRect(42, fcfY, 134, 22);
+    ctx.strokeRect(42, fcfY, 134, 22);
+    ctx.beginPath();
+    ctx.moveTo(68, fcfY); ctx.lineTo(68, fcfY + 22);
+    ctx.moveTo(144, fcfY); ctx.lineTo(144, fcfY + 22);
+    ctx.stroke();
+    ctx.fillStyle = '#142333';
+    ctx.font = '700 11px "Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('◎', 55, fcfY + 15);
+    ctx.fillText('Ø0.05', 106, fcfY + 15);
+    ctx.fillText('A', 159, fcfY + 15);
+
+    // Machining Surface Roughness symbol Ra 1.6
+    ctx.strokeStyle = '#1d2d3d';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(42, 456); ctx.lineTo(47, 464); ctx.lineTo(56, 447); ctx.lineTo(74, 447);
+    ctx.stroke();
+    ctx.fillStyle = '#142333';
+    ctx.font = '600 9.5px "Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('Ra 1.6 µm  (Mating Faces)', 78, 460);
+
+    ctx.fillStyle = '#334659';
+    ctx.font = '500 9.5px "Plex Mono", monospace';
+    ctx.fillText('SPIGOT: Ø36.0 H7/g6', 42, 483);
+    ctx.fillText('AXIAL CLR: 0.50 mm', 42, 498);
+    ctx.fillText('BORE FIT:  Ø20.0 H7/g6', 42, 513);
+    ctx.fillStyle = '#19753f';
+    ctx.font = '700 9.5px "Plex Mono", monospace';
+    ctx.fillText('✓ 0 INTERFERENCES VERIFIED', 42, 528);
+    ctx.restore();
+  }
+
+  // ---- 2. SECTION VIEW A–A (Center Column: x=234..506) ----
+  const secA = seg(t, 14.95, 15.75);
+  if (secA > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = sheetAlpha * secA;
+    const scx = 371, scy = 292, ss = 2.62; // X: ±32 -> ±84px; Z: ±46 -> ±120.5px
+    const sx = (x) => scx + x * ss;
+    const sy = (z) => scy - z * ss;
+
+    ctx.fillStyle = '#1e3044';
+    ctx.font = '700 10.5px "Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SECTION A–A  ·  SCALE 2:1', scx, 68);
+
+    // DriveFlange hatched polygons (+45° blue-steel hatch)
+    const drivePolys = [
+      [[-32,10],[4,10],[4,17.4],[3.4,18],[0,18],[0,29.5],[-10,29.5],[-10,23],[-31,23],[-32,22]],
+      [[-10,38.5],[0,38.5],[0,45.2],[-0.8,46],[-10,46]],
+      [[-32,-10],[4,-10],[4,-17.4],[3.4,-18],[0,-18],[0,-29.5],[-10,-29.5],[-10,-23],[-31,-23],[-32,-22]],
+      [[-10,-38.5],[0,-38.5],[0,-45.2],[-0.8,-46],[-10,-46]]
+    ].map(p => p.map(([x, z]) => [sx(x), sy(z)]));
+
+    const strokePoly = (p, strokeCol, lw) => {
+      ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+      ctx.closePath();
+      ctx.strokeStyle = strokeCol; ctx.lineWidth = lw; ctx.stroke();
+    };
+
+    for (const p of drivePolys) {
+      ctx.fillStyle = '#e7eff7';
+      ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+      ctx.closePath(); ctx.fill();
+      drawPolygonHatch(ctx, p, 45, 5.2, '#4e6b8a');
+      strokePoly(p, '#182430', 1.3);
+    }
+
+    // DrivenFlange hatched polygons (-45° darker slate hatch for instant part contrast!)
+    const drivenPolys = [
+      [[4.5,10],[32,10],[32,22],[31,23],[10,23],[10,29.5],[0,29.5],[0,18.1],[4.5,18.1]],
+      [[0,38.5],[10,38.5],[10,45.2],[9.2,46],[0,46]],
+      [[4.5,-10],[32,-10],[32,-22],[31,-23],[10,-23],[10,-29.5],[0,-29.5],[0,-18.1],[4.5,-18.1]],
+      [[0,-38.5],[10,-38.5],[10,-45.2],[9.2,-46],[0,-46]]
+    ].map(p => p.map(([x, z]) => [sx(x), sy(z)]));
+
+    for (const p of drivenPolys) {
+      ctx.fillStyle = '#eff2f6';
+      ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+      ctx.closePath(); ctx.fill();
+      drawPolygonHatch(ctx, p, -45, 5.2, '#3a4e63');
+      strokePoly(p, '#182430', 1.3);
+    }
+
+    // CenteringSleeve hatched polygons (dense warm bronze hatch!)
+    const sleevePolys = [
+      [[-24,6],[24,6],[24,9.9],[-24,9.9]],
+      [[-24,-6],[24,-6],[24,-9.9],[-24,-9.9]]
+    ].map(p => p.map(([x, z]) => [sx(x), sy(z)]));
+    for (const p of sleevePolys) {
+      ctx.fillStyle = '#faedd4';
+      ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+      ctx.closePath(); ctx.fill();
+      drawPolygonHatch(ctx, p, 45, 3.6, '#9e6c1c');
+      strokePoly(p, '#5e3d0a', 1.25);
+    }
+
+    // Unhatched Top & Bottom M8 Bolts and Nuts (ASME Y14.3 / ISO 128 standard: fasteners unhatched!)
+    for (const bz of [34, -34]) {
+      // Bolt shank (-10..+18, height 8 mm)
+      ctx.fillStyle = '#d3dce6';
+      ctx.strokeStyle = '#182430';
+      ctx.lineWidth = 1.15;
+      ctx.fillRect(sx(-10), sy(bz + 4), 28 * ss, 8 * ss);
+      ctx.strokeRect(sx(-10), sy(bz + 4), 28 * ss, 8 * ss);
+      // Hex head (-15.5..-10, height 13 mm)
+      ctx.fillStyle = '#bcc8d6';
+      ctx.fillRect(sx(-15.5), sy(bz + 6.5), 5.5 * ss, 13 * ss);
+      ctx.strokeRect(sx(-15.5), sy(bz + 6.5), 5.5 * ss, 13 * ss);
+      // Hex nut (+10..+16.5, height 13 mm)
+      ctx.fillRect(sx(10), sy(bz + 6.5), 6.5 * ss, 13 * ss);
+      ctx.strokeRect(sx(10), sy(bz + 6.5), 6.5 * ss, 13 * ss);
+    }
+
+    // Horizontal Axis Centerline
+    ctx.save();
+    ctx.strokeStyle = '#b92d24';
+    ctx.lineWidth = 0.9;
+    ctx.setLineDash([10, 3, 2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(sx(-40), sy(0)); ctx.lineTo(sx(40), sy(0));
+    ctx.stroke();
+    ctx.restore();
+
+    // Clean Section Dimensions (Zero overlap!)
+    drawSmartDimension(ctx, { x: sx(-32), y: sy(-46) }, { x: sx(32), y: sy(-46) },
+      { x: 0, y: 42 }, '64.0 mm', { font: '600 10.5px "Plex Mono", monospace' });
+    drawSmartDimension(ctx, { x: sx(-10), y: sy(46) }, { x: sx(10), y: sy(46) },
+      { x: 0, y: -32 }, '20.0', { font: '600 10.5px "Plex Mono", monospace' });
+    // Spigot clearance callout cleanly pointing to X=4.25, Z=14
+    const spA = seg(t, 15.8, 16.4);
+    if (spA > 0.01) {
+      drawLeaderCallout(ctx, { x: sx(4.25), y: sy(14) }, { x: sx(22), y: sy(52) }, '0.5 CLR', {
+        color: '#146a37', bg: '#ebf8f0', border: '#5ab37e', alpha: spA
+      });
+    }
+
+    // Auto-Balloons (1..5) fanned cleanly around perimeter with zero crossing
+    const balA = seg(t, 16.1, 16.75);
+    drawDrawingBalloon(ctx, sx(-20), sy(16), sx(-42), sy(44), 1, balA);  // DriveFlange
+    drawDrawingBalloon(ctx, sx(22), sy(-16), sx(42), sy(-40), 2, balA); // DrivenFlange
+    drawDrawingBalloon(ctx, sx(16), sy(8), sx(44), sy(14), 3, balA);    // CenteringSleeve
+    drawDrawingBalloon(ctx, sx(-13), sy(-34), sx(-42), sy(-34), 4, balA);// M8x26 HexBolt
+    drawDrawingBalloon(ctx, sx(13), sy(34), sx(42), sy(36), 5, balA);   // M8 HexNut
+    ctx.restore();
+  }
+
+  // ---- 3. RIGHT COLUMN: Live Isometric Inset + BOM Table + Title Block ----
+  const isoA = seg(t, 15.6, 16.2);
+  if (isoA > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = sheetAlpha * isoA;
+    // Isometric view box (x=514..724, y=58..244)
+    ctx.fillStyle = '#f4f8fc';
+    ctx.strokeStyle = '#9fb2c6';
+    ctx.lineWidth = 1;
+    ctx.fillRect(514, 58, 210, 186);
+    ctx.strokeRect(514, 58, 210, 186);
+
+    ctx.fillStyle = '#1e3044';
+    ctx.font = '700 9.5px "Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('ISOMETRIC · SHADED', 522, 74);
+
+    // Copy crisp WebGL2 rendered 3D assembly straight into the drawing sheet box!
+    ctx.drawImage(glCanvas, 150, 90, 1212, 1020, 518, 80, 202, 160);
+    ctx.restore();
+  }
+
+  // BOM Table (x=514..724, y=254..434)
+  const bomA = seg(t, 16.05, 16.75);
+  if (bomA > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = sheetAlpha * bomA;
+    const bx = 514, by = 254, bw = 210;
+    ctx.fillStyle = '#1b2b3d';
+    ctx.fillRect(bx, by, bw, 20);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 8.8px "Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('#', bx + 6, by + 13);
+    ctx.fillText('PART NAME', bx + 22, by + 13);
+    ctx.fillText('MATL', bx + 126, by + 13);
+    ctx.textAlign = 'right';
+    ctx.fillText('QTY', bx + bw - 6, by + 13);
+
+    const bomRows = [
+      ['1', 'DriveFlange', '1045', '1'],
+      ['2', 'DrivenFlange', '1045', '1'],
+      ['3', 'CenterSleeve', 'SAE660', '1'],
+      ['4', 'M8×26 Bolt', '10.9', '4'],
+      ['5', 'M8 HexNut', '10.9', '4']
+    ];
+    let ry = by + 20;
+    for (let i = 0; i < bomRows.length; i++) {
+      const [num, name, mat, qty] = bomRows[i];
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f4f7fb';
+      ctx.fillRect(bx, ry, bw, 24);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(bx, ry, bw, 24);
+      ctx.fillStyle = '#192634';
+      ctx.font = '600 9px "Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(num, bx + 6, ry + 15);
+      ctx.fillText(name, bx + 22, ry + 15);
+      ctx.fillStyle = '#4c5f74';
+      ctx.fillText(mat, bx + 126, ry + 15);
+      ctx.fillStyle = '#12202e';
+      ctx.textAlign = 'right';
+      ctx.fillText(qty, bx + bw - 8, ry + 15);
+      ry += 24;
+    }
+    // BOM Footer
+    ctx.fillStyle = '#eaf6ef';
+    ctx.fillRect(bx, ry, bw, 24);
+    ctx.strokeStyle = '#6db98b';
+    ctx.strokeRect(bx, ry, bw, 24);
+    ctx.fillStyle = '#156a38';
+    ctx.font = '700 9px "Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('TOTAL: 11 PARTS', bx + 7, ry + 15);
+    ctx.textAlign = 'right';
+    ctx.fillText('FIT: PASS', bx + bw - 7, ry + 15);
+    ctx.restore();
+  }
+
+  // Title Block & PDF Export Badge (x=514..724, y=428..540)
+  const tbA = seg(t, 16.4, 17.1);
+  if (tbA > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = sheetAlpha * tbA;
+    const tx = 514, ty = 430, tw = 210, th = 110;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#1f2d3b';
+    ctx.lineWidth = 1.3;
+    ctx.fillRect(tx, ty, tw, th);
+    ctx.strokeRect(tx, ty, tw, th);
+
+    ctx.fillStyle = '#142230';
+    ctx.font = '800 10px "Manrope", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('SHAFT COUPLING ASSEMBLY', tx + 8, ty + 18);
+    ctx.fillStyle = '#4c5f74';
+    ctx.font = '500 8.8px "Plex Mono", monospace';
+    ctx.fillText('DWG: COUP-204 · REV A', tx + 8, ty + 35);
+    ctx.fillText('UNITS: MMGS · 3RD ANGLE', tx + 8, ty + 49);
+    ctx.fillStyle = '#1c5ea3';
+    ctx.font = '700 8.8px "Plex Mono", monospace';
+    ctx.fillText('CADKIT .NET 10 DRAWING ENGINE', tx + 8, ty + 66);
+
+    // Exported PDF confirmation pill (appears at 17.2s)
+    const pdfA = seg(t, 17.15, 17.6);
+    if (pdfA > 0.01) {
+      ctx.globalAlpha = sheetAlpha * pdfA;
+      ctx.fillStyle = '#1e7e46';
+      roundRect(ctx, tx + 8, ty + 76, tw - 16, 24, 3);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 9.2px "Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('✓ ShaftCoupling_RevA.pdf', tx + tw / 2, ty + 91.5);
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+// ---------- Main Deterministic Render Function ----------
+window.renderFrame = function renderFrame(t) {
+  updateUI(t);
+
+  const cam = makeCamera(getCameraParams(t));
+  const pose = getPartPoses(t);
+  const inSection = t >= 12.1 && t < 14.3;
+  // Section clip plane Y >= 0 (clips Y < 0 front half away!)
+  const clipPlane = inSection ? [0, 1, 0, 0] : [0, 0, 0, 999];
+
+  glr.beginFrame(cam);
+
+  // 1. DriveFlange <1>
+  if (pose.drive.alpha > 0.01) {
+    const m = M4.translate(pose.drive.pos[0], pose.drive.pos[1], pose.drive.pos[2]);
+    glr.drawMesh(parts.drive.solid, {
+      ...MAT_DRIVE,
+      model: m,
+      color: [MAT_DRIVE.color[0], MAT_DRIVE.color[1], MAT_DRIVE.color[2], pose.drive.alpha],
+      clipPlane
+    });
+    if (inSection) {
+      glr.drawMesh(parts.drive.cap, {
+        model: m,
+        color: [0.85, 0.90, 0.95, 1],
+        edgeColor: [0.14, 0.20, 0.27, 0.95],
+        metallic: 0.1, shininess: 16,
+        hatchMode: 1, hatchColor: [0.30, 0.44, 0.58]
+      });
+    }
+  }
+
+  // 2. DrivenFlange <1>
+  if (pose.driven.vis && pose.driven.alpha > 0.01) {
+    const m = M4.translate(pose.driven.pos[0], pose.driven.pos[1], pose.driven.pos[2]);
+    const hiMate = (t >= 3.5 && t < 4.95) ? 0.18 : 0;
+    glr.drawMesh(parts.driven.solid, {
+      ...MAT_DRIVEN,
+      model: m,
+      color: [MAT_DRIVEN.color[0], MAT_DRIVEN.color[1], MAT_DRIVEN.color[2], pose.driven.alpha],
+      highlight: [0.20, 0.56, 0.95],
+      highlightAmt: hiMate,
+      clipPlane
+    });
+    if (inSection) {
+      glr.drawMesh(parts.driven.cap, {
+        model: m,
+        color: [0.90, 0.92, 0.94, 1],
+        edgeColor: [0.14, 0.20, 0.27, 0.95],
+        metallic: 0.1, shininess: 16,
+        hatchMode: 2, hatchColor: [0.24, 0.34, 0.44]
+      });
+    }
+  }
+
+  // 3. CenteringSleeve <1> (SAE 660 Bronze)
+  if (pose.sleeve.vis && pose.sleeve.alpha > 0.01) {
+    const m = M4.translate(pose.sleeve.pos[0], pose.sleeve.pos[1], pose.sleeve.pos[2]);
+    glr.drawMesh(parts.sleeve.solid, {
+      ...MAT_SLEEVE,
+      model: m,
+      color: [MAT_SLEEVE.color[0], MAT_SLEEVE.color[1], MAT_SLEEVE.color[2], pose.sleeve.alpha],
+      clipPlane
+    });
+    if (inSection) {
+      glr.drawMesh(parts.sleeve.cap, {
+        model: m,
+        color: [0.94, 0.80, 0.52, 1],
+        edgeColor: [0.34, 0.22, 0.06, 0.95],
+        metallic: 0.15, shininess: 18,
+        hatchMode: 3, hatchColor: [0.58, 0.39, 0.10]
+      });
+    }
+  }
+
+  // 4. 4x M8x26 HexBolts (NOT clipped by section on Y=0 bolts — fasteners remain whole in section per ASME/ISO!)
+  if (pose.bolts.vis && pose.bolts.alpha > 0.01) {
+    for (const [by, bz] of BOLT_YZ) {
+      // Skip front-most bolt (by = -34) during Y=0 half-section so it doesn't float in front of cut plane!
+      if (inSection && by < -1) continue;
+      const m = M4.translate(pose.bolts.dx, by, bz);
+      glr.drawMesh(parts.bolt.solid, {
+        ...MAT_FASTENER,
+        model: m,
+        color: [MAT_FASTENER.color[0], MAT_FASTENER.color[1], MAT_FASTENER.color[2], pose.bolts.alpha]
+      });
+    }
+  }
+
+  // 5. 4x M8 HexNuts
+  if (pose.nuts.vis && pose.nuts.alpha > 0.01) {
+    for (const [by, bz] of BOLT_YZ) {
+      if (inSection && by < -1) continue;
+      const m = M4.translate(pose.nuts.dx, by, bz);
+      glr.drawMesh(parts.nut.solid, {
+        ...MAT_FASTENER,
+        model: m,
+        color: [MAT_FASTENER.color[0], MAT_FASTENER.color[1], MAT_FASTENER.color[2], pose.nuts.alpha]
+      });
+    }
+  }
+
+  // ---------- 2D HUD Overlays & .SLDDRW Drawing Transition ----------
+  hud.clearRect(0, 0, VP_W, VP_H);
+  const proj = (p) => projectToScreen(cam.vp, p, VP_W, VP_H);
+
+  // Dashed Shaft Centerline Axis during Assembly beats (0.6..12.1s)
+  if (t >= 0.6 && t < 12.1) {
+    const a = seg(t, 0.6, 1.1) * (1 - seg(t, 11.7, 12.1));
+    const pL = proj([-48, 0, 0]);
+    const pR = proj([72, 0, 0]);
+    hud.save();
+    hud.globalAlpha = 0.72 * a;
+    hud.strokeStyle = '#236ab5';
+    hud.lineWidth = 1.25;
+    hud.setLineDash([8, 4, 2, 4]);
+    hud.beginPath(); hud.moveTo(pL.x, pL.y); hud.lineTo(pR.x, pR.y); hud.stroke();
+    hud.restore();
+  }
+
+  // Concentric / Coincident Mate Callouts during Beats 2 & 3
+  if (t >= 2.6 && t < 5.05) {
+    const a = seg(t, 2.6, 2.95) * (1 - seg(t, 4.8, 5.05));
+    const anchor = proj([pose.driven.pos[0], pose.driven.pos[1], pose.driven.pos[2] + 34]);
+    const txt = t < 3.75 ? '◎ Concentric1 · Axis' : '⫶ Coincident1 · X=0';
+    drawLeaderCallout(hud, anchor, { x: anchor.x + 28, y: anchor.y - 34 }, txt, {
+      color: '#0e3c70', bg: '#e9f3ff', border: '#3881cc', alpha: a
+    });
+  }
+  if (t >= 5.55 && t < 7.75) {
+    const a = seg(t, 5.55, 5.85) * (1 - seg(t, 7.45, 7.75));
+    const anchor = proj([pose.sleeve.pos[0], 0, pose.sleeve.pos[2] + 10]);
+    const txt = t < 6.35 ? '◎ Concentric2 · Ø20 Bore' : '↔ CenteringSleeve H7/g6';
+    drawLeaderCallout(hud, anchor, { x: anchor.x + 18, y: anchor.y - 42 }, txt, {
+      color: '#6b470c', bg: '#fff6e4', border: '#c98f28', alpha: a
+    });
+  }
+
+  // Beat 4: 4x Bolt Circle Callout
+  if (t >= 8.2 && t < 10.75) {
+    const a = seg(t, 8.2, 8.5) * (1 - seg(t, 10.45, 10.75));
+    const anchor = proj([pose.bolts.dx - 12, 0, 34]);
+    drawLeaderCallout(hud, anchor, { x: anchor.x - 28, y: anchor.y - 36 }, '4× M8×26 · Ø68 BCD', {
+      alignRight: true, alpha: a
+    });
+  }
+
+  // Beat 5a: Interference Check Pass Overlay (10.95..12.1s)
+  if (t >= 10.95 && t < 12.1) {
+    const a = seg(t, 10.95, 11.25) * (1 - seg(t, 11.8, 12.1));
+    drawSmartDimension(hud, proj([-32, 0, 23]), proj([32, 0, 23]), { x: -16, y: -56 }, '64.0 mm OVERALL', {
+      color: '#146a37', bg: '#eaf8f0', border: '#54ae79', alpha: a
+    });
+    const topP = proj([10, 0, 44]);
+    drawLeaderCallout(hud, topP, { x: topP.x + 62, y: topP.y - 6 }, '0 INTERFERENCES · PASS', {
+      color: '#146a37', bg: '#eaf8f0', border: '#54ae79', alpha: a
+    });
+  }
+
+  // Beat 5b: Live 3D Section View Callouts (12.2..14.3s)
+  if (inSection) {
+    const a = seg(t, 12.3, 12.7) * (1 - seg(t, 13.95, 14.3));
+    const spPt = proj([4.25, 0, 14]);
+    drawLeaderCallout(hud, spPt, { x: spPt.x + 48, y: spPt.y - 54 }, 'SPIGOT CLR 0.5 mm', {
+      color: '#146a37', bg: '#eaf8f0', border: '#54ae79', alpha: a
+    });
+    const slPt = proj([-10, 0, 8]);
+    drawLeaderCallout(hud, slPt, { x: slPt.x - 42, y: slPt.y - 58 }, 'BRONZE SLEEVE Ø19.8', {
+      alignRight: true, color: '#6b470c', bg: '#fff6e4', border: '#c98f28', alpha: a
+    });
+  }
+
+  // Beat 6: Automated SOLIDWORKS .SLDDRW Sheet (14.3..19.5s)
+  if (t >= 14.3) {
+    const sheetA = seg(t, 14.3, 14.7, easeOutCubic);
+    drawSolidWorksDrawingSheet(hud, t, sheetA);
+  } else {
+    // SOLIDWORKS Reference Triad bottom-left during 3D views
+    drawTriad(hud, cam, 46, VP_H - 44, 28);
+  }
+};
+
+window.renderFrame(18.0);
+</script>
+</body>
+</html>

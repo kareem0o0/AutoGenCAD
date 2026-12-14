@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CadKit — Illustrated CAD Workflow</title>
+  <link rel="stylesheet" href="./workbench.css">
+</head>
+<body class="theme-kit">
+<div class="wb-shell">
+  <!-- Top Workbench Bar -->
+  <header class="wb-topbar">
+    <div class="wb-brand">
+      <svg viewBox="0 0 38 36" aria-hidden="true">
+        <path fill="#f0f4f1" d="M19 1 37 33h-8L19 15 9 33H1Z"/>
+        <path fill="#4ba88b" d="m19 1 18 32h-8L15 8Z"/>
+        <path fill="#f0f4f1" d="M13 30h12l3 5H10Z"/>
+      </svg>
+      <span>AutoGenCAD Workbench</span>
+      <span class="doc-sep">/</span>
+      <span class="doc-name" id="doc-tab">hub-stack.agasm</span>
+    </div>
+
+    <div class="wb-tools" id="tool-strip">
+      <span class="wb-tool" data-tool="base"><i class="dot"></i>Place Base</span>
+      <span class="wb-tool" data-tool="insert"><i class="dot"></i>Insert Parts</span>
+      <span class="wb-tool" data-tool="mate"><i class="dot"></i>Mates</span>
+      <span class="wb-tool" data-tool="check"><i class="dot"></i>Envelope Check</span>
+      <span class="wb-tool" data-tool="drawing"><i class="dot"></i>Section & BOM</span>
+    </div>
+
+    <div class="wb-badge-illustrated"><i></i>Illustrated CAD workflow</div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="wb-main">
+    <!-- Left Sidebar: CadKit C# SDK Recipe + Synchronized Assembly Tree -->
+    <aside class="wb-sidebar">
+      <div class="wb-context">
+        <div class="ctx-head">
+          <span class="ctx-title">CadKit C# SDK (m)</span>
+          <span class="ctx-pill" id="sdk-pill">Assembly</span>
+        </div>
+        <div class="code-stream" id="code-stream">
+          <div class="code-line" data-line="0"><span class="kw">var</span> b = asm.Fix(<span class="num">"BaseFlange"</span>);</div>
+          <div class="code-line" data-line="1">asm.Mate(<span class="num">"Bushing"</span>, b, z:<span class="num">0.010</span>);</div>
+          <div class="code-line" data-line="2"><span class="kw">var</span> s = asm.Stack(<span class="num">"Spacer"</span>,<span class="num">2</span>,h:<span class="num">0.008</span>);</div>
+          <div class="code-line" data-line="3">asm.Mate(<span class="num">"Cap"</span>, s.Top, z:<span class="num">0.036</span>);</div>
+          <div class="code-line" data-line="4">asm.CheckFit(h:<span class="num">0.050</span>, od:<span class="num">0.096</span>);</div>
+          <div class="code-line" data-line="5">dwg.SectionAA(bom: <span class="kw">true</span>);</div>
+        </div>
+      </div>
+
+      <div class="wb-tree">
+        <div class="tree-header">
+          <span>Assembly Tree</span>
+          <span id="tree-parts">0 parts</span>
+        </div>
+        <div id="asm-tree"></div>
+
+        <div class="tree-footer">
+          <div class="metric-chip">
+            <span>Stack / Max</span>
+            <strong id="m-stack">0.0 / 50 mm</strong>
+          </div>
+          <div class="metric-chip" id="m-fit-chip">
+            <span>Envelope Fit</span>
+            <strong id="m-fit">Pending</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3D CAD Viewport (1020 x 654 = 72.4% of frame) -->
+    <main class="wb-viewport">
+      <canvas id="gl-canvas" width="2040" height="1308"></canvas>
+      <canvas id="hud-canvas" width="2040" height="1308"></canvas>
+
+      <div class="vp-hud-tl">
+        <div class="hud-pill"><span class="dot"></span><span id="vp-view-label">Isometric · Assembly</span></div>
+        <div class="hud-pill light" id="vp-mode-label">Shaded w/ Edges</div>
+      </div>
+
+      <div class="vp-hud-tr">
+        <div class="hud-pill light" id="vp-bom-pill">Parts: 0 / 5</div>
+      </div>
+
+      <div class="vp-beat-banner">
+        <span class="step-num" id="beat-num">01</span>
+        <span id="beat-text">Place and fix BaseFlange at origin</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Status Bar -->
+  <footer class="wb-statusbar">
+    <div class="status-group">
+      <span class="active-txt">Units: MMGS (mm)</span>
+      <span id="st-mates">Mates: 0</span>
+      <span id="st-clearance">Interference: 0</span>
+    </div>
+    <div class="status-group">
+      <span>AutoGenCAD · Procedural 3D render</span>
+    </div>
+  </footer>
+</div>
+
+<script type="module">
+import {
+  CadGL, M4, makeCamera, projectToScreen, lerp, clamp, seg,
+  easeInOutCubic, easeOutCubic, easeOutQuart,
+  circleLoop, buildFlangePlateMesh, buildRevolvedSolid, buildCylinderMesh, buildPlaneQuadMesh,
+  drawTriad, drawSmartDimension, drawVerticalDimension, drawLeaderCallout, drawProjectedPolyline,
+  drawArrowHead, roundRect
+} from './cad-engine.js';
+
+const VP_W = 1020;
+const VP_H = 654;
+const DPR = 2;
+
+const glCanvas = document.getElementById('gl-canvas');
+const hudCanvas = document.getElementById('hud-canvas');
+const cadGL = new CadGL(glCanvas);
+const ctx = hudCanvas.getContext('2d');
+
+// ==================== EXACT PARAMETRIC ASSEMBLY GEOMETRY ====================
+// All dimensions in mm, 100% consistent across 3D solids, mates, envelope check,
+// 3D section cut, and orthographic Section A-A engineering drawing!
+//
+// Stack math (all parts concentric on nominal shaft axis X = 0, Y = 0):
+//   BaseFlange    : flange z=0..10 (OD Ø92.0, 4× Ø8 holes @ Ø74 PCD), guide shaft z=10..42.0 (OD Ø28.0, ID Ø14.0)
+//   BronzeBushing : z=10..20 (height 10, lower OD Ø60, upper OD Ø48, bore Ø28.2 -> +0.2 dia / +0.1 rad clr)
+//   SpacerRing <1>: z=20..28 (height 8, OD Ø54, bore Ø28.4 -> +0.4 dia / +0.2 rad clr)
+//   SpacerRing <2>: z=28..36 (height 8, OD Ø54, bore Ø28.4 -> +0.4 dia / +0.2 rad clr)
+//   RetainerCap   : z=36..44 (height 8, OD Ø64, lower counterbore Ø29.0 z=0..7 -> global 36..43,
+//                             upper bore Ø14.0 z=7..8 -> global 43..44)
+//                   Cap clearances over Ø28.0 shaft (top Z=42.0):
+//                     Axial clearance    = 43.0 - 42.0 = +1.0 mm
+//                     Diametral clearance = 29.0 - 28.0 = +1.0 mm (+0.5 mm radial per side)
+// Total Stack Height = 44.0 mm  |  Envelope Max = 50.0 mm  |  Axial Clearance = +6.0 mm (PASS)
+// Max OD = Ø92.0 mm             |  Envelope OD  = Ø96.0 mm |  Diametral = +4.0 mm / Radial = +2.0 mm/side (PASS)
+// Total BOM Parts Count = 5 (4 unique items)
+
+const SHAFT_R = 14.0;      // Ø28.0 mm guide shaft OD
+const SHAFT_TOP_Z = 42.0;  // 1.0 mm below RetainerCap internal shoulder (Z = 43.0)
+const BUSH_BORE_R = 14.1;  // Ø28.2 mm bore (+0.1 mm radial / +0.2 mm diametral clearance)
+const SPACER_BORE_R = 14.2;// Ø28.4 mm bore (+0.2 mm radial / +0.4 mm diametral clearance)
+const CAP_CBORE_R = 14.5;  // Ø29.0 mm counterbore (+0.5 mm radial / +1.0 mm diametral clearance)
+
+const boltR = 37;
+const boltAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+const baseFlangePlate = buildFlangePlateMesh({
+  isCircle: true,
+  outerRadius: 46,
+  outerSegs: 64,
+  z0: 0,
+  z1: 10,
+  outerChamfer: 1.0,
+  holes: [
+    { cx: 0, cy: 0, r: 7, chamfer: 0, segs: 40 },
+    ...boltAngles.map((a) => ({
+      cx: boltR * Math.cos(a),
+      cy: boltR * Math.sin(a),
+      r: 4,
+      chamfer: 0.5,
+      segs: 24
+    }))
+  ]
+});
+const baseSpigotProfile = [
+  [7, 10], [SHAFT_R, 10], [SHAFT_R, SHAFT_TOP_Z - 1.0], [SHAFT_R - 1.0, SHAFT_TOP_Z], [7, SHAFT_TOP_Z]
+];
+const baseFullSectionProfile = [
+  [7, 0], [46, 0], [46, 9], [45, 10], [SHAFT_R, 10], [SHAFT_R, SHAFT_TOP_Z - 1.0], [SHAFT_R - 1.0, SHAFT_TOP_Z], [7, SHAFT_TOP_Z]
+];
+const baseSpigot = buildRevolvedSolid(baseSpigotProfile, 56);
+const baseSectionCap = buildRevolvedSolid(baseFullSectionProfile, 8).sectionCap;
+
+const bushingProfile = [
+  [BUSH_BORE_R, 0], [30, 0], [30, 4.2], [29.2, 5], [24, 5], [24, 9.2], [23.2, 10], [BUSH_BORE_R, 10]
+];
+const bushing = buildRevolvedSolid(bushingProfile, 60);
+
+const spacerProfile = [
+  [SPACER_BORE_R, 0], [26.2, 0], [27, 0.8], [27, 7.2], [26.2, 8], [SPACER_BORE_R, 8]
+];
+const spacer = buildRevolvedSolid(spacerProfile, 60);
+
+const capProfile = [
+  [CAP_CBORE_R, 0], [32, 0], [32, 6.0], [30.0, 8.0], [7, 8.0], [7, 7.0], [CAP_CBORE_R, 7.0]
+];
+const retainerCap = buildRevolvedSolid(capProfile, 64);
+
+const envelopeCyl = buildCylinderMesh(48, 0, 50, 64, 0, 0);
+const shadowDisc = buildCylinderMesh(49, -0.35, -0.25, 64, 0, 0);
+const originPlane = buildPlaneQuadMesh(136, 136, -0.1);
+
+// Materials (distinct machined CAD appearances)
+const MAT = {
+  base:    { color: [0.64, 0.70, 0.76, 1.0], edge: [0.14, 0.19, 0.24, 0.92], metal: 0.48, shine: 46, hatchMode: 1, hatchColor: [0.22, 0.29, 0.36] },
+  bushing: { color: [0.82, 0.63, 0.34, 1.0], edge: [0.30, 0.20, 0.08, 0.92], metal: 0.62, shine: 62, hatchMode: 2, hatchColor: [0.42, 0.28, 0.10] },
+  spacer:  { color: [0.84, 0.88, 0.92, 1.0], edge: [0.18, 0.24, 0.29, 0.92], metal: 0.44, shine: 54, hatchMode: 3, hatchColor: [0.28, 0.35, 0.42] },
+  spacer2: { color: [0.78, 0.83, 0.88, 1.0], edge: [0.18, 0.24, 0.29, 0.92], metal: 0.44, shine: 54, hatchMode: 4, hatchColor: [0.25, 0.33, 0.40] },
+  cap:     { color: [0.30, 0.46, 0.42, 1.0], edge: [0.09, 0.17, 0.15, 0.94], metal: 0.36, shine: 42, hatchMode: 1, hatchColor: [0.12, 0.23, 0.20] }
+};
+
+function getAssemblyState(t) {
+  // Collision-free insertion invariant:
+  // Every mating component performs ALL lateral travel completely above the shaft tip (SHAFT_TOP_Z = 42.0 mm)
+  // with >= 6.0 mm vertical margin (bottom z >= 48.0 mm), completes concentric alignment (x === 0),
+  // and ONLY THEN lowers vertically onto its coincident seat.
+
+  // BaseFlange: drops in 0.40..1.40s -> fixed at (0,0,0)
+  const baseVis = t >= 0.35;
+  const baseZ = lerp(22, 0, seg(t, 0.40, 1.40, easeOutCubic));
+
+  // BronzeBushing: enters offset (+58, 0, 48) at 1.90s (bottom z=48 >= 46, +6 mm clear over shaft z=42)
+  // Concentric align x: 58 -> 0 at constant z=48 (2.75..3.85s), then Coincident seat z: 48 -> 10 (3.95..4.95s)
+  const bushVis = t >= 1.90;
+  const bushIn = seg(t, 1.90, 2.55, easeOutCubic);
+  const bushAlign = seg(t, 2.75, 3.85, easeInOutCubic);
+  const bushSeat = seg(t, 3.95, 4.95, easeOutCubic);
+  const bushX = lerp(90, 58, bushIn) * (1 - bushAlign);
+  const bushZ = lerp(48, 10, bushSeat);
+
+  // SpacerRing <1>: enters offset (-54, 0, 48) at 5.15s (bottom z=48 >= 46, +6 mm clear over shaft z=42)
+  // Concentric align x: -54 -> 0 at constant z=48 (5.60..6.15s), then Coincident seat z: 48 -> 20 (6.20..6.75s)
+  const sp1Vis = t >= 5.15;
+  const sp1In = seg(t, 5.15, 5.55, easeOutCubic);
+  const sp1Align = seg(t, 5.60, 6.15, easeInOutCubic);
+  const sp1Seat = seg(t, 6.20, 6.75, easeOutCubic);
+  const sp1X = lerp(-82, -54, sp1In) * (1 - sp1Align);
+  const sp1Z = lerp(48, 20, sp1Seat);
+
+  // SpacerRing <2>: enters offset (+54, 0, 50) at 6.80s (bottom z=50, +8 mm clear over shaft z=42)
+  // Concentric align x: +54 -> 0 at constant z=50 (7.20..7.70s), then Coincident seat z: 50 -> 28 (7.75..8.30s)
+  const sp2Vis = t >= 6.80;
+  const sp2In = seg(t, 6.80, 7.15, easeOutCubic);
+  const sp2Align = seg(t, 7.20, 7.70, easeInOutCubic);
+  const sp2Seat = seg(t, 7.75, 8.30, easeOutCubic);
+  const sp2X = lerp(82, 54, sp2In) * (1 - sp2Align);
+  const sp2Z = lerp(50, 28, sp2Seat);
+
+  // RetainerCap: enters offset (+46, 0, 56) at 8.40s (bottom z=56, +14 mm clear over shaft z=42)
+  // Concentric align x: +46 -> 0 at constant z=56 (8.95..9.55s), then Coincident seat z: 56 -> 36 (9.70..10.45s)
+  const capVis = t >= 8.40;
+  const capIn = seg(t, 8.40, 8.85, easeOutCubic);
+  const capAlign = seg(t, 8.95, 9.55, easeInOutCubic);
+  const capSeat = seg(t, 9.70, 10.45, easeOutCubic);
+  const capX = lerp(74, 46, capIn) * (1 - capAlign);
+  const capZ = lerp(56, 36, capSeat);
+
+  return {
+    base: { vis: baseVis, x: 0, z: baseZ },
+    bush: { vis: bushVis, x: bushX, z: bushZ, aligning: t >= 2.65 && t < 3.90, seating: t >= 3.92 && t < 5.05 },
+    sp1:  { vis: sp1Vis, x: sp1X, z: sp1Z, aligning: t >= 5.55 && t < 6.18, seating: t >= 6.18 && t < 6.80 },
+    sp2:  { vis: sp2Vis, x: sp2X, z: sp2Z, aligning: t >= 7.15 && t < 7.74, seating: t >= 7.74 && t < 8.35 },
+    cap:  { vis: capVis, x: capX, z: capZ, aligning: t >= 8.85 && t < 9.60, seating: t >= 9.62 && t < 10.55 }
+  };
+}
+
+function updateChrome(t) {
+  let activeTool = 'base';
+  const doneTools = new Set();
+  let codeLine = 0;
+  let beatNum = '01', beatText = 'Place and fix BaseFlange at origin';
+  let viewLabel = 'Isometric · Assembly', modeLabel = 'Shaded w/ Edges';
+  let sdkPill = 'Base';
+  let docTab = 'hub-stack.agasm';
+  let partsCount = 0;
+  let stackH = 0;
+  let matesCount = 0;
+  let fitText = 'Pending', fitPass = false;
+
+  if (t < 1.90) {
+    partsCount = t >= 0.40 ? 1 : 0;
+    stackH = t >= 1.35 ? 10.0 : 0;
+    activeTool = 'base';
+    codeLine = 0;
+    beatNum = '01';
+    beatText = t >= 1.35 ? 'BaseFlange fixed at origin · Ø28 guide shaft ready' : 'Insert BaseFlange at origin (0, 0, 0)';
+  } else if (t < 5.15) {
+    doneTools.add('base');
+    activeTool = t < 2.65 ? 'insert' : 'mate';
+    codeLine = 1;
+    partsCount = 2;
+    stackH = t >= 4.90 ? 20.0 : 10.0;
+    matesCount = t >= 4.90 ? 2 : (t >= 3.85 ? 1 : 0);
+    sdkPill = 'Mating';
+    beatNum = '02';
+    beatText = t < 2.65
+      ? 'Insert BronzeBushing (Ø28.2 bore · +0.1 mm rad clr) above shaft'
+      : t < 3.92
+        ? 'Concentric Mate · align above Ø28.0 shaft tip (Z = 48 mm)'
+        : 'Coincident Mate · lower & seat flush on BaseFlange (Z = 10.0 mm)';
+  } else if (t < 8.35) {
+    doneTools.add('base'); doneTools.add('insert');
+    activeTool = 'mate';
+    codeLine = 2;
+    partsCount = t >= 6.80 ? 4 : 3;
+    stackH = t >= 8.25 ? 36.0 : (t >= 6.70 ? 28.0 : 20.0);
+    matesCount = t >= 8.25 ? 6 : (t >= 6.70 ? 4 : 2);
+    sdkPill = 'Stacking';
+    beatNum = '03';
+    beatText = t < 6.80
+      ? 'SpacerRing <1> (Ø28.4 bore) · align above shaft, seat Z = 20.0 mm'
+      : 'SpacerRing <2> (Ø28.4 bore) · align above shaft, seat Z = 28.0 mm';
+  } else if (t < 11.20) {
+    doneTools.add('base'); doneTools.add('insert');
+    activeTool = 'mate';
+    codeLine = 3;
+    partsCount = 5;
+    stackH = t >= 10.40 ? 44.0 : 36.0;
+    matesCount = t >= 10.40 ? 8 : (t >= 9.55 ? 7 : 6);
+    sdkPill = 'Seating';
+    beatNum = '04';
+    beatText = t < 9.60
+      ? 'RetainerCap (Ø29.0 cbore) · align concentric to nominal shaft axis'
+      : t < 10.50
+        ? 'Coincident Mate · lower & seat flush at Z = 36.0 mm'
+        : 'All 5 components mated · Total stack height = 44.0 mm';
+  } else if (t < 14.15) {
+    doneTools.add('base'); doneTools.add('insert'); doneTools.add('mate');
+    activeTool = 'check';
+    codeLine = 4;
+    partsCount = 5; stackH = 44.0; matesCount = 8;
+    sdkPill = 'Verify';
+    fitText = 'PASS · +6.0 mm';
+    fitPass = true;
+    beatNum = '05';
+    beatText = 'Envelope check: 44.0 / 50.0 mm (+6.0 axial) · Ø92 / Ø96 (+2.0 rad) · 0 collisions';
+    viewLabel = 'Isometric · Envelope Check';
+    modeLabel = 'Clearance Analysis';
+  } else if (t < 16.05) {
+    doneTools.add('base'); doneTools.add('insert'); doneTools.add('mate'); doneTools.add('check');
+    activeTool = 'drawing';
+    codeLine = 5;
+    partsCount = 5; stackH = 44.0; matesCount = 8;
+    sdkPill = 'Section';
+    fitText = 'PASS · +6.0 mm';
+    fitPass = true;
+    beatNum = '06';
+    beatText = 'Section A–A midplane cut · 1.0 mm axial & 0.5 mm radial cap clearance';
+    viewLabel = '3D Section A–A';
+    modeLabel = 'Sectioned Solid';
+  } else {
+    doneTools.add('base'); doneTools.add('insert'); doneTools.add('mate'); doneTools.add('check'); doneTools.add('drawing');
+    activeTool = t < 17.2 ? 'drawing' : '';
+    codeLine = 5;
+    partsCount = 5; stackH = 44.0; matesCount = 8;
+    sdkPill = 'Verified';
+    docTab = 'hub-stack-dwg.agdwg';
+    fitText = 'PASS · +6.0 mm';
+    fitPass = true;
+    beatNum = 'OK';
+    beatText = 'Section A–A drawing & BOM · 5 parts · 44.0 / 50.0 mm envelope PASS';
+    viewLabel = 'Drawing · Sheet 1/1';
+    modeLabel = 'Section A–A + BOM';
+  }
+
+  document.getElementById('doc-tab').textContent = docTab;
+  document.getElementById('sdk-pill').textContent = sdkPill;
+  document.getElementById('vp-view-label').textContent = viewLabel;
+  document.getElementById('vp-mode-label').textContent = modeLabel;
+  document.getElementById('vp-bom-pill').textContent = `Parts: ${partsCount} / 5`;
+  document.getElementById('beat-num').textContent = beatNum;
+  document.getElementById('beat-text').textContent = beatText;
+  document.getElementById('tree-parts').textContent = `${partsCount} ${partsCount === 1 ? 'part' : 'parts'}`;
+  document.getElementById('m-stack').textContent = `${stackH.toFixed(1)} / 50 mm`;
+  document.getElementById('m-fit').textContent = fitText;
+  document.getElementById('m-fit-chip').classList.toggle('pass', fitPass);
+  document.getElementById('st-mates').textContent = `Mates: ${matesCount} / 8`;
+  document.getElementById('st-clearance').textContent = fitPass ? 'Interference: 0 · PASS' : 'Interference: 0';
+  document.getElementById('st-clearance').className = fitPass ? 'ok' : '';
+
+  document.querySelectorAll('#tool-strip .wb-tool').forEach((el) => {
+    const key = el.dataset.tool;
+    el.classList.toggle('active', key === activeTool);
+    el.classList.toggle('done', doneTools.has(key));
+  });
+  document.querySelectorAll('#code-stream .code-line').forEach((el, idx) => {
+    el.classList.toggle('active', idx === codeLine && t < 17.5);
+    el.classList.toggle('done', idx < codeLine || t >= 17.5);
+  });
+
+  // Synchronized Assembly Tree
+  const rows = [
+    { label: '(f) BaseFlange <1>', meta: '10 mm', icon: '⬡', state: t >= 1.40 ? 'done' : t >= 0.35 ? 'active' : 'pending' },
+    { label: 'BronzeBushing <1>', meta: '10 mm', icon: '◎', state: t >= 4.95 ? 'done' : t >= 1.90 ? 'active' : 'pending' },
+    { label: 'SpacerRing <1>', meta: '8 mm', icon: '○', state: t >= 6.75 ? 'done' : t >= 5.15 ? 'active' : 'pending' },
+    { label: 'SpacerRing <2>', meta: '8 mm', icon: '○', state: t >= 8.30 ? 'done' : t >= 6.80 ? 'active' : 'pending' },
+    { label: 'RetainerCap <1>', meta: '8 mm', icon: '⬢', state: t >= 10.45 ? 'done' : t >= 8.40 ? 'active' : 'pending' },
+    { label: `Mates (${matesCount})`, meta: 'Conc + Coinc', icon: '⛓', indent: false, state: matesCount >= 8 ? 'done' : matesCount > 0 ? 'active' : 'pending' },
+    { label: 'Envelope (Ø96×50)', meta: fitPass ? '+6 mm OK' : 'Check', icon: '☐', state: t >= 14.15 ? 'done' : t >= 11.20 ? 'active' : 'pending' },
+    { label: 'Section A–A + BOM', meta: '5 parts', icon: '▤', state: t >= 17.00 ? 'done' : t >= 14.15 ? 'active' : 'pending' }
+  ];
+
+  let html = '';
+  let rollbackInserted = false;
+  rows.forEach((r) => {
+    const cls = ['tree-row', r.state].join(' ');
+    html += `<div class="${cls}"><span class="ico">${r.state === 'done' ? '✓' : r.icon}</span><span>${r.label}</span><span class="meta">${r.meta}</span></div>`;
+    if (r.state === 'active' && !rollbackInserted) {
+      html += `<div class="rollback-bar"></div>`;
+      rollbackInserted = true;
+    }
+  });
+  if (!rollbackInserted && t >= 16.5) html += `<div class="rollback-bar"></div>`;
+  document.getElementById('asm-tree').innerHTML = html;
+}
+
+function getCameraForTime(t) {
+  let az = -54, el = 27, dist = 215, target = [0, 0, 22];
+
+  if (t < 1.90) {
+    const p = seg(t, 0, 1.90, easeInOutCubic);
+    az = lerp(-58, -52, p);
+    el = lerp(29, 24, p);
+    dist = lerp(218, 226, p);
+    target = [0, 0, 20];
+  } else if (t < 5.15) {
+    const p = seg(t, 1.90, 5.15, easeInOutCubic);
+    az = lerp(-52, -46, p);
+    el = lerp(24, 22, p);
+    dist = lerp(226, 242, seg(t, 1.90, 2.55)) - lerp(0, 10, seg(t, 4.10, 5.15));
+    target = [lerp(0, 8, seg(t, 1.90, 2.90) * (1 - seg(t, 3.20, 4.10))), 0, lerp(20, 29, seg(t, 1.90, 2.55))];
+  } else if (t < 8.35) {
+    const p = seg(t, 5.15, 8.35, easeInOutCubic);
+    az = lerp(-46, -56, p);
+    el = lerp(22, 24, p);
+    dist = 242;
+    target = [0, 0, 29];
+  } else if (t < 11.20) {
+    const pIn = seg(t, 8.35, 10.45, easeInOutCubic);
+    const pOrb = seg(t, 10.45, 11.20, easeInOutCubic);
+    az = lerp(-56, -42, pIn) + lerp(0, 10, pOrb);
+    el = lerp(24, 23, pIn) - lerp(0, 3, pOrb);
+    dist = lerp(242, 214, pIn);
+    target = [0, 0, lerp(29, 25, pIn)];
+  } else if (t < 14.15) {
+    // Envelope check: clean side-isometric so 44.0 vs 50.0 mm vertical clearance & bottom OD read effortlessly
+    const pIn = seg(t, 11.20, 12.10, easeInOutCubic);
+    const pDrift = seg(t, 12.10, 14.15, easeInOutCubic);
+    az = lerp(-32, -62, pIn) + lerp(0, 8, pDrift);
+    el = lerp(20, 18, pIn) + lerp(0, 2, pDrift);
+    dist = lerp(214, 232, pIn);
+    target = [0, 0, lerp(25, 21, pIn)];
+  } else if (t < 16.05) {
+    // 3D Section A-A cut: swing toward front-isometric to stare straight into the hatched cross-section!
+    const pIn = seg(t, 14.15, 15.10, easeInOutCubic);
+    const pHold = seg(t, 15.10, 16.05, easeInOutCubic);
+    az = lerp(-54, -78, pIn) + lerp(0, 6, pHold);
+    el = lerp(20, 17, pIn);
+    dist = lerp(224, 188, pIn);
+    target = [0, 0, 23];
+  } else {
+    // Drawing sheet inset camera (crisp isometric of completed assembly)
+    az = -48;
+    el = 27;
+    dist = 198;
+    target = [0, 0, 22];
+  }
+
+  return { ...makeCamera({ azDeg: az, elDeg: el, dist, target, fovDeg: 28, aspect: VP_W / VP_H }), azDeg: az };
+}
+
+// Render 3D scene (also reused cleanly for Drawing Sheet isometric inset!)
+function render3DScene(t, camera, { forceUncut = false } = {}) {
+  const st = getAssemblyState(t);
+  cadGL.beginFrame(camera);
+
+  // Determine 3D Section Clipping Plane (y >= cutY -> clipPlane = [0, 1, 0, -cutY])
+  let clipPlane = [0, 0, 0, 999];
+  let showSectionCaps = false;
+  if (!forceUncut && t >= 14.40 && t < 16.45) {
+    const sweep = seg(t, 14.40, 15.30, easeInOutCubic);
+    const cutY = lerp(-48, 0.0, sweep);
+    clipPlane = [0, 1, 0, -cutY];
+    showSectionCaps = sweep >= 0.94;
+  }
+
+  // Subtle floor shadow & origin plane
+  if (t < 16.4 || forceUncut) {
+    const planeA = t < 2.2 && !forceUncut ? (1 - seg(t, 1.4, 2.2)) * 0.85 : 0;
+    if (planeA > 0.01) {
+      cadGL.drawMesh(originPlane, {
+        color: [0.22, 0.56, 0.48, 0.09 * planeA],
+        edgeColor: [0.18, 0.48, 0.40, 0.55 * planeA],
+        depthWrite: false
+      });
+    }
+    if (st.base.vis) {
+      cadGL.drawMesh(shadowDisc, {
+        color: [0.16, 0.22, 0.26, 0.14],
+        drawEdges: false,
+        depthWrite: false,
+        clipPlane
+      });
+    }
+  }
+
+  // Helper to draw a part + optional Y=0 hatched section cap
+  const drawPart = (solidMesh, sectionCapMesh, mat, x, z, highlightAmt = 0, hlColor = [0.15, 0.62, 0.95]) => {
+    const model = M4.translate(x, 0, z);
+    cadGL.drawMesh(solidMesh, {
+      model,
+      color: mat.color,
+      edgeColor: mat.edge,
+      metallic: mat.metal,
+      shininess: mat.shine,
+      highlight: hlColor,
+      highlightAmt,
+      clipPlane
+    });
+    if (showSectionCaps && sectionCapMesh) {
+      cadGL.drawMesh(sectionCapMesh, {
+        model,
+        color: mat.color,
+        edgeColor: [0.09, 0.13, 0.16, 0.98],
+        metallic: 0.0,
+        shininess: 8.0,
+        hatchMode: mat.hatchMode,
+        hatchColor: mat.hatchColor,
+        edgeBias: 0.00025
+      });
+    }
+  };
+
+  // 1. BaseFlange (plate + guide spigot)
+  if (st.base.vis) {
+    const baseModel = M4.translate(st.base.x, 0, st.base.z);
+    const fixPulse = (!forceUncut && t >= 1.32 && t < 1.80) ? Math.sin(clamp((t - 1.32) / 0.48) * Math.PI) * 0.24 : 0;
+    cadGL.drawMesh(baseFlangePlate, {
+      model: baseModel, color: MAT.base.color, edgeColor: MAT.base.edge,
+      metallic: MAT.base.metal, shininess: MAT.base.shine,
+      highlight: [0.22, 0.72, 0.50], highlightAmt: fixPulse, clipPlane
+    });
+    cadGL.drawMesh(baseSpigot.solid, {
+      model: baseModel, color: MAT.base.color, edgeColor: MAT.base.edge,
+      metallic: MAT.base.metal, shininess: MAT.base.shine,
+      highlight: [0.15, 0.62, 0.95], highlightAmt: (!forceUncut && st.bush.aligning) ? 0.22 : fixPulse, clipPlane
+    });
+    if (showSectionCaps) {
+      cadGL.drawMesh(baseSectionCap, {
+        model: baseModel, color: MAT.base.color, edgeColor: [0.09, 0.13, 0.16, 0.98],
+        metallic: 0, shininess: 8, hatchMode: MAT.base.hatchMode, hatchColor: MAT.base.hatchColor, edgeBias: 0.00025
+      });
+    }
+  }
+
+  // 2. BronzeBushing
+  if (st.bush.vis) {
+    const hl = (!forceUncut && (st.bush.aligning || st.bush.seating)) ? 0.18 : 0;
+    const hlCol = st.bush.seating ? [0.92, 0.60, 0.18] : [0.15, 0.62, 0.95];
+    drawPart(bushing.solid, bushing.sectionCap, MAT.bushing, st.bush.x, st.bush.z, hl, hlCol);
+  }
+
+  // 3. SpacerRing <1>
+  if (st.sp1.vis) {
+    const hl = (!forceUncut && (st.sp1.aligning || st.sp1.seating)) ? 0.18 : 0;
+    const hlCol = st.sp1.seating ? [0.92, 0.60, 0.18] : [0.15, 0.62, 0.95];
+    drawPart(spacer.solid, spacer.sectionCap, MAT.spacer, st.sp1.x, st.sp1.z, hl, hlCol);
+  }
+
+  // 4. SpacerRing <2>
+  if (st.sp2.vis) {
+    const hl = (!forceUncut && (st.sp2.aligning || st.sp2.seating)) ? 0.18 : 0;
+    const hlCol = st.sp2.seating ? [0.92, 0.60, 0.18] : [0.15, 0.62, 0.95];
+    drawPart(spacer.solid, spacer.sectionCap, MAT.spacer2, st.sp2.x, st.sp2.z, hl, hlCol);
+  }
+
+  // 5. RetainerCap
+  if (st.cap.vis) {
+    const hl = (!forceUncut && (st.cap.aligning || st.cap.seating)) ? 0.20 : 0;
+    const hlCol = st.cap.seating ? [0.92, 0.60, 0.18] : [0.15, 0.62, 0.95];
+    drawPart(retainerCap.solid, retainerCap.sectionCap, MAT.cap, st.cap.x, st.cap.z, hl, hlCol);
+  }
+
+  // 6. Translucent Housing Clearance Envelope (Ø96 x 50.0 mm) during Beat 5
+  if (!forceUncut && t >= 11.25 && t < 14.35) {
+    const envIn = seg(t, 11.25, 11.75, easeOutCubic);
+    const envOut = 1 - seg(t, 14.00, 14.35);
+    const envA = envIn * envOut;
+    if (envA > 0.01) {
+      cadGL.drawMesh(envelopeCyl, {
+        color: [0.18, 0.68, 0.48, 0.13 * envA],
+        edgeColor: [0.14, 0.56, 0.38, 0.85 * envA],
+        metallic: 0.0,
+        shininess: 10.0,
+        depthWrite: false
+      });
+    }
+  }
+}
+
+// Helper: Draw a 2D hatched polygon on the orthographic Section A-A Engineering Drawing
+function drawHatchedSectionPoly(ptsPx, fill, stroke, hatchAngleDeg, hatchStep, hatchColor) {
+  ctx.save();
+  ctx.beginPath();
+  ptsPx.forEach(([x, y], i) => { if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+
+  // Clip and draw diagonal hatch lines
+  ctx.save();
+  ctx.clip();
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [x, y] of ptsPx) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const rad = (hatchAngleDeg * Math.PI) / 180;
+  const diag = Math.hypot(maxX - minX, maxY - minY) + 20;
+  ctx.translate(cx, cy);
+  ctx.rotate(rad);
+  ctx.strokeStyle = hatchColor;
+  ctx.lineWidth = 0.95;
+  ctx.beginPath();
+  for (let d = -diag; d <= diag; d += hatchStep) {
+    ctx.moveTo(d, -diag);
+    ctx.lineTo(d, diag);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Crisp CAD section outline (rebuild path because ctx.restore() does not restore current path)
+  ctx.beginPath();
+  ptsPx.forEach(([x, y], i) => { if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.closePath();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1.65;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBalloon(x, y, num, targetX, targetY) {
+  ctx.save();
+  ctx.strokeStyle = '#1d2b32';
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(targetX, targetY);
+  ctx.stroke();
+  ctx.fillStyle = '#1d2b32';
+  ctx.beginPath();
+  ctx.arc(targetX, targetY, 2.7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#235e4c';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(x, y, 12.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#182421';
+  ctx.font = '700 12px "Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(num), x, y + 0.5);
+  ctx.restore();
+}
+
+// Draw full-precision orthographic Section A-A Engineering Drawing + Live 3D Isometric Inset + BOM Table
+function drawSectionDrawingSheet(t, sheetAlpha) {
+  if (sheetAlpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = sheetAlpha;
+
+  // Clean architectural desk backdrop so 3D viewport doesn't peek behind the sheet
+  ctx.fillStyle = '#dde5ea';
+  ctx.fillRect(0, 0, VP_W, VP_H);
+
+  // Sheet outer paper with subtle drop shadow
+  const sx = 22, sy = 50, sw = VP_W - 44, sh = VP_H - 98;
+  ctx.fillStyle = 'rgba(22, 32, 36, 0.14)';
+  roundRect(ctx, sx + 4, sy + 6, sw, sh, 4);
+  ctx.fill();
+
+  ctx.fillStyle = '#fdfdf9';
+  ctx.strokeStyle = '#334448';
+  ctx.lineWidth = 1.8;
+  roundRect(ctx, sx, sy, sw, sh, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // Inner engineering drawing border
+  const bx = sx + 12, by = sy + 12, bw = sw - 24, bh = sh - 24;
+  ctx.strokeStyle = '#5c6e72';
+  ctx.lineWidth = 1.1;
+  ctx.strokeRect(bx, by, bw, bh);
+
+  // Subtle divider between Main Section A-A (left 60%) and Iso Inset + BOM (right 40%)
+  const divX = bx + 566;
+  ctx.strokeStyle = '#cfd8d6';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(divX, by);
+  ctx.lineTo(divX, by + bh);
+  ctx.stroke();
+
+  // ---------------- LEFT: ORTHOGRAPHIC SECTION A–A ----------------
+  const cx = bx + 278;
+  const z0Y = by + 394; // z = 0 mm baseline
+  const pxPerMm = 4.32; // 50 mm = 216 px, Ø92 mm = 397 px — clean room for 44.0 dim, 50.0 MAX & balloons
+  const toSheet = (r, z) => [cx + r * pxPerMm, z0Y - z * pxPerMm];
+
+  // Header label
+  ctx.fillStyle = '#1b282b';
+  ctx.font = '800 14px "Manrope", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('SECTION A–A', bx + 18, by + 28);
+  ctx.font = '400 11px "Plex Mono", monospace';
+  ctx.fillStyle = '#4c605c';
+  ctx.fillText('SCALE 2:1 · ALL DIMENSIONS IN MM · 3RD ANGLE', bx + 124, by + 27);
+
+  // Dashed 50.0 mm Envelope Limit Box (Ø96 x 50.0 mm)
+  const [envL, envT] = toSheet(-48, 50);
+  const [envR, envB] = toSheet(48, 0);
+  ctx.save();
+  ctx.fillStyle = 'rgba(47, 138, 98, 0.06)';
+  ctx.fillRect(envL, envT, envR - envL, envB - envT);
+  ctx.strokeStyle = '#267855';
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([8, 4]);
+  ctx.strokeRect(envL, envT, envR - envL, envB - envT);
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#1f6b4a';
+  ctx.font = '600 10.5px "Plex Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('ENVELOPE LIMIT: Ø96.0 × 50.0 mm', envL + 6, envT - 7);
+  ctx.restore();
+
+  // Helper to draw symmetric (+/- r) hatched cross section of a part at zOffset
+  const drawSymPart = (profile, zOff, fill, hatchAng, hatchStep, hatchCol) => {
+    const rightPts = profile.map(([r, z]) => toSheet(r, z + zOff));
+    const leftPts = profile.map(([r, z]) => toSheet(-r, z + zOff));
+    drawHatchedSectionPoly(rightPts, fill, '#182226', hatchAng, hatchStep, hatchCol);
+    drawHatchedSectionPoly(leftPts, fill, '#182226', -hatchAng, hatchStep, hatchCol);
+  };
+
+  // Draw all 5 parts from exact geometric profiles!
+  drawSymPart(baseFullSectionProfile, 0, '#dce3e9', 45, 7, '#5a6d7d');
+  drawSymPart(bushingProfile, 10, '#f3e1c0', -45, 6, '#9c6e2c');
+  drawSymPart(spacerProfile, 20, '#edf2f6', 45, 5.5, '#64798a');
+  drawSymPart(spacerProfile, 28, '#e3ebf1', -45, 5.5, '#5b7082');
+  drawSymPart(capProfile, 36, '#cbe0da', 45, 6.5, '#2b594d');
+
+  // Visible inner bore & cap clearance back edges (connecting -r to +r across central bore/pocket)
+  // Shaft top flat at Z=42.0 (r=13.0) sits 1.0 mm below RetainerCap shoulder at Z=43.0 (r=14.5).
+  ctx.strokeStyle = '#3c4c54';
+  ctx.lineWidth = 1.1;
+  for (const [r, z] of [[7, 0], [SHAFT_R - 1.0, SHAFT_TOP_Z], [CAP_CBORE_R, 43], [7, 44]]) {
+    const a = toSheet(-r, z), b = toSheet(r, z);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+
+  // Central axis chain line
+  ctx.save();
+  ctx.strokeStyle = '#b4402e';
+  ctx.lineWidth = 1.15;
+  ctx.setLineDash([14, 4, 3, 4]);
+  ctx.beginPath();
+  ctx.moveTo(cx, envT - 22);
+  ctx.lineTo(cx, z0Y + 26);
+  ctx.stroke();
+  ctx.restore();
+
+  // Exact Engineering Dimensions on Section A-A
+  // Left side: Total stack height 44.0 mm with true extension lines to flange bottom (-46, 0) & cap top (-30, 44)
+  const [fBotX, fBotY] = toSheet(-46, 0);
+  const [cTopX, cTopY] = toSheet(-30, 44);
+  drawVerticalDimension(ctx, { x: fBotX, y: fBotY }, { x: cTopX, y: cTopY }, envL - 34, '44.0', {
+    color: '#1b2830', bg: '#fdfdf9', border: '#5c6f78'
+  });
+
+  // Right side: 50.0 MAX envelope & +6.0 CLR
+  drawVerticalDimension(ctx, { x: envR, y: envB }, { x: envR, y: envT }, envR + 44, '50.0 MAX', {
+    color: '#1c6546', bg: '#eefaf3', border: '#2e8860'
+  });
+  // Clearance gap callout (+6.0 mm between z=44 and z=50)
+  const clrYTop = envT, clrYBot = toSheet(0, 44)[1];
+  ctx.save();
+  ctx.strokeStyle = '#1e7b53';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(toSheet(30, 44)[0] + 4, clrYBot);
+  ctx.lineTo(envR + 14, clrYBot);
+  ctx.moveTo(envR + 8, clrYTop);
+  ctx.lineTo(envR + 8, clrYBot);
+  ctx.stroke();
+  drawArrowHead(ctx, envR + 8, clrYTop, -Math.PI / 2, 6, '#1e7b53');
+  drawArrowHead(ctx, envR + 8, clrYBot, Math.PI / 2, 6, '#1e7b53');
+  ctx.fillStyle = '#e7f8ef';
+  ctx.strokeStyle = '#257d56';
+  roundRect(ctx, envR - 74, (clrYTop + clrYBot) / 2 - 10, 68, 19, 3);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#165e3e';
+  ctx.font = '700 10.5px "Plex Mono", monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('+6.0 CLR', envR - 40, (clrYTop + clrYBot) / 2);
+  ctx.restore();
+
+  // Explicit cap axial + radial clearance leader pointing into the Z=42..43 / R=14.0..14.5 pocket
+  const capClrAnchor = toSheet(14.25, 42.5);
+  drawLeaderCallout(
+    ctx,
+    { x: capClrAnchor[0], y: capClrAnchor[1] },
+    { x: cx + 12, y: envT - 34 },
+    'CAP CLR: 1.0 AX · 0.5 RAD (1.0 DIA)',
+    { color: '#165a3d', bg: '#eefaf3', border: '#2e8860' }
+  );
+
+  // Bottom OD dimension Ø92.0
+  drawSmartDimension(
+    ctx,
+    { x: toSheet(-46, 0)[0], y: z0Y },
+    { x: toSheet(46, 0)[0], y: z0Y },
+    { x: 0, y: 34 },
+    'Ø92.0 (+2.0 RAD / +4.0 DIA TO Ø96)',
+    { color: '#1b2830', bg: '#fdfdf9', border: '#5c6f78' }
+  );
+
+  // BOM Callout Balloons cleanly placed below the Z=44 extension line (zero crossing!)
+  const balX = envL + 24;
+  const b1T = toSheet(-36, 5);
+  drawBalloon(balX, by + 332, 1, b1T[0], b1T[1]);
+  const b2T = toSheet(-25, 15);
+  drawBalloon(balX, by + 297, 2, b2T[0], b2T[1]);
+  const b3T = toSheet(-23, 25);
+  drawBalloon(balX, by + 262, 3, b3T[0], b3T[1]);
+  const b4T = toSheet(-27, 40);
+  drawBalloon(balX, by + 225, 4, b4T[0], b4T[1]);
+
+  // ---------------- RIGHT TOP: LIVE 3D ISOMETRIC INSET ----------------
+  const isoX = divX + 14, isoY = by + 14, isoW = bw - 566 - 28, isoH = 224;
+  ctx.fillStyle = '#f2f6f8';
+  ctx.strokeStyle = '#b9c6ca';
+  ctx.lineWidth = 1.1;
+  ctx.fillRect(isoX, isoY, isoW, isoH);
+  ctx.strokeRect(isoX, isoY, isoW, isoH);
+
+  // Copy crisp WebGL2 isometric render right into the inset box!
+  // Source glCanvas is 2040x1308; crop centered assembly region
+  ctx.drawImage(glCanvas, 440, 180, 1160, 960, isoX + 42, isoY + 12, isoW - 84, isoH - 22);
+
+  ctx.fillStyle = '#2b3b40';
+  ctx.font = '700 10.5px "Plex Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('ISOMETRIC VIEW · ASSEMBLED', isoX + 10, isoY + 18);
+
+  // ---------------- RIGHT BOTTOM: BOM PARTS TABLE & VERIFICATION BLOCK ----------------
+  const bomX = isoX, bomY = isoY + isoH + 14, bomW = isoW;
+  ctx.fillStyle = '#1f2b2d';
+  ctx.fillRect(bomX, bomY, bomW, 24);
+  ctx.fillStyle = '#f4f8f6';
+  ctx.font = '700 10.5px "Plex Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('ITEM', bomX + 8, bomY + 15.5);
+  ctx.fillText('PART NAME', bomX + 48, bomY + 15.5);
+  ctx.fillText('MATERIAL', bomX + 188, bomY + 15.5);
+  ctx.textAlign = 'right';
+  ctx.fillText('QTY', bomX + bomW - 10, bomY + 15.5);
+
+  const bomRows = [
+    ['1', 'BaseFlange', 'Steel 1018', '1'],
+    ['2', 'BronzeBushing', 'SAE 660 Brz', '1'],
+    ['3', 'SpacerRing', '6061-T6 Al', '2'],
+    ['4', 'RetainerCap', 'Anod 6061', '1']
+  ];
+  const rowH = 27;
+  bomRows.forEach((row, i) => {
+    const ry = bomY + 24 + i * rowH;
+    ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f4f7f5';
+    ctx.fillRect(bomX, ry, bomW, rowH);
+    ctx.strokeStyle = '#cfd8d5';
+    ctx.lineWidth = 0.9;
+    ctx.strokeRect(bomX, ry, bomW, rowH);
+
+    ctx.fillStyle = '#1a2528';
+    ctx.font = '700 11px "Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(row[0], bomX + 14, ry + 17);
+    ctx.font = '600 11.5px "Plex Sans", sans-serif';
+    ctx.fillText(row[1], bomX + 48, ry + 17);
+    ctx.font = '400 10.5px "Plex Mono", monospace';
+    ctx.fillStyle = '#4c5e61';
+    ctx.fillText(row[2], bomX + 188, ry + 17);
+    ctx.font = '700 11.5px "Plex Mono", monospace';
+    ctx.fillStyle = '#1a2528';
+    ctx.textAlign = 'right';
+    ctx.fillText(row[3], bomX + bomW - 12, ry + 17);
+  });
+
+  // Total Parts Count + Envelope Verification Summary Footer
+  const totY = bomY + 24 + bomRows.length * rowH;
+  ctx.fillStyle = '#e7f5ee';
+  ctx.strokeStyle = '#2b7a58';
+  ctx.lineWidth = 1.3;
+  ctx.fillRect(bomX, totY, bomW, 30);
+  ctx.strokeRect(bomX, totY, bomW, 30);
+  ctx.fillStyle = '#155439';
+  ctx.font = '700 11.5px "Plex Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('TOTAL PARTS: 5 (4 UNIQUE)', bomX + 10, totY + 19);
+  ctx.textAlign = 'right';
+  ctx.fillText('FIT: PASS', bomX + bomW - 10, totY + 19);
+
+  // Title Block
+  const tbY = totY + 38;
+  const tbH = (by + bh - 12) - tbY;
+  ctx.fillStyle = '#f8faf8';
+  ctx.strokeStyle = '#4a5d60';
+  ctx.lineWidth = 1.2;
+  ctx.fillRect(bomX, tbY, bomW, tbH);
+  ctx.strokeRect(bomX, tbY, bomW, tbH);
+  ctx.fillStyle = '#1a2528';
+  ctx.font = '800 13px "Manrope", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('HUB SPACER STACK ASSEMBLY', bomX + 10, tbY + 22);
+  ctx.font = '400 10.5px "Plex Mono", monospace';
+  ctx.fillStyle = '#4a5d60';
+  ctx.fillText('DWG: HUB-STACK-104  ·  REV A', bomX + 10, tbY + 40);
+  ctx.fillText('STACK: 44.0 / 50.0 (+6.0 AX) · Ø92 / Ø96', bomX + 10, tbY + 56);
+  ctx.fillStyle = '#256c55';
+  ctx.font = '700 9.6px "Plex Mono", monospace';
+  ctx.fillText('SHAFT Ø28 Z=42 · BORES Ø28.2 / Ø28.4 / Ø29.0', bomX + 10, tbY + 73);
+
+  ctx.restore();
+}
+
+function drawMateCallout(camera, xA, zA, xB, zB, type, label) {
+  const pA = projectToScreen(camera.vp, [xA, 0, zA], VP_W, VP_H);
+  const pB = projectToScreen(camera.vp, [xB, 0, zB], VP_W, VP_H);
+
+  ctx.save();
+  if (type === 'concentric') {
+    // Draw both cyan axes + horizontal alignment bridge arrow
+    const ax1a = projectToScreen(camera.vp, [0, 0, -4], VP_W, VP_H);
+    const ax1b = projectToScreen(camera.vp, [0, 0, 64], VP_W, VP_H);
+    const ax2a = projectToScreen(camera.vp, [xA, 0, zA - 8], VP_W, VP_H);
+    const ax2b = projectToScreen(camera.vp, [xA, 0, zA + 16], VP_W, VP_H);
+
+    ctx.strokeStyle = '#1484d6';
+    ctx.lineWidth = 1.7;
+    ctx.setLineDash([7, 4]);
+    ctx.beginPath();
+    ctx.moveTo(ax1a.x, ax1a.y); ctx.lineTo(ax1b.x, ax1b.y);
+    if (Math.abs(xA) > 2) {
+      ctx.moveTo(ax2a.x, ax2a.y); ctx.lineTo(ax2b.x, ax2b.y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (Math.abs(xA) > 4) {
+      ctx.strokeStyle = '#1484d6';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      drawArrowHead(ctx, pB.x, pB.y, Math.atan2(pB.y - pA.y, pB.x - pA.x), 8, '#1484d6');
+    }
+  } else {
+    // Coincident vertical seating arrow
+    ctx.strokeStyle = '#c87316';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+    drawArrowHead(ctx, pB.x, pB.y, Math.atan2(pB.y - pA.y, pB.x - pA.x), 8.5, '#c87316');
+  }
+
+  // Mate tag pill
+  const mx = (pA.x + pB.x) / 2;
+  const my = Math.min(pA.y, pB.y) - 18;
+  ctx.font = '700 10.5px "Plex Mono", monospace';
+  const tw = ctx.measureText(label).width + 14;
+  ctx.fillStyle = type === 'concentric' ? '#eaf5ff' : '#fff6ea';
+  ctx.strokeStyle = type === 'concentric' ? '#1c78c8' : '#c97619';
+  ctx.lineWidth = 1.2;
+  roundRect(ctx, mx - tw / 2, my - 10, tw, 20, 4);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = type === 'concentric' ? '#0f4e8c' : '#8a4a06';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label, mx, my + 0.5);
+  ctx.restore();
+}
+
+function renderFrame(t) {
+  updateChrome(t);
+  const camera = getCameraForTime(t);
+  const inDrawing = t >= 16.05;
+  const sheetAlpha = seg(t, 16.05, 16.75, easeOutCubic);
+
+  // Render 3D WebGL2 scene (forceUncut once drawing sheet appears so inset shows full assembled iso!)
+  render3DScene(t, camera, { forceUncut: t >= 16.05 });
+
+  // ==================== 2D OVERLAY CANVAS ====================
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, VP_W, VP_H);
+
+  const st = getAssemblyState(t);
+
+  if (!inDrawing || sheetAlpha < 0.99) {
+    // 1. Fixed badge on BaseFlange
+    if (t >= 1.25 && t < 2.25) {
+      const a = seg(t, 1.25, 1.50) * (1 - seg(t, 1.95, 2.25));
+      const p = projectToScreen(camera.vp, [46, 0, 10], VP_W, VP_H);
+      drawLeaderCallout(ctx, p, { x: p.x + 32, y: p.y - 26 }, '[f] FIXED · BASEFLANGE', {
+        color: '#1b5e43', bg: '#ecf9f2', border: '#2e8860', alpha: a
+      });
+    }
+
+    // 2. Mate alignment & seating visual callouts
+    if (st.bush.aligning) {
+      drawMateCallout(camera, st.bush.x, st.bush.z + 5, 0, st.bush.z + 5, 'concentric', 'CONCENTRIC · Ø28.2 / Ø28.0');
+    } else if (st.bush.seating) {
+      drawMateCallout(camera, 28, st.bush.z, 28, 10, 'coincident', 'COINCIDENT · Z=10.0');
+    }
+
+    if (st.sp1.aligning) {
+      drawMateCallout(camera, st.sp1.x, st.sp1.z + 4, 0, st.sp1.z + 4, 'concentric', 'CONCENTRIC · Ø28.4 SPACER <1>');
+    } else if (st.sp1.seating) {
+      drawMateCallout(camera, -26, st.sp1.z, -26, 20, 'coincident', 'COINCIDENT · Z=20.0');
+    }
+
+    if (st.sp2.aligning) {
+      drawMateCallout(camera, st.sp2.x, st.sp2.z + 4, 0, st.sp2.z + 4, 'concentric', 'CONCENTRIC · Ø28.4 SPACER <2>');
+    } else if (st.sp2.seating) {
+      drawMateCallout(camera, 26, st.sp2.z, 26, 28, 'coincident', 'COINCIDENT · Z=28.0');
+    }
+
+    if (st.cap.aligning) {
+      drawMateCallout(camera, st.cap.x, st.cap.z + 4, 0, st.cap.z + 4, 'concentric', 'CONCENTRIC · Ø29.0 CAP');
+    } else if (st.cap.seating) {
+      drawMateCallout(camera, 30, st.cap.z, 30, 36, 'coincident', 'COINCIDENT · Z=36.0');
+    }
+
+    // 3. Beat 5: Genuine Geometrically Consistent Envelope & Fit Check Dimensions
+    // Anchor all vertical and radial dimensions along the true camera-perpendicular silhouette plane!
+    if (t >= 11.45 && t < 14.20) {
+      const eAlpha = seg(t, 11.45, 11.85) * (1 - seg(t, 13.95, 14.20));
+      const azRad = (camera.azDeg * Math.PI) / 180;
+      const rx = -Math.sin(azRad);
+      const ry = Math.cos(azRad);
+
+      // Actual stack height (Z=0..44 mm) on true left silhouette with genuine extension lines
+      const sBot = projectToScreen(camera.vp, [-46 * rx, -46 * ry, 0], VP_W, VP_H);
+      const sTop = projectToScreen(camera.vp, [-30 * rx, -30 * ry, 44], VP_W, VP_H);
+      drawVerticalDimension(ctx, sBot, sTop, sBot.x - 46, 'STACK 44.0 mm', {
+        color: '#1b2830', bg: '#f8fbfd', border: '#556c78', alpha: eAlpha
+      });
+
+      // Envelope max height (Z=0..50 mm) on true right silhouette
+      const eBot = projectToScreen(camera.vp, [48 * rx, 48 * ry, 0], VP_W, VP_H);
+      const eTop = projectToScreen(camera.vp, [48 * rx, 48 * ry, 50], VP_W, VP_H);
+      drawVerticalDimension(ctx, eBot, eTop, eBot.x + 56, 'MAX 50.0 mm', {
+        color: '#185d3f', bg: '#eaf9f1', border: '#2a855c', alpha: eAlpha
+      });
+
+      // Vertical axial gap indicator between cap top (Z=44) and envelope top (Z=50) on right silhouette
+      const capTopR = projectToScreen(camera.vp, [30 * rx, 30 * ry, 44], VP_W, VP_H);
+      const envAt44 = projectToScreen(camera.vp, [48 * rx, 48 * ry, 44], VP_W, VP_H);
+      const gapX = envAt44.x + 12;
+      ctx.save();
+      ctx.globalAlpha = eAlpha;
+      ctx.strokeStyle = '#1d7a51';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(capTopR.x + 4, capTopR.y);
+      ctx.lineTo(gapX + 4, envAt44.y);
+      ctx.moveTo(eTop.x + 4, eTop.y);
+      ctx.lineTo(gapX + 4, eTop.y);
+      ctx.moveTo(gapX, eTop.y);
+      ctx.lineTo(gapX, envAt44.y);
+      ctx.stroke();
+      drawArrowHead(ctx, gapX, eTop.y, -Math.PI / 2, 6, '#1d7a51');
+      drawArrowHead(ctx, gapX, envAt44.y, Math.PI / 2, 6, '#1d7a51');
+      ctx.restore();
+
+      const gapMid = { x: gapX, y: (eTop.y + envAt44.y) / 2 };
+      drawLeaderCallout(ctx, gapMid, { x: gapMid.x + 28, y: eTop.y - 34 }, '+6.0 mm AXIAL CLR · PASS', {
+        color: '#135738', bg: '#e6f8ee', border: '#27875c', alpha: eAlpha, alignRight: true
+      });
+
+      // Radial/diametral OD check at bottom along true left/right base silhouettes (below front lip)
+      const rL = projectToScreen(camera.vp, [-46 * rx, -46 * ry, 0], VP_W, VP_H);
+      const rR = projectToScreen(camera.vp, [46 * rx, 46 * ry, 0], VP_W, VP_H);
+      drawSmartDimension(ctx, rL, rR, { x: 0, y: 102 }, 'OD Ø92.0 ≤ Ø96.0 (+2.0 RAD / +4.0 DIA)', {
+        color: '#185d3f', bg: '#eaf9f1', border: '#2a855c', alpha: eAlpha
+      });
+    }
+
+    // 4. Beat 6: Live 3D Section Cut Plane Indicator
+    if (t >= 14.35 && t < 16.05) {
+      const cutProg = seg(t, 14.40, 15.30, easeInOutCubic);
+      const cutY = lerp(-48, 0.0, cutProg);
+      const pFrame = [
+        [-54, cutY, -4], [54, cutY, -4], [54, cutY, 52], [-54, cutY, 52]
+      ];
+      drawProjectedPolyline(ctx, camera.vp, pFrame, VP_W, VP_H, {
+        stroke: '#247558', lineWidth: 1.8, dash: [8, 4], closed: true, alpha: 0.9
+      });
+      const lbl = projectToScreen(camera.vp, [-52, cutY, 52], VP_W, VP_H);
+      ctx.save();
+      ctx.font = '700 11px "Plex Mono", monospace';
+      ctx.fillStyle = '#1b5d44';
+      ctx.fillText('SECTION PLANE A–A', lbl.x + 6, lbl.y - 8);
+      ctx.restore();
+
+      if (t >= 15.30) {
+        const cA = seg(t, 15.30, 15.55);
+        const capPocket = projectToScreen(camera.vp, [14.25, 0, 42.5], VP_W, VP_H);
+        drawLeaderCallout(ctx, capPocket, { x: capPocket.x + 42, y: capPocket.y - 42 }, 'CAP CLR: 1.0 AX · 0.5 RAD (1.0 DIA)', {
+          color: '#165a3d', bg: '#eaf9f1', border: '#2a855c', alpha: cA
+        });
+      }
+    }
+
+    // 3D Orientation Triad in bottom-left
+    drawTriad(ctx, camera, 46, VP_H - 46, 30);
+  }
+
+  // 5. Beat 7: Crisp Synchronized Engineering Drawing Sheet (Section A-A + Iso Inset + BOM)
+  if (inDrawing) {
+    drawSectionDrawingSheet(t, sheetAlpha);
+  }
+}
+
+window.FILM_DURATION = 19.0;
+window.renderFrame = renderFrame;
+renderFrame(17.5);
+</script>
+</body>
+</html>

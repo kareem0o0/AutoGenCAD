@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CadAI — Illustrated CAD Workflow</title>
+  <link rel="stylesheet" href="./workbench.css">
+</head>
+<body>
+<div class="wb-shell">
+  <!-- Top Workbench Bar -->
+  <header class="wb-topbar">
+    <div class="wb-brand">
+      <svg viewBox="0 0 38 36" aria-hidden="true">
+        <path fill="#f0f4f1" d="M19 1 37 33h-8L19 15 9 33H1Z"/>
+        <path fill="#d45a44" d="m19 1 18 32h-8L15 8Z"/>
+        <path fill="#f0f4f1" d="M13 30h12l3 5H10Z"/>
+      </svg>
+      <span>AutoGenCAD Workbench</span>
+      <span class="doc-sep">/</span>
+      <span class="doc-name">flange-plate.agpart</span>
+    </div>
+
+    <div class="wb-tools" id="tool-strip">
+      <span class="wb-tool" data-tool="sketch"><i class="dot"></i>Sketch</span>
+      <span class="wb-tool" data-tool="extrude"><i class="dot"></i>Boss-Extrude</span>
+      <span class="wb-tool" data-tool="cut"><i class="dot"></i>Cut-Extrude</span>
+      <span class="wb-tool" data-tool="pattern"><i class="dot"></i>Pattern</span>
+      <span class="wb-tool" data-tool="chamfer"><i class="dot"></i>Chamfer</span>
+    </div>
+
+    <div class="wb-badge-illustrated"><i></i>Illustrated CAD workflow</div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="wb-main">
+    <!-- Left Sidebar: CadAI Context + Synchronized Feature History -->
+    <aside class="wb-sidebar">
+      <div class="wb-context">
+        <div class="ctx-head">
+          <span class="ctx-title">CadAI Assistant</span>
+          <span class="ctx-pill" id="ai-pill">Modeling</span>
+        </div>
+        <div class="prompt-box">
+          “Model a 120 × 80 × 12 mm flange with R16 corners, Ø34 through-bore, 4× Ø10 bolt holes, and 1.5 mm bore chamfer.”
+        </div>
+        <div class="active-op-card">
+          <div class="active-op-label" id="op-label">Active Operation</div>
+          <div class="active-op-val" id="op-val">Sketch1 on Top Plane</div>
+          <div class="active-op-sub" id="op-sub">Normal To · 0 entities</div>
+        </div>
+      </div>
+
+      <div class="wb-tree" id="feature-tree">
+        <div class="tree-header">
+          <span>Feature History</span>
+          <span id="tree-count">0 / 6</span>
+        </div>
+        <div class="tree-row datum"><span class="ico">◇</span><span>Front Plane</span></div>
+        <div class="tree-row datum" id="row-top-plane"><span class="ico">◇</span><span>Top Plane</span><span class="meta">XY</span></div>
+        <div class="tree-row datum"><span class="ico">◇</span><span>Right Plane</span></div>
+        <div class="tree-row datum"><span class="ico">⊕</span><span>Origin</span><span class="meta">0,0,0</span></div>
+        <div id="dynamic-tree"></div>
+
+        <div class="tree-footer">
+          <div class="metric-chip">
+            <span>Envelope</span>
+            <strong id="m-env">120×80×12</strong>
+          </div>
+          <div class="metric-chip" id="m-status-chip">
+            <span>Validation</span>
+            <strong id="m-status">In progress</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3D CAD Viewport (1020 x 654 = 72.4% of frame) -->
+    <main class="wb-viewport">
+      <canvas id="gl-canvas" width="2040" height="1308"></canvas>
+      <canvas id="hud-canvas" width="2040" height="1308"></canvas>
+
+      <div class="vp-hud-tl">
+        <div class="hud-pill"><span class="dot"></span><span id="vp-view-label">Top · Normal To</span></div>
+        <div class="hud-pill light" id="vp-mode-label">Sketch Plane</div>
+      </div>
+
+      <div class="vp-hud-tr">
+        <div class="hud-pill light" id="vp-dim-status">MMGS · 1:1</div>
+      </div>
+
+      <div class="vp-beat-banner">
+        <span class="step-num" id="beat-num">01</span>
+        <span id="beat-text">Blank sketch plane · Top Plane</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Status Bar -->
+  <footer class="wb-statusbar">
+    <div class="status-group">
+      <span class="active-txt">Units: MMGS (mm)</span>
+      <span id="st-sketch">Sketch: Open</span>
+      <span id="st-bodies">Solid Bodies: 0</span>
+    </div>
+    <div class="status-group">
+      <span>AutoGenCAD · Procedural 3D render</span>
+    </div>
+  </footer>
+</div>
+
+<script type="module">
+import {
+  CadGL, M4, makeCamera, projectToScreen, lerp, clamp, seg,
+  easeInOutCubic, easeOutCubic, easeOutQuart,
+  roundedRectLoop, circleLoop, buildFlangePlateMesh, buildCylinderMesh, buildPlaneQuadMesh,
+  drawTriad, drawSmartDimension, drawLeaderCallout, drawRelationBadge, drawProjectedPolyline,
+  drawArrowHead, roundRect
+} from './cad-engine.js';
+
+const VP_W = 1020;
+const VP_H = 654;
+const DPR = 2;
+
+const glCanvas = document.getElementById('gl-canvas');
+const hudCanvas = document.getElementById('hud-canvas');
+const cadGL = new CadGL(glCanvas);
+const ctx = hudCanvas.getContext('2d');
+
+// Prebuild static helper meshes
+const topPlaneMesh = buildPlaneQuadMesh(168, 120, -0.08);
+const shadowPlaneMesh = buildFlangePlateMesh({ width: 124, height: 84, cornerRadius: 17, z0: -0.35, z1: -0.25, holes: [] });
+const plateBaseOutline = roundedRectLoop(120, 80, 16, 16);
+const centerBoreCircle = circleLoop(0, 0, 17, 56);
+const holeCoords = [
+  [44, -24],
+  [-44, -24],
+  [-44, 24],
+  [44, 24]
+];
+
+const featureList = [
+  { id: 'sk1', label: 'Sketch1', meta: '120×80 R16', icon: '✎', indent: false },
+  { id: 'ext1', label: 'Boss-Extrude1', meta: '12.0 mm', icon: '▣', indent: false },
+  { id: 'sk2', label: 'Sketch2', meta: 'Ø34.0', icon: '◎', indent: true },
+  { id: 'cut1', label: 'Cut-Extrude1', meta: 'Thru All', icon: '⊘', indent: false },
+  { id: 'cut2', label: 'Cut-Extrude2', meta: 'Ø10.0', icon: '○', indent: false },
+  { id: 'pat1', label: 'LPattern1', meta: '2×2 (4×)', icon: '⊞', indent: false },
+  { id: 'chm1', label: 'Chamfer1', meta: '1.5×45°', icon: '◿', indent: false }
+];
+
+// Single source of truth for Boss-Extrude1 depth (used by sidebar, banner, 3D preview & viewport HUD)
+const EXTRUDE_START_T = 5.25;
+const EXTRUDE_END_T = 6.70;
+function getExtrudeDepth(t) {
+  if (t < EXTRUDE_START_T) return 0.0;
+  if (t >= EXTRUDE_END_T) return 12.0;
+  return lerp(0.0, 12.0, seg(t, EXTRUDE_START_T, EXTRUDE_END_T, easeOutCubic));
+}
+
+// Cache quantized plate meshes so rendering is blazing fast
+const meshCache = new Map();
+function getPlateMesh(thickness, activeHolesCount, hasCenterBore, boreChamfer) {
+  const thQ = Math.round(thickness * 40) / 40;
+  const chQ = Math.round(boreChamfer * 40) / 40;
+  const key = `${thQ}|${activeHolesCount}|${hasCenterBore ? 1 : 0}|${chQ}`;
+  if (meshCache.has(key)) return meshCache.get(key);
+  const holes = [];
+  if (hasCenterBore) {
+    // Prompt specifies 1.5 mm bore chamfer ONLY (no bolt-hole or outer-rim chamfers)
+    holes.push({ cx: 0, cy: 0, r: 17, chamfer: chQ, segs: 52 });
+  }
+  for (let i = 0; i < activeHolesCount; i++) {
+    holes.push({ cx: holeCoords[i][0], cy: holeCoords[i][1], r: 5, chamfer: 0, segs: 28 });
+  }
+  const mesh = buildFlangePlateMesh({
+    width: 120,
+    height: 80,
+    cornerRadius: 16,
+    z0: 0,
+    z1: Math.max(0.25, thQ),
+    holes,
+    outerChamfer: 0
+  });
+  if (meshCache.size > 160) meshCache.clear();
+  meshCache.set(key, mesh);
+  return mesh;
+}
+
+// Build 3D edge loop float32 for cyan selection highlight (central bore top edge only)
+function makeLoopLines3D(loop2D, z) {
+  const arr = [];
+  for (let i = 0; i < loop2D.length; i++) {
+    const a = loop2D[i], b = loop2D[(i + 1) % loop2D.length];
+    arr.push(a[0], a[1], z, b[0], b[1], z);
+  }
+  return new Float32Array(arr);
+}
+const boreTopEdgeLines = makeLoopLines3D(centerBoreCircle, 12.06);
+
+function updateSidebarAndChrome(t) {
+  // Determine active tool, beat info, and tree state
+  let activeTool = 'sketch';
+  const doneTools = new Set();
+  let beatNum = '01', beatText = 'Open blank sketch on Top Plane';
+  let viewLabel = 'Top · Normal To', modeLabel = 'Sketch Plane';
+  let opLabel = 'Active Sketch', opVal = 'Sketch1 · Top Plane', opSub = 'Ready on blank datum plane';
+  let stSketch = 'Sketch: Active', stBodies = 'Solid Bodies: 0';
+  let aiPill = 'Sketching';
+  let completedCount = 0;
+  let activeFeatureIdx = 0;
+  let validText = 'In progress', validPass = false;
+
+  if (t < 1.35) {
+    activeTool = 'sketch';
+    activeFeatureIdx = 0;
+  } else if (t < 4.30) {
+    activeTool = 'sketch';
+    activeFeatureIdx = 0;
+    beatNum = '02';
+    beatText = t < 3.45
+      ? 'Draw 120 × 80 mm rounded flange · apply dimensions'
+      : 'Sketch1 fully defined · R16 concentric corners';
+    opVal = '120 × 80 mm · R16.0';
+    opSub = t < 3.45 ? 'Adding Smart Dimensions…' : 'Fully Defined · Closed contour';
+    stSketch = t < 3.45 ? 'Sketch: Under Defined' : 'Sketch: Fully Defined';
+  } else if (t < 7.45) {
+    doneTools.add('sketch');
+    activeTool = 'extrude';
+    activeFeatureIdx = 1;
+    completedCount = t >= EXTRUDE_END_T ? 2 : 1;
+    const h = getExtrudeDepth(t).toFixed(1);
+    beatNum = '03';
+    beatText = t < EXTRUDE_START_T
+      ? 'Orient to 3D Isometric · start Boss-Extrude'
+      : t < EXTRUDE_END_T
+        ? `Boss-Extrude growing solid flange · ${h} mm`
+        : 'Boss-Extrude1 committed · 12.0 mm solid body';
+    viewLabel = t < 4.8 ? 'Rotating → Isometric' : 'Isometric · 3D';
+    modeLabel = 'Shaded w/ Edges';
+    opLabel = 'Feature · Extrude';
+    opVal = `Boss-Extrude1 · ${h} mm`;
+    opSub = 'Direction 1: Blind · Merge result';
+    stSketch = 'Sketch1: Fully Defined';
+    stBodies = t >= EXTRUDE_END_T ? 'Solid Bodies: 1' : 'Preview: Extrude';
+    aiPill = 'Extruding';
+  } else if (t < 10.65) {
+    doneTools.add('sketch'); doneTools.add('extrude');
+    activeTool = 'cut';
+    const isCutPhase = t >= 9.05;
+    activeFeatureIdx = isCutPhase ? 3 : 2;
+    completedCount = t >= 9.95 ? 4 : (isCutPhase ? 3 : 2);
+    beatNum = '04';
+    beatText = t < 9.05
+      ? 'Sketch Ø34.0 mm center bore on top face'
+      : t < 9.95
+        ? 'Cut-Extrude · Through All material removal'
+        : 'Ø34.0 mm through-bore cut cleanly through solid';
+    viewLabel = 'Isometric · Top Tilt';
+    modeLabel = 'Shaded w/ Edges';
+    opLabel = isCutPhase ? 'Feature · Cut' : 'Active Sketch';
+    opVal = isCutPhase ? 'Cut-Extrude1 · Through All' : 'Sketch2 · Ø34.0 mm Bore';
+    opSub = isCutPhase ? 'Subtracting cylindrical bore' : 'Concentric to Origin · Z = 12 mm';
+    stSketch = 'Sketch2: Fully Defined';
+    stBodies = 'Solid Bodies: 1';
+    aiPill = 'Cutting';
+  } else if (t < 13.85) {
+    doneTools.add('sketch'); doneTools.add('extrude'); doneTools.add('cut');
+    activeTool = t < 12.20 ? 'cut' : 'pattern';
+    activeFeatureIdx = t < 12.20 ? 4 : 5;
+    completedCount = t >= 13.55 ? 6 : (t >= 12.20 ? 5 : 4);
+    beatNum = '05';
+    beatText = t < 12.20
+      ? 'Cut Ø10.0 mm seed bolt hole concentric to R16 corner'
+      : '2×2 Linear Pattern · 4× Ø10.0 mm through-holes (88 × 48 mm)';
+    viewLabel = 'Isometric · 3D';
+    modeLabel = 'Shaded w/ Edges';
+    opLabel = t < 12.20 ? 'Feature · Hole Cut' : 'Feature · Pattern';
+    opVal = t < 12.20 ? 'Cut-Extrude2 · Ø10.0 Thru' : 'LPattern1 · 4× Instances';
+    opSub = t < 12.20 ? 'Concentric to R16 corner (+44, -24)' : 'Pitch: 88.0 mm × 48.0 mm';
+    stSketch = 'Pattern: 4 instances';
+    stBodies = 'Solid Bodies: 1';
+    aiPill = 'Patterning';
+  } else if (t < 16.05) {
+    doneTools.add('sketch'); doneTools.add('extrude'); doneTools.add('cut'); doneTools.add('pattern');
+    activeTool = 'chamfer';
+    activeFeatureIdx = 6;
+    completedCount = t >= 15.80 ? 7 : 6;
+    beatNum = '06';
+    beatText = t < 15.05
+      ? 'Closeup inspection · select central Ø34 bore edge'
+      : 'Apply 1.5 mm × 45° Chamfer to central bore';
+    viewLabel = 'Closeup · Central Bore';
+    modeLabel = 'Shaded w/ Edges';
+    opLabel = 'Feature · Chamfer';
+    opVal = 'Chamfer1 · 1.5 mm × 45°';
+    opSub = 'Central Ø34 bore top edge';
+    stSketch = 'Edge selected: Ø34 bore';
+    stBodies = 'Solid Bodies: 1';
+    aiPill = 'Finishing';
+  } else {
+    doneTools.add('sketch'); doneTools.add('extrude'); doneTools.add('cut'); doneTools.add('pattern'); doneTools.add('chamfer');
+    activeTool = '';
+    activeFeatureIdx = 7;
+    completedCount = 7;
+    beatNum = 'OK';
+    beatText = 'Finished flange plate · 120 × 80 × 12 mm · 6 features verified';
+    viewLabel = 'Isometric · Finished';
+    modeLabel = 'Shaded w/ Edges';
+    opLabel = 'Verification';
+    opVal = 'All 6 features verified';
+    opSub = 'Ø34 thru · 4× Ø10 thru · C1.5×45°';
+    stSketch = 'Rebuild: Clean (0 errors)';
+    stBodies = 'Solid Bodies: 1';
+    aiPill = 'Verified';
+    validText = 'PASS · 0 err';
+    validPass = true;
+  }
+
+  // Update tool strip
+  document.querySelectorAll('#tool-strip .wb-tool').forEach((el) => {
+    const key = el.dataset.tool;
+    el.classList.toggle('active', key === activeTool);
+    el.classList.toggle('done', doneTools.has(key));
+  });
+
+  document.getElementById('ai-pill').textContent = aiPill;
+  document.getElementById('op-label').textContent = opLabel;
+  document.getElementById('op-val').textContent = opVal;
+  document.getElementById('op-sub').textContent = opSub;
+  document.getElementById('vp-view-label').textContent = viewLabel;
+  document.getElementById('vp-mode-label').textContent = modeLabel;
+  document.getElementById('beat-num').textContent = beatNum;
+  document.getElementById('beat-text').textContent = beatText;
+  document.getElementById('st-sketch').textContent = stSketch;
+  document.getElementById('st-bodies').textContent = stBodies;
+  document.getElementById('tree-count').textContent = `${Math.min(6, Math.max(0, completedCount - 1))} / 6`;
+  document.getElementById('m-status').textContent = validText;
+  document.getElementById('m-status-chip').classList.toggle('pass', validPass);
+  document.getElementById('row-top-plane').classList.toggle('active', t < 1.35);
+
+  // Render synchronized feature history with rollback bar
+  const treeEl = document.getElementById('dynamic-tree');
+  let html = '';
+  featureList.forEach((f, idx) => {
+    const isDone = idx < activeFeatureIdx || (t >= 16.0);
+    const isActive = idx === activeFeatureIdx && t < 16.0;
+    const isPending = idx > activeFeatureIdx;
+    const cls = ['tree-row', f.indent ? 'indent' : '', isDone ? 'done' : isActive ? 'active' : 'pending'].filter(Boolean).join(' ');
+    html += `<div class="${cls}"><span class="ico">${isDone ? '✓' : f.icon}</span><span>${f.label}</span><span class="meta">${f.meta}</span></div>`;
+    if (isActive) {
+      html += `<div class="rollback-bar"></div>`;
+    }
+  });
+  if (t >= 16.0) {
+    html += `<div class="rollback-bar"></div>`;
+  }
+  treeEl.innerHTML = html;
+}
+
+function getCameraForTime(t) {
+  // Smooth keyframed CAD camera choreography:
+  // Normal-To (Top) -> Isometric -> Top-Tilt -> Isometric -> Closeup -> Finished Hero Isometric
+  let az = -90, el = 89.6, dist = 242, target = [0, 0, 0];
+
+  if (t < 4.30) {
+    const p = seg(t, 1.2, 4.2, easeInOutCubic);
+    az = -90;
+    el = 89.6;
+    dist = lerp(266, 250, p);
+    target = [0, -5, 0];
+  } else if (t < 5.35) {
+    // Normal-To -> Isometric
+    const p = seg(t, 4.30, 5.35, easeInOutCubic);
+    az = lerp(-90, -52, p);
+    el = lerp(89.6, 33, p);
+    dist = lerp(250, 234, p);
+    target = [0, lerp(-5, 0, p), lerp(0, 4, p)];
+  } else if (t < 7.45) {
+    const p = seg(t, 5.35, 7.45, easeInOutCubic);
+    az = lerp(-52, -48, p);
+    el = lerp(33, 34, p);
+    dist = lerp(234, 228, p);
+    target = [0, 0, 4];
+  } else if (t < 10.65) {
+    // Tilt gently up to highlight top face & through-bore cut
+    const pIn = seg(t, 7.45, 8.20, easeInOutCubic);
+    const pDrift = seg(t, 8.20, 10.65, easeInOutCubic);
+    az = lerp(-48, -56, pIn) + lerp(0, 8, pDrift);
+    el = lerp(34, 43, pIn) - lerp(0, 7, seg(t, 9.7, 10.65));
+    dist = lerp(228, 218, pIn);
+    target = [0, 0, 4];
+  } else if (t < 13.85) {
+    // Clear isometric for 4x corner bolt pattern
+    const p = seg(t, 10.65, 13.85, easeInOutCubic);
+    az = lerp(-48, -56, p);
+    el = lerp(36, 40, p);
+    dist = lerp(218, 226, p);
+    target = [0, 0, 4];
+  } else if (t < 16.05) {
+    // Smooth closeup focused squarely on central Ø34 bore for 1.5 mm x 45-deg bore chamfer
+    const pIn = seg(t, 13.85, 14.65, easeInOutCubic);
+    const pOrbit = seg(t, 14.65, 16.05, easeInOutCubic);
+    az = lerp(-56, -42, pIn) + lerp(0, 10, pOrbit);
+    el = lerp(40, 31, pIn) + lerp(0, 2, pOrbit);
+    dist = lerp(226, 130, pIn);
+    target = [0, 0, lerp(4, 10, pIn)];
+  } else {
+    // Pull back to gleaming finished isometric hero presentation
+    const pOut = seg(t, 16.05, 16.95, easeOutCubic);
+    const pHero = seg(t, 16.95, 18.00, easeInOutCubic);
+    az = lerp(-32, -51, pOut) - lerp(0, 3.5, pHero);
+    el = lerp(33, 34, pOut) + lerp(0, 1.2, pHero);
+    dist = lerp(130, 238, pOut);
+    target = [0, lerp(0, -4, pOut), lerp(10, -1.5, pOut)];
+  }
+
+  return makeCamera({ azDeg: az, elDeg: el, dist, target, fovDeg: 28, aspect: VP_W / VP_H });
+}
+
+function drawGridOnTopPlane(camera, alpha) {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = 'rgba(56, 86, 112, 0.22)';
+  for (let x = -80; x <= 80; x += 10) {
+    const a = projectToScreen(camera.vp, [x, -56, 0], VP_W, VP_H);
+    const b = projectToScreen(camera.vp, [x, 56, 0], VP_W, VP_H);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (let y = -50; y <= 50; y += 10) {
+    const a = projectToScreen(camera.vp, [-80, y, 0], VP_W, VP_H);
+    const b = projectToScreen(camera.vp, [80, y, 0], VP_W, VP_H);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  // Origin axes on sketch plane
+  const ox0 = projectToScreen(camera.vp, [-72, 0, 0.05], VP_W, VP_H);
+  const ox1 = projectToScreen(camera.vp, [72, 0, 0.05], VP_W, VP_H);
+  const oy0 = projectToScreen(camera.vp, [0, -50, 0.05], VP_W, VP_H);
+  const oy1 = projectToScreen(camera.vp, [0, 50, 0.05], VP_W, VP_H);
+  ctx.strokeStyle = 'rgba(182, 58, 42, 0.55)';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([8, 4, 2, 4]);
+  ctx.beginPath(); ctx.moveTo(ox0.x, ox0.y); ctx.lineTo(ox1.x, ox1.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(oy0.x, oy0.y); ctx.lineTo(oy1.x, oy1.y); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Origin icon
+  const org = projectToScreen(camera.vp, [0, 0, 0.05], VP_W, VP_H);
+  ctx.fillStyle = '#c84b36';
+  ctx.beginPath(); ctx.arc(org.x, org.y, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Datum plane corner label inside upper-left grid pocket (clear of HUD pills, dimensions & edges!)
+  const corner = projectToScreen(camera.vp, [-78, 42, 0.05], VP_W, VP_H);
+  ctx.font = '600 11px "Plex Mono", monospace';
+  ctx.fillStyle = '#2e5d88';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('TOP PLANE', corner.x + 4, corner.y);
+  ctx.restore();
+}
+
+function renderFrame(t) {
+  updateSidebarAndChrome(t);
+  const camera = getCameraForTime(t);
+  cadGL.beginFrame(camera);
+
+  // 1. Subtle studio floor shadow once solid exists
+  if (t >= 6.70) {
+    const shAlpha = clamp((t - 6.70) / 0.35) * 0.14;
+    cadGL.drawMesh(shadowPlaneMesh, {
+      color: [0.18, 0.24, 0.30, shAlpha],
+      drawEdges: false,
+      depthWrite: false
+    });
+  }
+
+  // 2. Translucent Top Plane datum (prominent during sketch, softly fades out once solid exists)
+  const planeAlpha = t < 5.3 ? 1.0 : 1.0 - seg(t, 5.3, 6.7);
+  if (planeAlpha > 0.01) {
+    cadGL.drawMesh(topPlaneMesh, {
+      color: [0.34, 0.62, 0.88, 0.12 * planeAlpha],
+      edgeColor: [0.22, 0.50, 0.78, 0.75 * planeAlpha],
+      depthWrite: false
+    });
+  }
+
+  // 3. Solid flange body (or translucent amber Boss-Extrude growth preview!)
+  const extrudeDepth = getExtrudeDepth(t);
+  const hasSolid = t >= EXTRUDE_END_T;
+  const isExtrudePreview = t >= EXTRUDE_START_T && t < EXTRUDE_END_T && extrudeDepth >= 0.25;
+  const hasCenterBore = t >= 9.90;
+
+  let activeHolesCount = 0;
+  if (t >= 12.10) activeHolesCount = 1;
+  if (t >= 12.65) activeHolesCount = 2;
+  if (t >= 13.05) activeHolesCount = 3;
+  if (t >= 13.45) activeHolesCount = 4;
+
+  const chamferAmt = t >= 15.05 ? lerp(0, 1.5, seg(t, 15.05, 15.75, easeOutCubic)) : 0;
+
+  if (hasSolid) {
+    const plateMesh = getPlateMesh(extrudeDepth, activeHolesCount, hasCenterBore, chamferAmt);
+    const faceSelectPulse = (t >= 7.45 && t < 7.95)
+      ? Math.sin(clamp((t - 7.45) / 0.50) * Math.PI) * 0.25
+      : 0;
+    cadGL.drawMesh(plateMesh, {
+      color: [0.76, 0.81, 0.86, 1.0],
+      edgeColor: [0.14, 0.19, 0.24, 0.94],
+      metallic: 0.42,
+      shininess: 48.0,
+      highlight: [0.18, 0.54, 0.90],
+      highlightAmt: faceSelectPulse
+    });
+  } else if (isExtrudePreview) {
+    const ghostMesh = getPlateMesh(extrudeDepth, 0, false, 0);
+    cadGL.drawMesh(ghostMesh, {
+      color: [0.89, 0.62, 0.22, 0.72],
+      edgeColor: [0.68, 0.39, 0.08, 0.96],
+      metallic: 0.15,
+      shininess: 22.0,
+      depthWrite: true
+    });
+  }
+
+  // 4. Cut-Extrude1 (Center Bore Ø34) translucent crimson-amber plunge volume
+  if (t >= 9.05 && t < 9.90) {
+    const plunge = seg(t, 9.05, 9.78, easeOutCubic);
+    const zBot = lerp(11.8, -3.5, plunge);
+    const cutCyl = buildCylinderMesh(17, zBot, 13.2, 48, 0, 0);
+    cadGL.drawMesh(cutCyl, {
+      color: [0.86, 0.34, 0.24, 0.58],
+      edgeColor: [0.72, 0.18, 0.12, 0.95],
+      depthWrite: false
+    });
+  }
+
+  // 5. Cut-Extrude2 (Seed Corner Hole Ø10) plunge volume
+  if (t >= 11.55 && t < 12.10) {
+    const plunge = seg(t, 11.55, 12.02, easeOutCubic);
+    const zBot = lerp(11.8, -3.5, plunge);
+    const cutSeed = buildCylinderMesh(5, zBot, 13.2, 28, holeCoords[0][0], holeCoords[0][1]);
+    cadGL.drawMesh(cutSeed, {
+      color: [0.86, 0.34, 0.24, 0.62],
+      edgeColor: [0.72, 0.18, 0.12, 0.95],
+      depthWrite: false
+    });
+  }
+
+  // 6. Pattern preview cylinders right before each instance commits
+  if (t >= 12.25 && t < 13.45) {
+    const thresholds = [12.65, 13.05, 13.45];
+    for (let i = 1; i < 4; i++) {
+      if (t < thresholds[i - 1]) {
+        const p = seg(t, 12.25 + (i - 1) * 0.25, thresholds[i - 1], easeOutCubic);
+        if (p > 0.02) {
+          const zBot = lerp(12.0, -3.0, p);
+          const cyl = buildCylinderMesh(5, zBot, 13.0, 28, holeCoords[i][0], holeCoords[i][1]);
+          cadGL.drawMesh(cyl, {
+            color: [0.88, 0.56, 0.20, 0.52],
+            edgeColor: [0.75, 0.38, 0.08, 0.92],
+            depthWrite: false
+          });
+        }
+      }
+    }
+  }
+
+  // 7. Cyan selected edge highlight right before Chamfer1 applies (bore top edge only)
+  if (t >= 14.55 && t < 15.10) {
+    const pulse = 0.65 + 0.35 * Math.sin((t - 14.55) * 16);
+    cadGL.drawLines(boreTopEdgeLines, { color: [0.10, 0.62, 0.98, pulse], edgeBias: 0.0005 });
+  }
+
+  // ==================== 2D OVERLAY CANVAS (2x DPR) ====================
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, VP_W, VP_H);
+
+  // Subtle sketch plane grid during blank/sketch beats
+  drawGridOnTopPlane(camera, planeAlpha);
+
+  // --- Beat 2: Sketch1 (120 x 80 R16) progressive drawing & Smart Dimensions ---
+  if (t >= 1.35 && t < EXTRUDE_END_T) {
+    const drawProg = seg(t, 1.35, 2.75, easeInOutCubic);
+    const fullyDefined = t >= 3.45;
+    const sketchFade = t < 5.35 ? 1.0 : 1.0 - seg(t, 5.35, 6.20);
+    const pts3D = plateBaseOutline.map(([x, y]) => [x, y, 0.08]);
+
+    // Soft light-blue closed-profile interior tint once loop closes
+    if (drawProg >= 0.99 && t < 5.30) {
+      const fillAlpha = seg(t, 2.75, 3.15) * (1 - seg(t, 5.1, 5.30));
+      ctx.save();
+      ctx.globalAlpha = 0.14 * fillAlpha;
+      ctx.fillStyle = fullyDefined ? '#3c7eb8' : '#4a90d9';
+      ctx.beginPath();
+      pts3D.forEach((p, idx) => {
+        const s = projectToScreen(camera.vp, p, VP_W, VP_H);
+        if (idx === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const strokeCol = fullyDefined ? '#121a22' : '#1b6cc9';
+    const tip = drawProjectedPolyline(ctx, camera.vp, pts3D, VP_W, VP_H, {
+      stroke: strokeCol,
+      lineWidth: 2.4,
+      progress: drawProg,
+      closed: true,
+      alpha: sketchFade
+    });
+
+    // Active CAD sketch pen point while drawing
+    if (drawProg < 0.99 && tip) {
+      ctx.save();
+      ctx.strokeStyle = '#c84b36';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(tip.x, tip.y, 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#c84b36';
+      ctx.beginPath();
+      ctx.arc(tip.x, tip.y, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Smart Dimensions on Sketch1
+    const dimFade = sketchFade;
+    const d1A = seg(t, 2.70, 3.00) * dimFade;
+    const d2A = seg(t, 3.00, 3.30) * dimFade;
+    const d3A = seg(t, 3.30, 3.60) * dimFade;
+
+    if (d1A > 0.01) {
+      const pL = projectToScreen(camera.vp, [-60, -40, 0.08], VP_W, VP_H);
+      const pR = projectToScreen(camera.vp, [60, -40, 0.08], VP_W, VP_H);
+      drawSmartDimension(ctx, pL, pR, { x: 0, y: 40 }, '120.0 mm', { alpha: d1A });
+    }
+    if (d2A > 0.01) {
+      const pB = projectToScreen(camera.vp, [60, -40, 0.08], VP_W, VP_H);
+      const pT = projectToScreen(camera.vp, [60, 40, 0.08], VP_W, VP_H);
+      drawSmartDimension(ctx, pB, pT, { x: 46, y: 0 }, '80.0 mm', { alpha: d2A });
+    }
+    if (d3A > 0.01) {
+      const cArc = projectToScreen(camera.vp, [44 + 16 * 0.707, 24 + 16 * 0.707, 0.08], VP_W, VP_H);
+      drawLeaderCallout(ctx, cArc, { x: cArc.x + 28, y: cArc.y - 24 }, '4× R16.0', { alpha: d3A });
+      // Geometric relation badges (Symmetric / Horizontal / Tangent)
+      const relH = projectToScreen(camera.vp, [0, 40, 0.08], VP_W, VP_H);
+      const relV = projectToScreen(camera.vp, [-60, 0, 0.08], VP_W, VP_H);
+      drawRelationBadge(ctx, relH.x, relH.y - 14, '═', d3A);
+      drawRelationBadge(ctx, relV.x - 14, relV.y, '║', d3A);
+    }
+  }
+
+  // --- Beat 3: Live Boss-Extrude 3D Drag Arrow & Depth Ruler (same getExtrudeDepth(t)!) ---
+  if (isExtrudePreview) {
+    const h = extrudeDepth;
+    const pBase = projectToScreen(camera.vp, [0, 0, 0], VP_W, VP_H);
+    const pTop = projectToScreen(camera.vp, [0, 0, h + 18], VP_W, VP_H);
+    const pEdge0 = projectToScreen(camera.vp, [60, -24, 0], VP_W, VP_H);
+    const pEdge1 = projectToScreen(camera.vp, [60, -24, h], VP_W, VP_H);
+
+    // Central golden drag arrow
+    ctx.save();
+    ctx.strokeStyle = '#c86a12';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(pBase.x, pBase.y);
+    ctx.lineTo(pTop.x, pTop.y);
+    ctx.stroke();
+    drawArrowHead(ctx, pTop.x, pTop.y, Math.atan2(pTop.y - pBase.y, pTop.x - pBase.x), 11, '#c86a12');
+    ctx.restore();
+
+    // Live depth pill
+    drawSmartDimension(ctx, pEdge0, pEdge1, { x: 46, y: 8 }, `D1 = ${h.toFixed(1)} mm`, {
+      color: '#8f4707',
+      bg: '#fff7eb',
+      border: '#d18224'
+    });
+  }
+
+  // --- Beat 4: Sketch2 (Center Bore Ø34) & Cut-Extrude Arrow ---
+  if (t >= 7.90 && t < 9.95) {
+    const prog = seg(t, 7.95, 8.75, easeInOutCubic);
+    const isCutting = t >= 9.05;
+    const pts3D = centerBoreCircle.map(([x, y]) => [x, y, 12.12]);
+    drawProjectedPolyline(ctx, camera.vp, pts3D, VP_W, VP_H, {
+      stroke: isCutting ? '#c84b36' : '#141d24',
+      lineWidth: 2.4,
+      progress: prog,
+      closed: true
+    });
+
+    // Center crosshairs on top face
+    const cFade = seg(t, 7.90, 8.25);
+    if (cFade > 0.01) {
+      drawProjectedPolyline(ctx, camera.vp, [[-24, 0, 12.12], [24, 0, 12.12]], VP_W, VP_H, {
+        stroke: 'rgba(180, 62, 46, 0.65)', lineWidth: 1.1, dash: [6, 3], alpha: cFade
+      });
+      drawProjectedPolyline(ctx, camera.vp, [[0, -24, 12.12], [0, 24, 12.12]], VP_W, VP_H, {
+        stroke: 'rgba(180, 62, 46, 0.65)', lineWidth: 1.1, dash: [6, 3], alpha: cFade
+      });
+      const oTop = projectToScreen(camera.vp, [0, 0, 12.12], VP_W, VP_H);
+      drawRelationBadge(ctx, oTop.x + 14, oTop.y - 12, '◎', seg(t, 8.35, 8.65));
+    }
+
+    // Ø34.0 callout
+    const dAlpha = seg(t, 8.55, 8.90);
+    if (dAlpha > 0.01) {
+      const rim = projectToScreen(camera.vp, [17 * 0.707, 17 * 0.707, 12.12], VP_W, VP_H);
+      drawLeaderCallout(ctx, rim, { x: rim.x + 36, y: rim.y - 34 }, 'Ø34.0 mm', { alpha: dAlpha });
+    }
+
+    // Downward cut-through arrow during Cut-Extrude
+    if (isCutting) {
+      const plunge = seg(t, 9.05, 9.78, easeOutCubic);
+      const a0 = projectToScreen(camera.vp, [0, 0, 14], VP_W, VP_H);
+      const a1 = projectToScreen(camera.vp, [0, 0, lerp(12, -12, plunge)], VP_W, VP_H);
+      ctx.save();
+      ctx.strokeStyle = '#b93624';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.stroke();
+      drawArrowHead(ctx, a1.x, a1.y, Math.atan2(a1.y - a0.y, a1.x - a0.x), 11, '#b93624');
+      ctx.restore();
+      const tag = projectToScreen(camera.vp, [0, 0, -14], VP_W, VP_H);
+      ctx.save();
+      ctx.font = '600 11.5px "Plex Mono", monospace';
+      const txt = 'CUT · THROUGH ALL';
+      const tw = ctx.measureText(txt).width + 14;
+      ctx.fillStyle = '#fef2f0';
+      ctx.strokeStyle = '#c84b36';
+      roundRect(ctx, tag.x - tw / 2, tag.y - 10, tw, 21, 4);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#9f2c1c';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, tag.x, tag.y + 0.5);
+      ctx.restore();
+    }
+  }
+
+  // --- Beat 5: Seed Bolt Hole & 4x Pattern Pitch Box ---
+  if (t >= 10.65 && t < 13.85) {
+    // Dashed 88 x 48 pitch rectangle on top face
+    const pitchAlpha = seg(t, 10.75, 11.15) * (1 - seg(t, 13.55, 13.85));
+    if (pitchAlpha > 0.01) {
+      const pitchRect = [
+        [44, -24, 12.14], [-44, -24, 12.14], [-44, 24, 12.14], [44, 24, 12.14]
+      ];
+      drawProjectedPolyline(ctx, camera.vp, pitchRect, VP_W, VP_H, {
+        stroke: '#2d6fa8', lineWidth: 1.25, dash: [6, 4], closed: true, alpha: pitchAlpha
+      });
+    }
+
+    // Seed hole sketch before cut
+    if (t < 12.10) {
+      const sProg = seg(t, 10.70, 11.35, easeInOutCubic);
+      const seedLoop = circleLoop(44, -24, 5, 32).map(([x, y]) => [x, y, 12.15]);
+      drawProjectedPolyline(ctx, camera.vp, seedLoop, VP_W, VP_H, {
+        stroke: t >= 11.55 ? '#c84b36' : '#121a22', lineWidth: 2.2, progress: sProg, closed: true
+      });
+      const rim = projectToScreen(camera.vp, [44 + 5, -24, 12.15], VP_W, VP_H);
+      drawLeaderCallout(ctx, rim, { x: rim.x + 30, y: rim.y - 24 }, 'Ø10.0 THRU', { alpha: seg(t, 11.15, 11.45) });
+    }
+
+    // Pattern dimensions during 2x2 Linear Pattern
+    if (t >= 12.20) {
+      const pAlpha = seg(t, 12.20, 12.50) * (1 - seg(t, 13.55, 13.85));
+      const pA = projectToScreen(camera.vp, [-44, -24, 12.15], VP_W, VP_H);
+      const pB = projectToScreen(camera.vp, [44, -24, 12.15], VP_W, VP_H);
+      drawSmartDimension(ctx, pA, pB, { x: -10, y: 42 }, '88.0 mm (2×)', { alpha: pAlpha });
+      const pC = projectToScreen(camera.vp, [44, -24, 12.15], VP_W, VP_H);
+      const pD = projectToScreen(camera.vp, [44, 24, 12.15], VP_W, VP_H);
+      drawSmartDimension(ctx, pC, pD, { x: 46, y: 6 }, '48.0 mm (2×)', { alpha: pAlpha });
+    }
+  }
+
+  // --- Beat 6: Closeup Bore Chamfer Callout ---
+  if (t >= 14.55 && t < 16.05) {
+    const cAlpha = seg(t, 14.60, 14.95) * (1 - seg(t, 15.85, 16.05));
+    const lip = projectToScreen(camera.vp, [17.75 * 0.707, -17.75 * 0.707, 11.4], VP_W, VP_H);
+    drawLeaderCallout(ctx, lip, { x: lip.x + 42, y: lip.y - 36 }, 'BORE CHAMFER 1.5 × 45°', {
+      color: '#0e4c86',
+      bg: '#eef7ff',
+      border: '#2577c8',
+      alpha: cAlpha
+    });
+  }
+
+  // --- Beat 7: Finished Isometric Hero Dimensions ---
+  if (t >= 16.55) {
+    const hAlpha = seg(t, 16.55, 17.00);
+    const pFL = projectToScreen(camera.vp, [-60, -40, 0], VP_W, VP_H);
+    const pFR = projectToScreen(camera.vp, [60, -40, 0], VP_W, VP_H);
+    const pBR = projectToScreen(camera.vp, [60, 40, 0], VP_W, VP_H);
+    drawSmartDimension(ctx, pFL, pFR, { x: -16, y: 38 }, '120.0 mm', { alpha: hAlpha });
+    drawSmartDimension(ctx, pFR, pBR, { x: 42, y: 18 }, '80.0 mm', { alpha: hAlpha });
+
+    const borePt = projectToScreen(camera.vp, [17 * 0.65, 17 * 0.76, 12], VP_W, VP_H);
+    drawLeaderCallout(ctx, borePt, { x: borePt.x + 36, y: borePt.y - 46 }, 'Ø34.0 THRU · C1.5', { alpha: hAlpha });
+
+    const holePt = projectToScreen(camera.vp, [-44, 24, 12], VP_W, VP_H);
+    drawLeaderCallout(ctx, holePt, { x: holePt.x - 36, y: holePt.y - 44 }, '4× Ø10.0 THRU', {
+      alpha: hAlpha,
+      alignRight: true
+    });
+  }
+
+  // 3D Orientation Triad in bottom-left of viewport (always rotating live with camera!)
+  drawTriad(ctx, camera, 46, VP_H - 46, 30);
+}
+
+window.FILM_DURATION = 18.0;
+window.renderFrame = renderFrame;
+// Render an immediate hero preview frame if opened directly in a browser
+renderFrame(17.2);
+</script>
+</body>
+</html>

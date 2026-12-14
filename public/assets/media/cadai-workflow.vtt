@@ -1,13 +1,22 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:01.700
-The browser workbench is set to model a spacer ring.
+00:00:00.000 --> 00:00:01.350
+Illustrated CAD workflow: CadAI opens a blank sketch on the Top Plane in Normal-To view.
 
-00:00:01.700 --> 00:00:04.700
-The example proposes a concentric sketch, a 10 mm extrusion, and a diameter check.
+00:00:01.350 --> 00:00:04.300
+A 120 by 80 millimeter rounded flange profile with R16 corners is sketched and fully defined with Smart Dimensions.
 
-00:00:04.700 --> 00:00:06.700
-The operator switches to a mounting plate with four holes.
+00:00:04.300 --> 00:00:07.450
+The viewport orbits to 3D isometric as Boss-Extrude grows the solid flange upward to 12 millimeters.
 
-00:00:06.700 --> 00:00:10.300
-The inspection example shows how to identify and review candidate through-holes.
+00:00:07.450 --> 00:00:10.650
+A concentric 34 millimeter bore is sketched on the top face, then Cut-Extrude removes material all the way through.
+
+00:00:10.650 --> 00:00:13.850
+A 10 millimeter corner bolt hole is cut through and expanded into a 2 by 2 pattern on an 88 by 48 millimeter pitch.
+
+00:00:13.850 --> 00:00:16.050
+The camera moves into a closeup as a 1.5 millimeter by 45 degree chamfer bevels the central bore.
+
+00:00:16.050 --> 00:00:18.000
+Finished isometric view: all six synchronized features in the history tree verify cleanly with zero errors.

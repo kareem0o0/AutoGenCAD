@@ -425,3 +425,25 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
 @media(max-width:510px){.capability-grid{grid-template-columns:minmax(0,1fr)}}
 .lab-film{width:min(100%,820px);margin:1.8rem auto 0}
 .film-library .two-grid{row-gap:2rem}
+.film-subhead{margin-top:clamp(2rem,4vw,3.2rem);padding-top:clamp(1.4rem,3vw,2.2rem);border-top:1px solid var(--line);margin-bottom:1.25rem}
+.film-subhead h3{font-size:clamp(1.3rem,2.2vw,1.8rem)}
+.trust-strip{border-top:1px solid var(--line);background:#f0efe8;padding-block:clamp(1.5rem,3vw,2.25rem)}
+.plan-price{display:flex;flex-direction:column;gap:.18rem}
+.plan-price span{display:block}
+.trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.15rem 1.5rem}
+.trust-grid>div{display:flex;flex-direction:column;gap:.28rem;padding-top:.2rem}
+.trust-grid .icon{width:20px;height:20px;color:var(--accent);margin-bottom:.2rem}
+.trust-grid strong{font:700 .95rem/1.3 var(--display);color:var(--ink)}
+.trust-grid span{font-size:.84rem;line-height:1.45;color:var(--muted)}
+.roi-panel{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(1.25rem,3.5vw,2.5rem);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(1.2rem,3vw,2rem)}
+.roi-inputs{display:flex;flex-direction:column;gap:.95rem}
+.roi-outputs{display:flex;flex-direction:column;justify-content:space-between;gap:1.1rem;border-left:1px solid var(--line);padding-left:clamp(1.2rem,3vw,2rem)}
+.roi-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.roi-metrics div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem}
+.roi-metrics dt{font-size:.76rem;color:var(--muted);line-height:1.35}
+.roi-metrics dd{margin:.28rem 0 0;font:800 clamp(1.25rem,2.2vw,1.6rem)/1.2 var(--display);color:var(--ink)}
+.roi-metrics div:first-child dd{color:var(--accent)}
+.roi-note{font-size:.82rem;color:var(--muted);line-height:1.5}
+@media(max-width:960px){.trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.roi-panel{grid-template-columns:minmax(0,1fr)}.roi-outputs{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:1.25rem}}
+@media(max-width:520px){.trust-grid,.roi-metrics{grid-template-columns:minmax(0,1fr)}}

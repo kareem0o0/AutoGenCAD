@@ -38,18 +38,18 @@ The former root-level static HTML deployment needs the build command and output 
 
 | Path | Purpose |
 | --- | --- |
-| `src/pages.mjs` | Public routes and page metadata |
+| `src/pages.mjs` | Public routes (16 pages including `/security/`) and page metadata |
 | `src/components.mjs` | Page layout, navigation, footer and shared components |
-| `src/home.mjs`, `src/products.mjs`, `src/resources.mjs` | Page content and product information |
+| `src/home.mjs`, `src/products.mjs`, `src/resources.mjs` | Page content, B2B product positioning, Security & IP model, and inquiry tracks |
 | `src/studio.mjs`, `src/demos.mjs`, `src/labs.mjs` | Interactive model, revision, part, and assembly workbenches with video embeds |
 | `src/capabilities.mjs` | Product-specific capability sections and example scenarios |
-| `src/pricing.mjs` | Editable proposed USD plan prices, scopes and contact links |
+| `src/pricing.mjs` | Editable B2B engagement tiers (Blueprint Audit, Turnkey Build, Runtime License, Private CadAI) and interactive ROI estimator |
 | `public/assets/site.css`, `public/assets/site.js` | Design tokens, responsive styling and progressive enhancement |
 | `public/assets/media/` | Replaceable concept images, recorded MP4 browser demos, WebP posters and captions |
 | `public/assets/fonts/` | Locally hosted Manrope, IBM Plex Sans and IBM Plex Mono, with their licenses |
-| `scripts/` | Static build, local HTTP preview and output checks |
+| `scripts/` | Static build, local HTTP preview, output checks, and procedural 3D film renderer (`scripts/films/`) |
 
-The workflow videos capture the working browser simulations. The MP4s are silent and include WebVTT captions and nearby transcripts. When replacing them with validated native recordings, update the video, poster, captions, transcript and simulation label together. Keep published assets free of confidential engineering models, project code and customer data. The pricing page is a proposed launch model. Reconfirm amounts, terms and feature scope before publishing.
+The lead SOLIDWORKS-environment films (`cadai-solidworks` and `cadkit-solidworks`, rendered via `node scripts/films/render-sw-films.mjs`) and standalone workbench films (`cadai-workflow` and `cadkit-workflow`, rendered via `node scripts/films/render-films.mjs`) are reproducible procedural 3D workflow illustrations generated from `scripts/films/` with headless Chrome and `ffmpeg`. They carry persistent `Illustrated SOLIDWORKS workflow` or `Illustrated CAD workflow` labels and are not live native SOLIDWORKS screen captures. The secondary clips (`cadai-revision` and `cadkit-stack`) capture the working browser simulations. All MP4s are silent and include WebVTT captions and nearby transcripts. When replacing them with validated native recordings, update the video, poster, captions, transcript and label together. Keep published assets free of confidential engineering models, project code and customer data. The pricing page is a proposed launch model. Reconfirm amounts, terms and feature scope before publishing.
 
 ## Future integrations
 

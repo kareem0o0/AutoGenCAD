@@ -95,20 +95,20 @@ export function labSection(key, { demoPage = false } = {}) {
 }
 
 const capabilityMatrix = [
-  ['Starting point', 'A modeling request, an existing part, or an inspection question.', 'A C# application with defined inputs, constraints, and conventions.'],
-  ['Who decides the steps?', 'The assistant proposes operations. An engineer reviews and may refine them.', 'The developer writes the operation sequence and validation rules.'],
-  ['Best fit', 'Tasks that vary and need interpretation, inspection, or iteration.', 'Product families and processes that need predictable, reusable logic.'],
-  ['What you review', 'The proposed plan, generated code or macro, execution feedback, and native model.', 'Input validation, native parts and assemblies, drawings, and output checks.'],
-  ['How you reuse work', 'Capture instructions and refine or replay useful workflows.', 'Reuse engines, recipes, references, and drawing layouts across applications.']
+  ['Starting point', 'An unstructured RFQ spec, engineering change request, or geometry inspection question.', 'A configurable ETO product family with defined sizing rules, templates, and drawing standards.'],
+  ['Who decides the steps?', 'CadAI proposes typed operations or parameters behind a mandatory engineer review gate.', 'Deterministic C#/.NET engines execute your exact rules identically on every valid input.'],
+  ['Best fit', 'Variable tasks requiring interpretation, spec extraction, or quick design-rule checks.', 'High-volume custom variants needing reliable 3D assemblies, free-space .SLDDRW drawings, and BOMs.'],
+  ['Privacy & deployment', 'Local on-premise LLM or customer-controlled Zero-Data-Retention tenant; zero cloud CAD uploads.', '100% offline deterministic C# inside your licensed Desktop SOLIDWORKS & PDM workstations.'],
+  ['IP & commercial model', 'Private Team Pilot or CadKit expansion add-on with engineer review & audit logs.', '2-week Blueprint Audit → Turnkey Build (client owns rules) → Annual Runtime & Upgrade License.']
 ];
 
 export function productComparison() {
   return `<section class="band product-matrix" id="workflow-comparison"><div class="wrap">
-  ${section('Side-by-side comparison','Where does the engineering logic live?','With CadAI, the engineer supplies intent and reviews the proposed steps. With CadKit, the developer defines the steps as application logic. Both products are independent.')}
+  ${section('Side-by-side comparison','Where does each layer add value?','Use CadKit for deterministic, repeatable production output. Add Private CadAI where messy inputs or ad-hoc engineering checks benefit from human-reviewed intelligence.')}
   <div class="table-scroll" role="region" aria-label="CadAI and CadKit workflow comparison" tabindex="0"><table class="comparison capability-table">
-    <thead><tr><th scope="col">Decision</th><th scope="col">CadAI / assistant</th><th scope="col">CadKit / SDK</th></tr></thead>
+    <thead><tr><th scope="col">Decision</th><th scope="col">CadAI / Private Assistant</th><th scope="col">CadKit / Automation Platform</th></tr></thead>
     <tbody>${capabilityMatrix.map(([topic, assistant, sdk]) => `<tr><th scope="row">${topic}</th><td>${assistant}</td><td>${sdk}</td></tr>`).join('')}</tbody>
   </table></div>
-  <div class="actions">${textLink('/cadai/#hole-revision','Try engineering review')}${textLink('/cadkit/#spacer-stack','Try rule-driven configuration')}</div>
+  <div class="actions">${textLink('/cadkit/#spacer-stack','Try rule-driven configuration')}${textLink('/cadai/#hole-revision','Try engineering review')}</div>
 </div></section>`;
 }

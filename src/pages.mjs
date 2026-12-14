@@ -1,22 +1,23 @@
 import { demoPage, home } from './home.mjs';
 import { cadai, cadkit } from './products.mjs';
-import { about, contact, docs, downloads, faq, notFound, privacy, releases, roadmap, solutions } from './resources.mjs';
+import { about, contact, docs, downloads, faq, notFound, privacy, releases, roadmap, security, solutions } from './resources.mjs';
 import { pricing } from './pricing.mjs';
 
 export const pages = [
-  ['/', 'Engineering automation for native CAD', 'AutoGenCAD develops CadAI for AI-assisted CAD and CadKit for repeatable engineering automation using native SOLIDWORKS workflows.', home],
-  ['/demo/', 'Interactive product demos', 'Watch and try CadAI modeling and revision review, plus CadKit part parameters, spacer assemblies, and section drawings.', demoPage],
-  ['/cadai/', 'CadAI', 'Explore CadAI, an AI-assisted native SOLIDWORKS workflow tool in development, and try the interactive workflow simulation.', cadai, '', 'spacer'],
-  ['/cadkit/', 'CadKit', 'Explore CadKit, a standalone C#/.NET engineering automation SDK for native SOLIDWORKS workflows, and try the parametric workbench.', cadkit, 'theme-kit', 'drawing'],
-  ['/solutions/', 'Engineering automation solutions', 'Explore practical workflows for CAD automation, parametric configuration, drawings, verification and CAD integration.', solutions],
-  ['/docs/', 'Technical documentation', 'Technical architecture, target requirements, examples and verification guides for CadAI and CadKit.', docs],
-  ['/downloads/', 'Downloads and release status', 'Check release status and target platform requirements for CadAI and CadKit.', downloads],
-  ['/pricing/', 'Pricing and licensing', 'Compare proposed USD prices and licensing scope for CadAI Solo, CadKit Developer, CadAI Team and Enterprise.', pricing],
-  ['/about/', 'About AutoGenCAD', 'Learn how AutoGenCAD approaches native CAD automation, AI assistance, reusable engineering rules and verification.', about],
-  ['/contact/', 'Contact AutoGenCAD', 'Contact AutoGenCAD for early access, licensing, technical questions, enterprise integration or collaboration.', contact],
-  ['/roadmap/', 'Development roadmap', 'Follow the development, validation and distribution priorities for CadAI and CadKit.', roadmap],
-  ['/releases/', 'Release notes', 'Find the public release history and current availability of CadAI and CadKit.', releases],
-  ['/faq/', 'Frequently asked questions', 'Answers about SOLIDWORKS compatibility, product availability, simulations and licensing.', faq],
-  ['/privacy/', 'Website privacy', 'Read about AutoGenCAD website data handling, hosting and external contact channels.', privacy],
-  ['/404.html', 'Page not found', 'Navigate back to AutoGenCAD products and documentation.', notFound]
+  ['/', 'Deterministic SOLIDWORKS design & drawing automation', 'AutoGenCAD builds custom deterministic SOLIDWORKS automation systems powered by CadKit and private, local-first CadAI intelligence for ETO manufacturers.', home],
+  ['/demo/', 'Interactive & SOLIDWORKS workflow demos', 'Watch illustrated SOLIDWORKS and workbench workflows for CadKit and CadAI, plus try interactive CAD engineering workbenches in your browser.', demoPage],
+  ['/cadkit/', 'CadKit — Engineering Automation Platform', 'Deterministic C#/.NET platform behind custom SOLIDWORKS parts, assemblies, free-space manufacturing drawings, and PDM/BOM automation.', cadkit, 'theme-kit', 'drawing'],
+  ['/cadai/', 'CadAI — Private SOLIDWORKS Assistant', 'Local-first, BYO-LLM AI assistant for the Desktop SOLIDWORKS Task Pane: spec extraction, rule verification, and human-reviewed native operations.', cadai, '', 'spacer'],
+  ['/solutions/', 'ETO engineering automation solutions', 'Practical Desktop SOLIDWORKS automation for configure-to-order equipment, automated manufacturing drawings, PDM/ERP BOMs, and engineering validation.', solutions],
+  ['/security/', 'Security, local-first execution & IP ownership', 'How AutoGenCAD runs strictly on licensed Desktop SOLIDWORKS seats with zero cloud CAD uploads, optional BYO-LLM privacy, and clean Foreground/Background IP ownership.', security],
+  ['/docs/', 'Technical documentation', 'Architecture overview, Desktop SOLIDWORKS requirements (.NET 4.8 shim and .NET 10 IPC), illustrative C# recipes, and verification guides.', docs],
+  ['/downloads/', 'Release status & deployment model', 'Check native validation status, target Windows Desktop SOLIDWORKS requirements, and deployment pathways for CadKit and CadAI.', downloads],
+  ['/pricing/', 'Engagements, pricing & ROI estimator', 'Compare proposed B2B engagement tiers for Automation Blueprint Audits, Turnkey CadKit Systems, annual Runtime Licenses, and Private CadAI pilots, plus estimate ROI.', pricing],
+  ['/about/', 'About AutoGenCAD', 'Learn how AutoGenCAD turns recurring mechanical engineering rules and drawing conventions into deterministic, maintainable SOLIDWORKS systems.', about],
+  ['/contact/', 'Contact AutoGenCAD', 'Book a 2-week Automation Blueprint Audit or discuss custom CadKit systems, Private CadAI pilots, runtime licensing, and SOLIDWORKS VAR partnerships.', contact],
+  ['/roadmap/', 'Development & validation roadmap', 'Follow native SOLIDWORKS validation, Drawing Engine standardization, and commercial rollout milestones for CadKit and CadAI.', roadmap],
+  ['/releases/', 'Release notes', 'Track public release status and validation progress for CadKit and CadAI.', releases],
+  ['/faq/', 'Frequently asked questions', 'Answers about Desktop SOLIDWORKS compatibility, IP ownership, local-first privacy, DriveWorks comparisons, and engagement structure.', faq],
+  ['/privacy/', 'Website privacy', 'Read about AutoGenCAD website data handling, Cloudflare Pages hosting, and external contact channels.', privacy],
+  ['/404.html', 'Page not found', 'Navigate back to AutoGenCAD solutions, pricing, and technical documentation.', notFound]
 ].map(([path, title, description, body, theme, image]) => ({ path, title, description, body, theme, image }));

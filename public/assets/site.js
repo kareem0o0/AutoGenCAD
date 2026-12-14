@@ -168,20 +168,41 @@
   }
 
   for (const pricing of document.querySelectorAll('[data-pricing]')) {
-    const buttons = [...pricing.querySelectorAll('[data-period]')];
+    const buttons = [...pricing.querySelectorAll('[data-stage]')];
     const status = pricing.querySelector('[data-price-status]');
     buttons.forEach(button => button.addEventListener('click', () => {
-      const yearly = button.dataset.period === 'year';
+      const stage = button.dataset.stage;
       buttons.forEach(control => control.setAttribute('aria-pressed', String(control === button)));
-      for (const price of pricing.querySelectorAll('[data-plan-price]')) {
-        price.querySelector('[data-amount]').textContent = '$' + price.dataset[button.dataset.period];
-        price.querySelector('[data-price-unit]').textContent = ' / ' + price.dataset.unit + ' / ' + button.dataset.period;
-        const billing = price.parentElement.querySelector('[data-plan-billing]');
-        const terms = yearly ? 'Billed once yearly' : 'Yearly option: $' + price.dataset.year + ' per ' + price.dataset.unit;
-        billing.textContent = billing.dataset.minimum ? terms + ' · ' + billing.dataset.minimum : terms;
+      for (const price of pricing.querySelectorAll('[data-tier-price]')) {
+        price.querySelector('[data-amount]').textContent = price.dataset[stage];
+        const sub = price.parentElement.querySelector('[data-tier-sub]');
+        if (sub) sub.textContent = sub.dataset[stage + 'Sub'];
       }
-      status.textContent = 'Showing proposed ' + (yearly ? 'yearly' : 'monthly') + ' prices in US dollars.';
+      if (status) status.textContent = 'Showing proposed ' + (stage === 'founding' ? 'Founding Partner' : 'Standard Commercial') + ' rates in USD.';
     }));
+  }
+
+  for (const calc of document.querySelectorAll('[data-roi-calc]')) {
+    const inputs = [...calc.querySelectorAll('[data-roi-in]')];
+    const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+    function updateRoi() {
+      const v = Object.fromEntries(inputs.map(el => [el.dataset.roiIn, el.valueAsNumber]));
+      const savings = v.eng * v.cost * (v.rep / 100) * (v.save / 100);
+      const fte = v.eng * (v.rep / 100) * (v.save / 100);
+      const netY1 = 37500; // $5,000 Audit (50% credited) + $35,000 Founding Tier-B build
+      const payback = savings > 0 ? netY1 / (savings / 12) : 99;
+      const roiPct = ((savings - netY1) / netY1) * 100;
+      calc.querySelector('[data-roi-out="eng"]').textContent = v.eng + ' engineers';
+      calc.querySelector('[data-roi-out="cost"]').textContent = fmt(v.cost) + ' / yr';
+      calc.querySelector('[data-roi-out="rep"]').textContent = v.rep + '%';
+      calc.querySelector('[data-roi-out="save"]').textContent = v.save + '%';
+      calc.querySelector('[data-roi-val="savings"]').textContent = fmt(savings) + ' / yr';
+      calc.querySelector('[data-roi-val="fte"]').textContent = fte.toFixed(2) + ' FTE';
+      calc.querySelector('[data-roi-val="payback"]').textContent = payback.toFixed(1) + ' months';
+      calc.querySelector('[data-roi-val="roi"]').textContent = Math.round(roiPct) + '%';
+    }
+    inputs.forEach(el => el.addEventListener('input', updateRoi));
+    updateRoi();
   }
 
   for (const demo of document.querySelectorAll('[data-geometry]')) {

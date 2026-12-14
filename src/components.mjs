@@ -30,13 +30,13 @@ export const image = (file, alt, options = {}) => `<img src="/assets/media/${fil
 export const intro = (label, title, description, actions = '') => `<section class="page-intro"><div class="wrap"><p class="kicker">${label}</p><h1>${title}</h1><p class="lead">${description}</p>${actions && `<div class="actions">${actions}</div>`}</div></section>`;
 
 const groups = {
-  Products: [['/cadai/', 'CadAI'], ['/cadkit/', 'CadKit']],
-  Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Downloads'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/faq/', 'FAQ']],
-  Company: [['/about/', 'About'], ['/contact/', 'Contact'], ['/pricing/', 'Pricing'], ['/privacy/', 'Privacy']]
+  Products: [['/cadkit/', 'CadKit Platform'], ['/cadai/', 'CadAI Private']],
+  Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Release status'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/faq/', 'FAQ']],
+  Company: [['/about/', 'About'], ['/security/', 'Security & IP'], ['/pricing/', 'Engagements & Pricing'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy']]
 };
 const navLink = (url, label, current) => `<a href="${url}"${url === current ? ' aria-current="page"' : ''}>${label}</a>`;
 const dropdown = (name, current) => `<details class="nav-dropdown"><summary${groups[name].some(([url]) => url === current) ? ' class="current-group"' : ''}>${name}${icon('down')}</summary><div class="dropdown-panel">${groups[name].map(([url, label]) => navLink(url, label, current)).join('')}</div></details>`;
-export const cta = (title = 'Bring us your CAD workflow.', description = 'Tell us what you build, where repetition slows you down, and what you would want to automate first.', url = '/contact/#early-access', label = 'Discuss early access') =>
+export const cta = (title = 'Automate one product line first.', description = 'Start with a fixed-fee 2-week Automation Blueprint Audit on one real SOLIDWORKS assembly—proving feasibility and CFO payback before any full build.', url = '/contact/#audit', label = 'Book an Automation Audit') =>
   `<section class="wrap cta-wrap"><div class="cta-block"><div><h2>${title}</h2><p>${description}</p></div>${link(url, label, 'primary')}</div></section>`;
 export const codeBlock = (label, source) => `<div class="code-panel"><div class="panel-bar"><span>${icon('terminal')}${label}</span><button class="copy-button" type="button" data-copy>${icon('copy')}<span>Copy</span></button></div><pre><code>${escape(source)}</code></pre><p class="sr-only" role="status" data-copy-status></p></div>`;
 
@@ -76,10 +76,10 @@ export function layout(page, body) {
       ${dropdown('Products', page.path)}
       ${navLink('/demo/', 'Demos', page.path)}
       ${navLink('/solutions/', 'Solutions', page.path)}
-      ${navLink('/docs/', 'Docs', page.path)}
+      ${navLink('/security/', 'Security', page.path)}
       ${dropdown('Resources', page.path)}
       ${navLink('/pricing/', 'Pricing', page.path)}
-      ${link('/contact/#early-access', 'Request early access', 'primary nav-cta', 'external')}
+      ${link('/contact/#audit', 'Book an Audit', 'primary nav-cta', 'arrow')}
     </div>
   </nav>
 </header>
@@ -88,7 +88,7 @@ ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
   <div class="footer-grid">
-    <div>${brand}<p>Engineering software for native CAD workflows.</p></div>
+    <div>${brand}<p>Deterministic SOLIDWORKS design &amp; drawing automation for industrial manufacturers.</p></div>
     ${Object.entries(groups).map(([label, items]) => `<div><h2>${label}</h2>${items.map(([url, name]) => navLink(url, name, page.path)).join('')}</div>`).join('')}
   </div>
   <div class="footer-bottom"><small>© 2026 AutoGenCAD. Independent engineering software.</small><small>SOLIDWORKS is a trademark of its owner. AutoGenCAD is independent of Dassault Systèmes.</small></div>

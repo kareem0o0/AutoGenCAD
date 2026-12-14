@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00.000 --> 00:02.200
+Illustrated SOLIDWORKS workflow: CadKit .NET 10 SDK connects to ISldWorks and fixes DriveFlange at the assembly origin.
+
+00:02.200 --> 00:05.200
+DrivenFlange aligns concentrically to the coupling axis outside the pilot spigot, then seats coincident at X equals zero.
+
+00:05.200 --> 00:07.900
+The bronze CenteringSleeve aligns to the bore axis clear of the hub and slides smoothly into the 20 millimeter bore.
+
+00:07.900 --> 00:10.900
+CadKit patterns four M8 hex bolts on the 68 millimeter bolt circle and seats four matching M8 hex nuts flush on the flange.
+
+00:10.900 --> 00:14.300
+Interference detection confirms zero collisions across 11 components, and a 3D Front Plane section view verifies the 0.5 millimeter spigot clearance.
+
+00:14.300 --> 00:19.500
+DrawingSession switches to ShaftCoupling.SLDDRW to generate the Front view, hatched Section A-A, GD&T tolerances, live isometric view, 11-part BOM, and Rev A PDF export.
