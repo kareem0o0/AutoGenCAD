@@ -18,7 +18,7 @@ export const cadai = `
 ${productHero({
   name:'CadAI · Private SOLIDWORKS Assistant',
   title:'Local-first AI inside the SOLIDWORKS Task Pane.',
-  copy:'Turn RFQ specs, design-rule checks, and revisions into native SOLIDWORKS operations using your own local LLM or ZDR tenant—always behind engineer review.',
+  copy:'Turn RFQ specs, design-rule checks, and revisions into native SOLIDWORKS operations using an AI model you host yourself or a private one that keeps no data. An engineer reviews every step.',
   status:'In development · Private pilot track', glyph:'ai',
   ctaUrl:'/contact/#cadai-pilot', ctaLabel:'Discuss Private CadAI Pilot',
   demo:'#cadai-workflow', demoLabel:'Watch flange workflow', video:'cadai-solidworks'
@@ -55,18 +55,18 @@ ${cta('Want private AI inside Desktop SOLIDWORKS?', 'Share your SOLIDWORKS setup
 `;
 
 const engines = [
-  ['Drawing Engine (Core Moat)','<p>Automate production 2D drawings: standard, projected, section, and detail views, algorithmic <strong>free-space dimension collision avoidance</strong>, GD&amp;T, machining symbols, BOM tables, and verified PDF/DXF export.</p><p><strong>Impact</strong> Designed to remove manual dimension cleanup from every variant order.</p>'],
+  ['Drawing Engine','<p>Automate production 2D drawings: standard, projected, section, and detail views, algorithmic <strong>free-space dimension collision avoidance</strong>, GD&amp;T, machining symbols, BOM tables, and verified PDF/DXF export.</p><p><strong>Impact</strong> Designed to remove manual dimension cleanup from every variant order.</p>'],
   ['Model Engine','<p><strong>Hybrid execution:</strong> drive existing parametric Master Models (dimensions, suppression, equations) or build variable topology programmatically—sketches, extrusions, cuts, holes, patterns, fillets, and chamfers.</p><p><strong>Impact</strong> Works with legacy factory CAD without a ground-up rewrite.</p>'],
   ['Assembly Engine','<p>Insert parts, apply 3D transforms and stable Concentric/Coincident/Width mates, pattern fasteners, and run automated interference and envelope checks.</p><p><strong>Impact</strong> Rebuild-clean .SLDASM packages for every custom variant.</p>'],
   ['Geometry Library','<p>Points, vectors, axes, coordinate systems, rigid-body transforms, and unit normalization (meters/mm) cleanly decoupled from raw COM boilerplate.</p><p><strong>Impact</strong> Shorter custom automation delivery, without raw COM boilerplate.</p>'],
-  ['PDM, Validation & Runtime','<p>Pre-build bounds checks, post-build geometry verification, structured diagnostics, SNL-safe SOLIDWORKS COM cleanup, PDM Data Cards, and ERP BOM exports.</p><p><strong>Impact</strong> Production reliability backed by annual SOLIDWORKS upgrade support.</p>']
+  ['PDM, Validation & Runtime','<p>Pre-build bounds checks, post-build geometry verification, structured diagnostics, PDM Data Cards, and ERP BOM exports.</p><p><strong>Impact</strong> Production reliability backed by annual SOLIDWORKS upgrade support.</p>']
 ];
 
 export const cadkit = `
 ${productHero({
   name:'CadKit · Engineering Automation Platform',
   title:'Custom SOLIDWORKS automation, built on C# engines.',
-  copy:'The deterministic C#/.NET foundation behind our turnkey ETO systems—turning product rules into mated assemblies, collision-free .SLDDRW drawings, and PDM/ERP BOMs.',
+  copy:'The C# engines behind every system we build. They turn your product rules into mated assemblies, drawings without overlapping dimensions, and BOMs ready for PDM and ERP.',
   status:'Native validation & founding deployments', glyph:'layers',
   ctaUrl:'/contact/#audit', ctaLabel:'Book an Audit',
   demo:'#cadkit-workflow', demoLabel:'Watch assembly workflow', video:'cadkit-solidworks'
@@ -80,7 +80,7 @@ ${productHero({
   ${architecture([
     ['terminal','Your product rules (Client IP)','Sizing formulas, dimensional tables, templates, and BOM rules remain 100% client-owned.'],
     ['layers','CadKit engines','Reusable Geometry, Model, Assembly, and Free-Space Drawing Engines accelerate delivery.'],
-    ['cube','Local SOLIDWORKS & PDM','Runs offline inside your licensed Windows seats via .NET 4.8 shim ↔ .NET 10 IPC.']
+    ['cube','Local SOLIDWORKS & PDM','Runs offline on your own licensed SOLIDWORKS seats, next to your PDM.']
   ])}
 </div></section>
 <section class="band"><div class="wrap">
@@ -90,11 +90,6 @@ ${productHero({
 <section class="band" id="cadkit-code"><div class="wrap split">
   ${section('Developer experience','Readable C#, not 23-argument COM calls.','Unit-normalized, version-controlled C# recipes keep product rules auditable across SOLIDWORKS releases.')}
   ${codeBlock('Illustrative C# recipe (meters)', sample)}
-</div></section>
-${capabilityGrid('cadkit')}
-<section class="band"><div class="wrap split">
-  ${section('Getting started','Start with a 2-week Blueprint Audit.','Windows x64, C#/.NET, Desktop SOLIDWORKS. Native validation is underway alongside founding ETO engagements.')}
-  <div class="actions">${link('/pricing/#roi-calculator','Estimate ROI & pricing','primary')}${textLink('/security/','Security & IP model')}</div>
 </div></section>
 ${cta('Automate your highest-volume product line.', 'Start with a $5,000 2-week Blueprint Audit—proving feasibility on one real assembly before committing.', '/contact/#audit', 'Book an Audit')}
 `;

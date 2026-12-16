@@ -3,10 +3,10 @@ import { accordions, sample } from './demos.mjs';
 
 const solutionDetails = [
   ['drawings','file','Automated 2D drawings','Manual view placement and overlapping dimensions drain senior engineering hours.','CadKit applies your .DRWDOT templates, runs free-space layout sweeps, places GD&T and BOMs, and exports PDF/DXF packets.','Drawings generated from your rules, not hand-placed.','/cadkit/#engine-0','CadKit Drawing Engine'],
-  ['configuration','grid','Configure-to-order product families','Custom quotes stall when engineering rebuilds repeatable variants from scratch.','Isolate the 65–85% repeatable core (pumps, valves, conveyors, AHUs, skids, enclosures) and generate models deterministically.','Faster quotes without extra headcount.','/pricing/#roi-calculator','ROI estimator'],
+  ['configuration','grid','Configure-to-order product families','Custom quotes stall when engineering rebuilds repeatable variants from scratch.','Isolate the repeatable core (pumps, valves, conveyors, AHUs, skids, enclosures) and generate models deterministically.','Faster quotes without extra headcount.','/pricing/#roi-calculator','ROI estimator'],
   ['assemblies','layers','Modular assemblies & mating','Manual mating, fastener patterning, and clearance checks introduce avoidable errors.','Compute 3D transforms, apply stable mates, pattern hardware, and check interferences automatically.','Rebuild-clean .SLDASM structures.','/cadkit/#cadkit-workflow','assembly workflow'],
   ['integration','terminal','PDM & ERP BOM handoff','Manual BOM re-keying between SOLIDWORKS and ERP causes revision mismatches.','Populate PDM Data Cards, enforce numbering, and export structured ERP BOMs (CSV/JSON/XML/API).','No manual BOM re-keying.','/contact/#custom-build','PDM/ERP scoping'],
-  ['ai','ai','Private AI spec intake & checks','Unstructured RFQ PDFs slow engineers, while IP rules block public cloud AI.','Connect CadAI to your local LLM or private ZDR tenant to extract validated inputs behind human sign-off.','Flexible intake, deterministic output.','/cadai/#cadai-workflow','Private CadAI'],
+  ['ai','ai','Private AI spec intake & checks','Unstructured RFQ PDFs slow engineers, while IP rules block public cloud AI.','Connect CadAI to an AI model you host yourself, or a private one that keeps no data, to extract validated inputs behind human sign-off.','Flexible intake, deterministic output.','/cadai/#cadai-workflow','Private CadAI'],
   ['design','cube','DriveWorks & macro modernization','Teams outgrow fragile VBA macros and rigid spreadsheet configurators.','Move product rules into clean, version-controlled C#/.NET on CadKit Core with annual upgrade support.','Maintainable engineering software.','/pricing/','engagement options'],
   ['validation','check','Deterministic validation','Edge clearances, wall thicknesses, and envelope limits are easy to miss under pressure.','Encode non-negotiable acceptance rules before modeling and verify clearances after rebuild.','Catch mistakes before fabrication.','/docs/#verification','verification gates'],
   ['knowledge','layers','Capture tribal knowledge','Unwritten sizing rules and drafting habits risk leaving when veteran engineers retire.','Formalize product rules during a 2-week Blueprint Audit into client-owned code.','Permanent institutional capability.','/contact/#audit','Blueprint Audit']
@@ -24,7 +24,7 @@ export const security = `
 ${intro('Security, Privacy & IP', 'Built for strict IP boundaries.', 'Architected for Desktop SOLIDWORKS manufacturers that keep CAD strictly inside their own network.')}
 <section class="band"><div class="wrap application-grid">
   <article data-tilt><span class="square-icon">${icon('cube')}</span><h3>Desktop SOLIDWORKS Native</h3><p>Runs locally on your licensed Windows SOLIDWORKS and PDM seats—no 3DEXPERIENCE cloud migration.</p></article>
-  <article data-tilt><span class="square-icon">${icon('lock')}</span><h3>Zero Cloud CAD Uploads</h3><p>CadKit runs 100% offline. Optional CadAI connects only to your local LLM or private ZDR tenant.</p></article>
+  <article data-tilt><span class="square-icon">${icon('lock')}</span><h3>Zero Cloud CAD Uploads</h3><p>CadKit runs 100% offline. Optional CadAI connects only to an AI model you host or a private one that keeps no data.</p></article>
   <article data-tilt><span class="square-icon">${icon('file')}</span><h3>Client-Owned Product Rules</h3><p>You own 100% of your product formulas, templates, and BOM mappings. Optional source escrow available.</p></article>
   <article data-tilt><span class="square-icon">${icon('check')}</span><h3>On-Premise VPN/RDP Delivery</h3><p>Under mutual NDA, we can build and test directly inside a scoped session on your workstation.</p></article>
   <article data-tilt><span class="square-icon">${icon('terminal')}</span><h3>CLR &amp; Process Isolation</h3><p>A thin .NET 4.8 shim talks over local IPC to .NET 10 engines—preventing PDM/CAM plugin clashes.</p></article>
@@ -74,7 +74,7 @@ ${cta()}`;
 const inquiries = [
   ['audit','check','Automation Blueprint Audit ($5k Founding)','2-week feasibility audit & PoC on one SOLIDWORKS product family.'],
   ['custom-build','layers','Turnkey CadKit Automation Build','End-to-end 3D assemblies, .SLDDRW drawings, and PDM/ERP BOMs.'],
-  ['cadai-pilot','ai','Private CadAI Team Pilot','Local LLM or private ZDR AI for RFQ intake and rule checks.'],
+  ['cadai-pilot','ai','Private CadAI Team Pilot','Private AI for reading RFQs and checking design rules.'],
   ['licensing','file','CadKit Runtime & Enterprise Licensing','Annual site licensing, SOLIDWORKS upgrades, or source escrow.'],
   ['partners','grid','SOLIDWORKS VAR & Partnerships','Custom .NET automation overflow or drawing-engine collaboration.'],
   ['early-access','terminal','Technical Questions & Early Access','Ask about SOLIDWORKS compatibility, CLR architecture, or security.']
