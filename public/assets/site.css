@@ -539,3 +539,4 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
 .audit-pass{background:#e2eee3;color:#1f5b2c}
 .audit-fix{background:#f6ecd2;color:#6d4b05}
 .audit-blocker{background:#f6dcd6;color:#8a2a1b}
+@media (max-width:600px){.audit-table{min-width:0;font-size:.86rem}.audit-table th,.audit-table td{padding:.6rem .45rem}.audit-table td:first-child{width:36%}}
