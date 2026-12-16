@@ -19,7 +19,8 @@ const tiers = [
       'CFO payback model & fixed-price Phase 1 quote'
     ],
     action: 'Book Blueprint Audit',
-    url: '/contact/#audit'
+    url: '/contact/#audit',
+    sample: '/sample-audit/'
   },
   {
     name: 'Turnkey CadKit System',
@@ -110,6 +111,7 @@ export const pricing = `
       <p class="plan-billing" data-tier-sub data-founding-sub="${tier.foundingSub}" data-standard-sub="${tier.standardSub}">${tier.foundingSub}</p>
       ${link(tier.url, tier.action, tier.primary ? 'primary' : 'secondary')}
       <ul>${tier.items.map(item => `<li>${icon('check')}<span>${item}</span></li>`).join('')}</ul>
+      ${tier.sample ? textLink(tier.sample, 'See a sample report') : ''}
     </article>`).join('')}
   </div>
 </div></section>

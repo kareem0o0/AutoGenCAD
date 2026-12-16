@@ -33,7 +33,7 @@ export const intro = (label, title, description, actions = '') => `<section clas
 
 const groups = {
   Products: [['/cadkit/', 'CadKit Platform'], ['/cadai/', 'CadAI Private']],
-  Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Release status'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/checklist/', 'Readiness checklist'], ['/faq/', 'FAQ']],
+  Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Release status'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/checklist/', 'Readiness checklist'], ['/sample-audit/', 'Sample audit report'], ['/faq/', 'FAQ']],
   Company: [['/about/', 'About'], ['/careers/', 'Careers'], ['/security/', 'Security & IP'], ['/pricing/', 'Engagements & Pricing'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy']]
 };
 const navLink = (url, label, current) => {

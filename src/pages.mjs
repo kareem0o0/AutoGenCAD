@@ -4,6 +4,7 @@ import { about, contact, docs, downloads, faq, notFound, privacy, releases, road
 import { careers, rolePages } from './careers.mjs';
 import { pricing } from './pricing.mjs';
 import { checklist } from './checklist.mjs';
+import { sampleAudit } from './sample-audit.mjs';
 
 export const pages = [
   ['/', 'Deterministic SOLIDWORKS design & drawing automation', 'Custom Desktop SOLIDWORKS automation built on CadKit and private, local-first CadAI for ETO manufacturers.', home],
@@ -21,6 +22,7 @@ export const pages = [
   ['/contact/', 'Contact AutoGenCAD', 'Start a conversation with AutoGenCAD about Audits, turnkey builds, Private CadAI, or partnerships.', contact],
   ['/roadmap/', 'Development & validation roadmap', 'Validation and commercial rollout milestones for CadKit and CadAI, from native Desktop SOLIDWORKS validation to founding ETO deployments.', roadmap],
   ['/releases/', 'Release notes', 'Public release status for CadKit and CadAI. Version logs and verified SOLIDWORKS compatibility matrices publish here after native validation.', releases],
+  ['/sample-audit/', 'Sample Blueprint Audit report', 'An example of the report a 2-week SOLIDWORKS Blueprint Audit delivers: the 25-point audit, proof of concept, rule scoping, payback model and fixed-price quote.', sampleAudit],
   ['/checklist/', 'SOLIDWORKS automation readiness checklist', 'Twelve quick checks on your product family, models, drawings and data to see whether your SOLIDWORKS product line is ready to automate, with what to fix first.', checklist],
   ['/faq/', 'Frequently asked questions', 'Answers on Desktop SOLIDWORKS compatibility, IP ownership, privacy, DriveWorks comparisons, and pricing.', faq],
   ['/privacy/', 'Website privacy', 'How the AutoGenCAD website, local ROI estimator, and contact and careers forms handle data. Hosted on Cloudflare Pages, with no ad trackers.', privacy],
