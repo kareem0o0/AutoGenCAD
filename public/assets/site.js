@@ -968,6 +968,42 @@
     });
   }
 
+  // Readiness checklist scoring (runs locally; nothing is sent until the visitor submits)
+  for (const form of document.querySelectorAll('[data-checklist]')) {
+    const boxes = [...form.querySelectorAll('input[type="checkbox"][name="check"]')];
+    const count = form.querySelector('[data-checklist-count]');
+    const verdict = form.querySelector('[data-checklist-verdict]');
+    const next = form.querySelector('[data-checklist-next]');
+    const list = form.querySelector('[data-checklist-list]');
+    const scoreInput = form.querySelector('[data-checklist-score]');
+    const gapsInput = form.querySelector('[data-checklist-gaps]');
+    const update = () => {
+      const ticked = boxes.filter(b => b.checked).length;
+      const open = boxes.filter(b => !b.checked);
+      const total = boxes.length;
+      if (count) count.textContent = String(ticked);
+      let text;
+      if (ticked === 0) text = 'Tick the statements that are already true for your team.';
+      else if (ticked >= total - 2) text = 'Strong fit. Your product line looks ready to automate, and an audit would mostly confirm scope.';
+      else if (ticked >= Math.ceil(total / 2)) text = 'Good fit with some groundwork. Sorting out the items below first makes automation faster and cheaper.';
+      else text = 'Start with groundwork. The items below are worth fixing first, and they pay off even before any automation.';
+      if (verdict) verdict.textContent = text;
+      if (list) {
+        list.replaceChildren(...open.slice(0, 4).map(b => {
+          const li = document.createElement('li');
+          li.textContent = b.dataset.tip || '';
+          return li;
+        }));
+      }
+      if (next) next.hidden = ticked === 0 || open.length === 0;
+      if (scoreInput) scoreInput.value = `${ticked} of ${total}`;
+      if (gapsInput) gapsInput.value = open.map(b => b.dataset.label).join(' | ');
+    };
+    boxes.forEach(b => b.addEventListener('change', update));
+    form.addEventListener('reset', () => setTimeout(update, 0));
+    update();
+  }
+
   // Contact & Careers forms (with Resume upload + /api/submit native attachment + Web3Forms fallback)
   const WEB3FORMS_PUBLIC_KEY = 'afbcd96e-3ec4-414e-850e-d43ed5e86509';
   const MAX_RESUME_BYTES = 5 * 1024 * 1024;
@@ -1098,7 +1134,10 @@
 
       const isCareers = raw.formType === 'careers';
       const isEarly = raw.formType === 'early-access';
-      const subject = isEarly
+      const isChecklist = raw.formType === 'checklist';
+      const subject = isChecklist
+        ? `[AutoGenCAD Checklist] ${raw.score || ''} — ${raw.company || raw.email}`
+        : isEarly
         ? `[AutoGenCAD Early Access] ${raw.topic || 'Updates'} — ${raw.company || raw.name || raw.email}`
         : isCareers
         ? `[AutoGenCAD Careers] ${raw.role || 'General Application'} — ${raw.name}`
@@ -1172,7 +1211,20 @@
           }
         }
 
-        const payload = isEarly
+        const payload = isChecklist
+          ? {
+              access_key: WEB3FORMS_PUBLIC_KEY,
+              subject,
+              from_name: 'AutoGenCAD Checklist',
+              replyto: raw.email,
+              Submission_Type: 'Readiness checklist result',
+              Score: raw.score || 'Not scored',
+              Not_Yet_In_Place: raw.gaps || 'None listed',
+              What_They_Build: raw.message || 'Not provided',
+              Email: raw.email,
+              Company: raw.company || 'Not provided'
+            }
+          : isEarly
           ? {
               access_key: WEB3FORMS_PUBLIC_KEY,
               subject,
@@ -1227,7 +1279,9 @@
           if (isCareers && resumeFile && !resumeText) {
             status.textContent = `Application received! We noted your resume (${resumeFile.name}) and will follow up by email if we need the file directly.`;
           } else {
-            status.textContent = isEarly
+            status.textContent = isChecklist
+              ? "Result sent. We'll reply by email with a suggested first step."
+              : isEarly
               ? "You're on the list. We'll email you when there is real progress to show."
               : isCareers
                 ? 'Application received. We will review your background and reply by email.'

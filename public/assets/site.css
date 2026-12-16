@@ -506,3 +506,20 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+/* Readiness checklist */
+.checklist-form{gap:1.4rem}
+.checklist-group{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem}
+.checklist-group legend{display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem;font:700 1.05rem/1.3 var(--display);color:var(--ink)}
+.checklist-num{font:400 .72rem/1 var(--mono);color:var(--accent)}
+.check-item{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem .85rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;line-height:1.45}
+.check-item input{margin-top:.2rem;width:1.05rem;height:1.05rem;flex:none;accent-color:var(--accent)}
+.check-item:has(input:checked){border-color:var(--accent);background:#fff}
+.check-item:focus-within{outline:2px solid var(--accent-hot);outline-offset:1px}
+.checklist-result{padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.checklist-result h2{margin-top:.35rem;font-size:clamp(1.4rem,3vw,2rem)}
+.checklist-result p{margin-top:.45rem;color:var(--muted)}
+.checklist-result h3{margin-top:.9rem;font-size:1rem}
+.checklist-next{margin:.45rem 0 0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.4rem;color:var(--muted)}
+.checklist-send{display:flex;flex-direction:column;gap:.9rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+.checklist-send h3{font-size:1.15rem}

@@ -33,7 +33,7 @@ export const intro = (label, title, description, actions = '') => `<section clas
 
 const groups = {
   Products: [['/cadkit/', 'CadKit Platform'], ['/cadai/', 'CadAI Private']],
-  Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Release status'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/faq/', 'FAQ']],
+  Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Release status'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/checklist/', 'Readiness checklist'], ['/faq/', 'FAQ']],
   Company: [['/about/', 'About'], ['/careers/', 'Careers'], ['/security/', 'Security & IP'], ['/pricing/', 'Engagements & Pricing'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy']]
 };
 const navLink = (url, label, current) => {
@@ -52,6 +52,7 @@ export const earlyAccess = (title = 'Not ready for an audit yet?', description =
       <li>${icon('check')}<span>Updates only when there is real progress to show.</span></li>
       <li>${icon('lock')}<span>Used only for AutoGenCAD updates. Never sold or shared.</span></li>
       <li>${icon('arrow')}<span>Reply to any update to unsubscribe.</span></li>
+      <li>${icon('file')}<span>Not sure where to start? Try the <a href="/checklist/">readiness checklist</a>.</span></li>
     </ul>
   </div>
   <form class="intake-form" action="/api/submit" method="post" data-intake-form="early-access" data-card-light>

@@ -179,11 +179,12 @@ ${intro('FAQ', 'Frequently asked questions.', 'Direct answers on Desktop SOLIDWO
 </div></section>`;
 
 export const privacy = `
-${intro('Privacy', 'Website privacy.', 'How this site, the ROI estimator, and our contact, careers, and early-access forms handle data.')}
+${intro('Privacy', 'Website privacy.', 'How this site, the ROI estimator, and our contact, careers, early-access, and checklist forms handle data.')}
 <section class="band"><div class="wrap reading">
   <h2>Website &amp; local tools</h2><p>No account registration, ad trackers, or third-party analytics cookies. The ROI estimator runs 100% locally in your browser.</p>
   <h2>Contact &amp; career submissions</h2><p>Submissions from <a href="/contact/">Contact</a> and <a href="/careers/">Careers</a> (including uploaded resumes) are used solely to respond to your inquiry or evaluate your application. We never sell or share submitted data.</p>
   <h2>Early-access updates</h2><p>If you sign up for updates, we keep your email (and the optional name and company you give) only to send AutoGenCAD product updates. Reply to any update to be removed.</p>
+  <h2>Readiness checklist</h2><p>The checklist scores your answers in your browser. Nothing is sent unless you choose to send your result, and then we receive your answers, your email and anything optional you add, only to reply to you.</p>
   <h2>Hosting &amp; NDAs</h2><p>Cloudflare Pages hosts this site and processes standard network metadata. Client audits and builds are governed by mutual NDAs. See <a href="/security/">Security &amp; IP</a>.</p>
 </div></section>`;
 
