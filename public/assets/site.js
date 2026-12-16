@@ -360,17 +360,18 @@
       '.trust-grid > div', '.upload-dropzone', '.cta-block'
     ].join(',');
 
-    const PART_KINDS = ['gear', 'flange', 'bearing', 'hexNut', 'spacer', 'plate', 'coupling', 'pulley'];
+    const PART_KINDS = ['gear', 'flange', 'bearing', 'hexNut', 'spacer', 'plate', 'coupling', 'pulley', 'sprocket', 'impeller', 'bracket', 'knob', 'cam'];
     const HOLD_DELAY_MS = 140;
-    const HOLD_FULL_SEC = 1.35;
+    const HOLD_FULL_SEC = 2.1;
+    const MAX_SCALE = 4.3;
+    const CLICK_SCALE = 1.25;
     const DRAG_CANCEL_PX = 6;
     const BASE_RADIUS = 23;
     const GRAVITY = 1160;
     const MAX_PARTS = 28;
-    // A held part hangs from the cursor on a springy grip and swings as the mouse moves.
-    const GRIP_SPRING = 80;
-    const GRIP_DAMPING = 3.2;
-    const GRIP_STRAIN_SEC = 0.32;
+    // A held part dangles from the cursor on a spring and swings as the mouse moves.
+    // Each part gets its own spring, rope length and grip strength, so no two cling the same way.
+    const rand = (min, max) => min + Math.random() * (max - min);
 
     let canvas = null;
     let ctx = null;
@@ -443,11 +444,18 @@
         vy: -(135 + Math.random() * 115),
         rot: Math.random() * Math.PI * 2,
         vr: (Math.random() - 0.5) * 5.2,
-        scale: state === 'inflating' ? 0.58 : 1.0,
+        scale: state === 'inflating' ? 0.62 : CLICK_SCALE * rand(0.85, 1.2),
         state,
         holdTime: 0,
         alpha: 1,
-        teeth: kind === 'gear' ? (10 + Math.floor(Math.random() * 4)) : 16
+        teeth: kind === 'gear' ? (10 + Math.floor(Math.random() * 4)) : 16,
+        spring: rand(38, 95),
+        damping: rand(1.1, 2.6),
+        rope: rand(18, 70),
+        grip: rand(0.55, 1.7),
+        bounceWalls: Math.random() < 0.6,
+        bounceFloor: Math.random() < 0.55,
+        bounced: false
       };
       parts.push(part);
       if (parts.length > MAX_PARTS) parts.shift();
@@ -663,6 +671,108 @@
         c.lineTo(0, r * 0.96);
         c.stroke();
         drawCenterlines(c, r, accent);
+      } else if (part.kind === 'sprocket') {
+        const n = 18;
+        c.beginPath();
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          const step = (Math.PI * 2) / n;
+          c.lineTo(Math.cos(a) * r * 0.84, Math.sin(a) * r * 0.84);
+          c.quadraticCurveTo(Math.cos(a + step * 0.5) * r * 1.16, Math.sin(a + step * 0.5) * r * 1.16, Math.cos(a + step) * r * 0.84, Math.sin(a + step) * r * 0.84);
+        }
+        c.closePath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5;
+          const hx = Math.cos(a) * r * 0.52;
+          const hy = Math.sin(a) * r * 0.52;
+          c.moveTo(hx + r * 0.13, hy);
+          c.arc(hx, hy, r * 0.13, 0, Math.PI * 2);
+        }
+        c.moveTo(r * 0.22, 0);
+        c.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+        c.save();
+        c.strokeStyle = accent;
+        c.setLineDash([3, 2.5]);
+        c.lineWidth = 0.9;
+        c.beginPath();
+        c.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      } else if (part.kind === 'impeller') {
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.moveTo(r * 0.24, 0);
+        c.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+        c.save();
+        c.lineWidth = 1.6;
+        for (let i = 0; i < 7; i++) {
+          const a = (i * Math.PI * 2) / 7;
+          c.beginPath();
+          c.moveTo(Math.cos(a) * r * 0.32, Math.sin(a) * r * 0.32);
+          c.quadraticCurveTo(Math.cos(a + 0.55) * r * 0.62, Math.sin(a + 0.55) * r * 0.62, Math.cos(a + 1.05) * r * 0.94, Math.sin(a + 1.05) * r * 0.94);
+          c.stroke();
+        }
+        c.restore();
+        drawCenterlines(c, r * 0.4, accent);
+      } else if (part.kind === 'bracket') {
+        const t = r * 0.42;
+        const L = r * 1.6;
+        c.beginPath();
+        c.moveTo(-L / 2, -L / 2);
+        c.lineTo(-L / 2 + t, -L / 2);
+        c.lineTo(-L / 2 + t, L / 2 - t);
+        c.lineTo(L / 2, L / 2 - t);
+        c.lineTo(L / 2, L / 2);
+        c.lineTo(-L / 2, L / 2);
+        c.closePath();
+        for (const [hx, hy] of [[-L / 2 + t / 2, -L * 0.18], [L * 0.18, L / 2 - t / 2]]) {
+          c.moveTo(hx + r * 0.1, hy);
+          c.arc(hx, hy, r * 0.1, 0, Math.PI * 2);
+        }
+        c.fill('evenodd');
+        c.stroke();
+        c.save();
+        c.strokeStyle = accent;
+        c.globalAlpha *= 0.6;
+        c.lineWidth = 0.9;
+        c.beginPath();
+        c.arc(-L / 2 + t, L / 2 - t, r * 0.18, Math.PI, Math.PI * 1.5);
+        c.stroke();
+        c.restore();
+      } else if (part.kind === 'knob') {
+        const n = 5;
+        c.beginPath();
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          const b = a + Math.PI / n;
+          c.arc(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, r * 0.38, a - Math.PI / 2, a + Math.PI / 2);
+          c.lineTo(Math.cos(b) * r * 0.62, Math.sin(b) * r * 0.62);
+        }
+        c.closePath();
+        c.moveTo(r * 0.2, 0);
+        c.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+        c.beginPath();
+        c.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+        c.stroke();
+      } else if (part.kind === 'cam') {
+        c.beginPath();
+        c.moveTo(r * 0.62, 0);
+        c.arc(0, 0, r * 0.62, 0, Math.PI, false);
+        c.quadraticCurveTo(-r * 0.62, -r * 0.9, 0, -r * 1.12);
+        c.quadraticCurveTo(r * 0.62, -r * 0.9, r * 0.62, 0);
+        c.closePath();
+        c.moveTo(r * 0.2, 0);
+        c.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+        c.fill('evenodd');
+        c.stroke();
+        c.strokeRect(-r * 0.06, -r * 0.3, r * 0.12, r * 0.1);
+        drawCenterlines(c, r * 0.7, accent);
       } else {
         // Timing pulley with transparent spoked slots & hub bore
         const n = 16;
@@ -697,7 +807,7 @@
     function drawInflateHud(c, part) {
       const accent = accentHex();
       const ringR = BASE_RADIUS * part.scale + 11;
-      const diamMm = Math.round(part.scale * 48);
+      const diamMm = Math.round(part.scale * 40);
       c.save();
       c.translate(part.x, part.y);
       c.strokeStyle = accent;
@@ -737,22 +847,43 @@
     }
 
     function releaseInflatingPart(part, poppedAtMax) {
+      document.documentElement.classList.remove('is-holding-part');
       part.state = 'falling';
       // Keep the swing it already has, plus a small toss
       part.vx = (part.vx || 0) * 0.8 + (Math.random() - 0.5) * (poppedAtMax ? 120 : 150);
       part.vy = Math.min(0, (part.vy || 0) * 0.5) + (poppedAtMax ? -(115 + Math.random() * 55) : -(95 + Math.random() * 70));
       part.vr = (Math.random() - 0.5) * (poppedAtMax ? 3.2 : 4.6);
-      spawnRing(part.x, part.y, BASE_RADIUS * part.scale * 0.85, BASE_RADIUS * part.scale * 1.65);
+      spawnRing(part.x, part.y, BASE_RADIUS * part.scale * 0.6, BASE_RADIUS * part.scale * 1.2);
     }
 
     // The grip gave out while the mouse was still held: let it fall with its swing
     function dropHeldPart(part) {
+      document.documentElement.classList.remove('is-holding-part');
       part.state = 'falling';
       part.vr = (Math.random() - 0.5) * 4 + part.vx * 0.01;
       spawnRing(part.x, part.y, BASE_RADIUS * part.scale * 0.7, BASE_RADIUS * part.scale * 1.3);
       if (pending && pending.part === part) {
         pending.releasedByMax = true;
         pending.part = null;
+      }
+    }
+
+    function clearSelection() {
+      const sel = window.getSelection && window.getSelection();
+      if (sel && sel.rangeCount && !sel.isCollapsed) sel.removeAllRanges();
+    }
+
+    // Bounce off the left and right edges of the window
+    function bounceOffWalls(p) {
+      const pr = BASE_RADIUS * p.scale * 0.92;
+      if (p.x - pr < 0 && p.vx < 0) {
+        p.x = pr;
+        p.vx = -p.vx * 0.72;
+        p.vr += p.vy * 0.004;
+      } else if (p.x + pr > cw && p.vx > 0) {
+        p.x = cw - pr;
+        p.vx = -p.vx * 0.72;
+        p.vr -= p.vy * 0.004;
       }
     }
 
@@ -772,9 +903,14 @@
           pending.part.vy = 0;
           pending.part.vr = 0;
           pending.part.strain = 0;
+          document.documentElement.classList.add('is-holding-part');
+          clearSelection();
           spawnRing(pending.cx, pending.cy, 10, 34);
         }
       }
+
+      // While a part is out, wipe any text selection before the browser paints it
+      if (pending && pending.part && !pending.cancelled) clearSelection();
 
       ctx.clearRect(0, 0, cw, ch);
 
@@ -803,45 +939,38 @@
         if (p.state === 'inflating') {
           p.holdTime += dt;
           const progress = Math.min(1, p.holdTime / HOLD_FULL_SEC);
-          const baseScale = 0.58 + 2.22 * (1 - Math.pow(1 - progress, 1.45));
+          const baseScale = 0.62 + (MAX_SCALE - 0.62) * (1 - Math.pow(1 - progress, 1.45));
           const pulse = 1 + Math.sin(p.holdTime * 16) * 0.024 * progress;
           p.scale = baseScale * pulse;
-          // Cling to the cursor: spring toward it, sag under gravity, swing with mouse motion
+          // Dangle from the cursor on a spring: pulled back toward rope length, swinging under gravity
           const held = pending && pending.part === p;
           const ax = held ? pending.cx : p.x;
           const ay = held ? pending.cy : p.y;
-          p.vx += ((ax - p.x) * GRIP_SPRING - p.vx * GRIP_DAMPING) * dt;
-          p.vy += ((ay - p.y) * GRIP_SPRING - p.vy * GRIP_DAMPING + GRAVITY) * dt;
+          const dx = p.x - ax;
+          const dy = p.y - ay;
+          const dist = Math.hypot(dx, dy) || 0.0001;
+          const rope = p.rope + BASE_RADIUS * p.scale * 0.55;
+          const pull = (dist - rope) * p.spring;
+          p.vx += (-(dx / dist) * pull - p.vx * p.damping) * dt;
+          p.vy += (-(dy / dist) * pull - p.vy * p.damping + GRAVITY) * dt;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
+          if (p.bounceWalls) bounceOffWalls(p);
           p.rot += dt * (0.9 + progress * 1.4) + p.vx * dt * 0.006;
 
-          // Bigger parts are heavier and hold on less; a hard pull wears the grip until it lets go
-          const gripLimit = 120 / (0.55 + 0.45 * p.scale);
-          const stretch = Math.hypot(p.x - ax, p.y - ay);
-          p.strain = Math.max(0, (p.strain || 0) + (stretch > gripLimit * 0.6 ? dt : -dt * 0.5));
-          if (held && (p.strain > GRIP_STRAIN_SEC || stretch > gripLimit * 1.5)) {
+          // Heavier, bigger parts and hard yanks wear the grip; each part has its own grip strength
+          const gripLimit = (rope + 90) * p.grip / (0.6 + 0.4 * p.scale);
+          const stretch = dist - rope;
+          p.strain = Math.max(0, (p.strain || 0) + (stretch > gripLimit * 0.55 ? dt : -dt * 0.5));
+          if (held && (p.strain > 0.28 * p.grip || stretch > gripLimit * 1.6)) {
             dropHeldPart(p);
           } else if (progress >= 1) {
-            p.scale = 2.8;
+            p.scale = MAX_SCALE;
             releaseInflatingPart(p, true);
             if (pending && pending.part === p) {
               pending.releasedByMax = true;
               pending.part = null;
             }
-          }
-          if (p.state === 'inflating' && held && stretch > 4) {
-            // Thin grip line from cursor to the hanging part
-            ctx.save();
-            ctx.strokeStyle = accentHex();
-            ctx.globalAlpha = 0.5;
-            ctx.lineWidth = 1;
-            ctx.setLineDash([3, 3]);
-            ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(p.x, p.y);
-            ctx.stroke();
-            ctx.restore();
           }
         } else {
           p.vy += GRAVITY * dt;
@@ -849,7 +978,18 @@
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           p.rot += p.vr * dt;
-          if (p.y > ch + BASE_RADIUS * p.scale + 90) {
+          if (p.bounceWalls) bounceOffWalls(p);
+          const pr = BASE_RADIUS * p.scale;
+          if (p.bounceFloor && !p.bounced && p.vy > 0 && p.y + pr * 0.9 > ch) {
+            // One bounce off the bottom of the window, then it falls away
+            p.bounced = true;
+            p.y = ch - pr * 0.9;
+            p.vy = -p.vy * rand(0.38, 0.55);
+            p.vx *= 0.8;
+            p.vr = -p.vr * 0.7 + p.vx * 0.01;
+            spawnRing(p.x, ch - 2, pr * 0.4, pr * 1.1);
+          }
+          if (p.y > ch + pr + 90) {
             parts.splice(i, 1);
             continue;
           }
@@ -900,6 +1040,10 @@
       if (!pointerMedia.matches || event.pointerType !== 'mouse' || event.button !== 0) return;
       if (event.detail > 1) return; // Never trigger on double/triple-click text selection
       if (event.target && event.target.closest && event.target.closest(BLOCKED_SELECTOR)) return;
+      // Presses on the page scrollbar scroll the page and never make a part
+      const root = document.documentElement;
+      if (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight) return;
+      if (event.target === root) return;
 
       pending = {
         x: event.clientX,
@@ -920,8 +1064,7 @@
       pending.cy = event.clientY;
       if (pending.part) {
         // Already holding a part: it clings and swings instead of vanishing, so don't select text meanwhile
-        const sel = window.getSelection && window.getSelection();
-        if (sel && sel.rangeCount && !sel.isCollapsed) sel.removeAllRanges();
+        clearSelection();
         return;
       }
       if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) > DRAG_CANCEL_PX) {
@@ -954,7 +1097,35 @@
       if (event.detail > 1) cancelPending(); // PointerEvent.detail is 0 in browsers; catch double/triple-click here
     }, { passive: true });
 
-    document.addEventListener('pointercancel', cancelPending, { passive: true });
+    // While a part is out, the mouse can cross text, links and pictures without
+    // selecting, dragging or dropping the part
+    const holding = () => pending && pending.part && !pending.cancelled;
+    document.addEventListener('selectstart', event => { if (holding()) event.preventDefault(); });
+    document.addEventListener('dragstart', event => { if (holding()) event.preventDefault(); });
+    document.addEventListener('pointercancel', event => {
+      if (holding() && event.pointerType === 'mouse') return; // keep it held until the button comes up
+      cancelPending();
+    }, { passive: true });
+    document.addEventListener('mouseup', () => {
+      // Backup release in case pointer events stopped mid-hold
+      if (holding()) {
+        const state = pending;
+        pending = null;
+        releaseInflatingPart(state.part, false);
+        startLoop();
+      }
+    }, { passive: true });
+    document.addEventListener('mousemove', event => {
+      if (holding() && event.buttons & 1) {
+        event.preventDefault(); // stops the browser from extending a text selection
+        pending.cx = event.clientX;
+        pending.cy = event.clientY;
+      }
+    });
+    // Scrolling (wheel, keys, scrollbar or drag-to-scroll) before a part appears means no part
+    window.addEventListener('scroll', () => {
+      if (pending && !pending.part) pending.cancelled = true;
+    }, { passive: true });
     window.addEventListener('blur', cancelPending, { passive: true });
   })();
 
