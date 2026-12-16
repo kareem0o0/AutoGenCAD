@@ -53,6 +53,7 @@ ${intro('Readiness checklist', 'Is your SOLIDWORKS product line ready to automat
         <div class="field"><label for="k-company">Company (optional)</label><input id="k-company" name="company" type="text" autocomplete="organization" placeholder="Acme Industrial"></div>
       </div>
       <div class="field"><label for="k-message">What do you build? (optional)</label><input id="k-message" name="message" type="text" placeholder="Example: custom pump skids, about 20 variants a month"></div>
+      <div class="form-turnstile" data-turnstile hidden></div>
       <div class="form-actions">
         <button type="submit" class="button primary" data-submit-btn>Send my result ${icon('arrow')}</button>
         <p class="fine">See <a href="/privacy/">Privacy</a> for how your email is used.</p>

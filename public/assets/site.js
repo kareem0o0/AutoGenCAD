@@ -1239,6 +1239,28 @@
     : bytes < 1024 * 1024 ? (bytes / 1024).toFixed(1) + ' KB'
     : (bytes / (1024 * 1024)).toFixed(2) + ' MB';
 
+  // Cloudflare Turnstile spam check: only loads when the build set a public site key
+  const turnstileKey = document.querySelector('meta[name="turnstile-site-key"]')?.content || '';
+  const turnstileSlots = turnstileKey ? [...document.querySelectorAll('form [data-turnstile]')] : [];
+  const turnstileIds = new Map();
+  function resetTurnstile(form) {
+    const slot = form.querySelector('[data-turnstile]');
+    if (slot && turnstileIds.has(slot) && window.turnstile) window.turnstile.reset(turnstileIds.get(slot));
+  }
+  if (turnstileSlots.length) {
+    window.onAutogencadTurnstile = () => {
+      for (const slot of turnstileSlots) {
+        slot.hidden = false;
+        turnstileIds.set(slot, window.turnstile.render(slot, { sitekey: turnstileKey, theme: 'light', size: 'flexible' }));
+      }
+    };
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onAutogencadTurnstile';
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+  }
+
   for (const form of document.querySelectorAll('[data-intake-form]')) {
     const startedInput = form.querySelector('input[name="startedAt"]');
     const select = form.querySelector('[data-topic-select]');
@@ -1371,28 +1393,39 @@
         : `[AutoGenCAD Inquiry] ${raw.topic || 'General Inquiry'} — ${raw.company || raw.name}`;
 
       try {
-        // When a resume file is attached, try /api/submit first (supports native PDF/DOCX attachments via Resend free tier)
+        // 1. Our own backend first: it saves the lead, checks for spam and emails it on.
+        //    Only when it isn't set up (or can't be reached) does the browser relay below take over.
+        const apiFd = new FormData();
+        for (const [k, v] of Object.entries(raw)) apiFd.append(k, v);
+        if (isCareers && resumeFile && resumeFile.size > 0) apiFd.append('resume', resumeFile, resumeFile.name);
+        let apiRes = null;
+        let apiData = {};
+        try {
+          apiRes = await fetch('/api/submit', { method: 'POST', body: apiFd });
+          apiData = await apiRes.json().catch(() => ({}));
+        } catch {
+          apiRes = null; // offline or local preview without functions
+        }
+        resetTurnstile(form);
+        if (apiRes && apiRes.ok && apiData.ok) {
+          status.hidden = false;
+          status.classList.add('is-ok');
+          status.textContent = apiData.message || 'Received. We will reply by email.';
+          form.reset();
+          setResumeFile(null);
+          if (startedInput) startedInput.value = String(Date.now());
+          return;
+        }
+        if (apiRes && [400, 403, 413, 415, 429].includes(apiRes.status)) {
+          // A problem the visitor can fix (missing field, spam check, too many sends): say so, don't relay
+          status.hidden = false;
+          status.classList.add('is-err');
+          status.textContent = apiData.error || 'Please check the form and send again.';
+          return;
+        }
+
+        // 2. Browser relay fallback. With a resume, try a multipart upload first.
         if (isCareers && resumeFile && resumeFile.size > 0) {
-          const uploadFd = new FormData();
-          for (const [k, v] of Object.entries(raw)) uploadFd.append(k, v);
-          uploadFd.append('resume', resumeFile, resumeFile.name);
-
-          try {
-            const apiRes = await fetch('/api/submit', { method: 'POST', body: uploadFd });
-            const apiData = await apiRes.json().catch(() => ({}));
-            if (apiRes.ok && apiData.ok) {
-              status.hidden = false;
-              status.classList.add('is-ok');
-              status.textContent = apiData.message || 'Application and resume received. We will review your background and reply by email.';
-              form.reset();
-              setResumeFile(null);
-              if (startedInput) startedInput.value = String(Date.now());
-              return;
-            }
-          } catch {
-            // Local dev or /api/submit not configured yet — fall through to Web3Forms
-          }
-
           // Try Web3Forms multipart attachment (succeeds automatically if Web3Forms Pro is active)
           try {
             const w3Fd = new FormData();
