@@ -1287,7 +1287,7 @@
               from_name: 'AutoGenCAD Early Access',
               replyto: raw.email,
               Submission_Type: 'Early-access signup',
-              Interested_In: raw.topic || 'CadKit and CadAI',
+              Interested_In: raw.topic || 'CadAI and automation',
               Name: raw.name || 'Not provided',
               Email: raw.email,
               Company: raw.company || 'Not provided'

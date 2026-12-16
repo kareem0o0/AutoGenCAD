@@ -32,7 +32,7 @@ export const image = (file, alt, options = {}) => `<img src="/assets/media/${fil
 export const intro = (label, title, description, actions = '') => `<section class="page-intro" data-cad-field><div class="wrap"><p class="kicker">${label}</p><h1>${title}</h1><p class="lead">${description}</p>${actions && `<div class="actions">${actions}</div>`}</div></section>`;
 
 const groups = {
-  Products: [['/cadkit/', 'CadKit Platform'], ['/cadai/', 'CadAI Private']],
+  Products: [['/cadai/', 'CadAI assistant'], ['/automation/', 'Automation services']],
   Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Release status'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/checklist/', 'Readiness checklist'], ['/faq/', 'FAQ']],
   Company: [['/about/', 'About'], ['/careers/', 'Careers'], ['/security/', 'Security & IP'], ['/pricing/', 'Engagements & Pricing'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy']]
 };
@@ -43,9 +43,9 @@ const navLink = (url, label, current) => {
 // The header keeps the Resources menu short; the footer still lists every page.
 const headerItems = { Resources: groups.Resources.filter(([url]) => !['/downloads/', '/releases/'].includes(url)) };
 const dropdown = (name, current, items = headerItems[name] ?? groups[name]) => `<details class="nav-dropdown"><summary${items.some(([url]) => url === current) ? ' class="current-group"' : ''}>${name}${icon('down')}</summary><div class="dropdown-panel">${items.map(([url, label]) => navLink(url, label, current)).join('')}</div></details>`;
-export const cta = (title = 'Start with a 2-week Blueprint Audit.', description = 'We prove feasibility on one real SOLIDWORKS assembly under NDA and deliver a fixed-price payback plan before you commit.', url = '/contact/#audit', label = 'Book an Automation Audit', alt = url === '/contact/#audit' ? ['/checklist/', 'Not sure yet? Check your readiness'] : null) =>
+export const cta = (title = 'Want your workflow automated? Start with a 2-week audit.', description = 'We prove it works on one real SOLIDWORKS assembly under NDA and give you a fixed price and payback plan before you commit.', url = '/contact/#audit', label = 'Book an Automation Audit', alt = url === '/contact/#audit' ? ['/checklist/', 'Not sure yet? Check your readiness'] : null) =>
   `<section class="wrap cta-wrap"><div class="cta-block" data-card-light><div><h2>${title}</h2><p>${description}</p></div><div class="cta-actions">${link(url, label, 'primary')}${alt ? textLink(alt[0], alt[1]) : ''}</div></div></section>`;
-export const earlyAccess = (title = 'Not ready for an audit yet?', description = 'Get an email when we publish native SOLIDWORKS recordings, open founding pilot spots, or ship a release. Only your email is needed.') => `<section class="band" id="updates"><div class="wrap intake-shell">
+export const earlyAccess = (title = 'Not ready for an audit yet?', description = 'Get an email when CadAI opens to early users, when we publish native SOLIDWORKS recordings, or when founding automation spots open. Only your email is needed.', topic = 'CadAI and automation') => `<section class="band" id="updates"><div class="wrap intake-shell">
   <div class="intake-aside">
     <p class="kicker">Early access</p>
     <h2>${title}</h2>
@@ -79,9 +79,7 @@ export const earlyAccess = (title = 'Not ready for an audit yet?', description =
       <div class="field">
         <label for="u-interest">Interested in</label>
         <select id="u-interest" name="topic">
-          <option value="CadKit and CadAI">CadKit and CadAI</option>
-          <option value="CadKit automation">CadKit automation</option>
-          <option value="CadAI private assistant">CadAI private assistant</option>
+          ${[['CadAI assistant', 'CadAI assistant'], ['Automation services', 'Custom automation'], ['CadAI and automation', 'Both']].map(([value, label]) => `<option value="${value}"${value === topic ? ' selected' : ''}>${label}</option>`).join('')}
         </select>
       </div>
     </div>
@@ -98,8 +96,8 @@ export const codeBlock = (label, source) => `<div class="code-panel"><div class=
 // link previews (LinkedIn among them) don't read WebP.
 const socialImageSizes = { hero: [1200, 800], drawing: [1080, 608], spacer: [1080, 608] };
 
-const footerSummary = 'Deterministic SOLIDWORKS design & drawing automation for industrial manufacturers.';
-const breadcrumbLabels = new Map([['/demo/', 'Demos'], ['/solutions/', 'Solutions'], ...Object.values(groups).flat()]);
+const footerSummary = 'CadAI, the AI assistant for SOLIDWORKS, and custom SOLIDWORKS automation for manufacturers.';
+const breadcrumbLabels = new Map([['/demo/', 'Demos'], ...Object.values(groups).flat()]);
 
 // JSON-LD: Organization and WebSite on the home page (helps Google show the
 // site name and logo), and a breadcrumb trail on every other indexable page.
@@ -165,9 +163,9 @@ export function layout(page, body, versions = {}) {
     ${brand}
     <button class="menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false">${icon('menu')}<span>Menu</span></button>
     <div class="site-menu" id="site-menu">
-      ${dropdown('Products', page.path)}
+      ${navLink('/cadai/', 'CadAI', page.path)}
+      ${navLink('/automation/', 'Automation', page.path)}
       ${navLink('/demo/', 'Demos', page.path)}
-      ${navLink('/solutions/', 'Solutions', page.path)}
       ${navLink('/security/', 'Security', page.path)}
       ${dropdown('Resources', page.path)}
       ${navLink('/pricing/', 'Pricing', page.path)}

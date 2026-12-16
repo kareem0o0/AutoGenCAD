@@ -9,7 +9,7 @@ const films = {
     transcript: 'Illustrated SOLIDWORKS workflow (not a recorded live SOLIDWORKS session). Inside an illustrated SOLIDWORKS desktop with the CadAI Add-in docked in the Task Pane, an engineer requests a pillow-block bearing housing. CadAI generates C# SOLIDWORKS API operations and opens Sketch1 on the Top Plane, constraining a 124 by 56 millimeter base with R8 corners from under-defined blue to fully defined black. Boss-Extrude1 previews and commits the 12 millimeter AISI 304 steel base in the PropertyManager. Sketch2 on the Front Plane defines the 64 millimeter arch pedestal centered at Z equals 42, extruded Mid-Plane to 24 millimeters. Cut-Extrude1 removes the concentric 34 millimeter through-bore, Cut-Extrude2 adds four 9 millimeter mounting holes on a 94 by 28 millimeter pitch, and Chamfer1 bevels both bore faces at 1.5 millimeters by 45 degrees. CadAI verifies 9.5 millimeter minimum wall clearance, 0.92 kilogram estimated mass, one solid body, and zero rebuild errors in PillowBlock.SLDPRT.'
   },
   'cadkit-solidworks': {
-    label: 'CadKit / Illustrated SOLIDWORKS workflow',
+    label: 'Automation / Illustrated SOLIDWORKS workflow',
     title: 'Assemble a shaft coupling and export Section A–A.',
     description: 'C# .NET 10 SDK driving SOLIDWORKS: mate flanges, sleeve, and M8 fasteners, verify 0 interferences, and export .SLDDRW + Rev A PDF.',
     file: 'cadkit-solidworks',
@@ -23,7 +23,7 @@ const films = {
     transcript: 'Illustrated CAD workflow in the AutoGenCAD Workbench. Starting from a blank Top Plane in Normal-To view, CadAI sketches and fully defines a 120 by 80 millimeter rounded flange with R16 corners. The camera orbits to 3D isometric as Boss-Extrude grows the solid flange to 12 millimeters. A concentric 34 millimeter bore sketch is cut all the way through the solid, followed by a 10 millimeter corner bolt hole expanded into a 2 by 2 pattern on an 88 by 48 millimeter pitch. After a closeup 1.5 millimeter by 45 degree chamfer on the central bore, the finished isometric view verifies all six synchronized features.'
   },
   cadkit: {
-    label: 'CadKit / Illustrated CAD workflow',
+    label: 'Automation / Illustrated CAD workflow',
     title: 'Mate five parts, verify fit, and cut Section A–A.',
     description: 'Mate a flange, bronze bushing, two spacers, and retainer cap, check the 50 mm envelope, and generate Section A–A with BOM.',
     file: 'cadkit-workflow',
@@ -46,7 +46,7 @@ export function film(key) {
 const showcasePanels = [
   {
     key: 'cadkit',
-    tab: 'CadKit · .SLDASM → .SLDDRW',
+    tab: 'Automation · .SLDASM → .SLDDRW',
     glyph: 'layers',
     file: 'ShaftCoupling.SLDASM → .SLDDRW',
     filmKey: 'cadkit-solidworks',
@@ -58,8 +58,8 @@ const showcasePanels = [
       ['Deliverables', '.SLDASM, .SLDDRW, Rev A PDF'],
       ['Deployment', 'Local Desktop SOLIDWORKS']
     ],
-    ctaUrl: '/cadkit/',
-    ctaLabel: 'Explore CadKit'
+    ctaUrl: '/automation/',
+    ctaLabel: 'See automation services'
   },
   {
     key: 'cadai',
