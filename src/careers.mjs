@@ -85,7 +85,7 @@ function applicationForm({ selectedTitle = '', heading = 'Apply directly.', copy
     <h2>${heading}</h2>
     <p class="section-copy">${copy}</p>
     <ul class="intake-points">
-      <li>${icon('terminal')}<span>Reviewed directly by engineering leadership.</span></li>
+      <li>${icon('terminal')}<span>Reviewed directly and answered by email.</span></li>
       <li>${icon('cube')}<span>Remote-first · full-time, contract, or project pathways.</span></li>
       <li>${icon('lock')}<span>Handled strictly confidentially for hiring only.</span></li>
     </ul>
@@ -165,7 +165,7 @@ function applicationForm({ selectedTitle = '', heading = 'Apply directly.', copy
 }
 
 export const careers = `
-${intro('Careers', 'Build software for real factories.', 'A small, remote engineering team building Desktop SOLIDWORKS automation and private industrial AI.')}
+${intro('Careers', 'Build software for real factories.', 'A small, remote company building Desktop SOLIDWORKS automation and private industrial AI.')}
 
 <section class="band" id="open-positions"><div class="wrap">
   ${section('Open positions (3)','Three focused founding roles.','Click any role for full details, or apply directly below.')}

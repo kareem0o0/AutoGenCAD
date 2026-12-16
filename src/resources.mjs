@@ -1,11 +1,11 @@
-import { badge, codeBlock, cta, icon, image, intro, link, section, textLink } from './components.mjs';
+import { badge, earlyAccess, codeBlock, cta, icon, image, intro, link, section, textLink } from './components.mjs';
 import { accordions, sample } from './demos.mjs';
 
 const solutionDetails = [
-  ['drawings','file','Automated 2D drawings','Manual view placement and overlapping dimensions drain senior engineering hours.','CadKit applies your .DRWDOT templates, runs free-space layout sweeps, places GD&T and BOMs, and exports PDF/DXF packets.','Shop-ready drawings in minutes.','/cadkit/#engine-0','CadKit Drawing Engine'],
+  ['drawings','file','Automated 2D drawings','Manual view placement and overlapping dimensions drain senior engineering hours.','CadKit applies your .DRWDOT templates, runs free-space layout sweeps, places GD&T and BOMs, and exports PDF/DXF packets.','Drawings generated from your rules, not hand-placed.','/cadkit/#engine-0','CadKit Drawing Engine'],
   ['configuration','grid','Configure-to-order product families','Custom quotes stall when engineering rebuilds repeatable variants from scratch.','Isolate the 65–85% repeatable core (pumps, valves, conveyors, AHUs, skids, enclosures) and generate models deterministically.','Faster quotes without extra headcount.','/pricing/#roi-calculator','ROI estimator'],
   ['assemblies','layers','Modular assemblies & mating','Manual mating, fastener patterning, and clearance checks introduce avoidable errors.','Compute 3D transforms, apply stable mates, pattern hardware, and check interferences automatically.','Rebuild-clean .SLDASM structures.','/cadkit/#cadkit-workflow','assembly workflow'],
-  ['integration','terminal','PDM & ERP BOM handoff','Manual BOM re-keying between SOLIDWORKS and ERP causes revision mismatches.','Populate PDM Data Cards, enforce numbering, and export structured ERP BOMs (CSV/JSON/XML/API).','Zero manual transcription errors.','/contact/#custom-build','PDM/ERP scoping'],
+  ['integration','terminal','PDM & ERP BOM handoff','Manual BOM re-keying between SOLIDWORKS and ERP causes revision mismatches.','Populate PDM Data Cards, enforce numbering, and export structured ERP BOMs (CSV/JSON/XML/API).','No manual BOM re-keying.','/contact/#custom-build','PDM/ERP scoping'],
   ['ai','ai','Private AI spec intake & checks','Unstructured RFQ PDFs slow engineers, while IP rules block public cloud AI.','Connect CadAI to your local LLM or private ZDR tenant to extract validated inputs behind human sign-off.','Flexible intake, deterministic output.','/cadai/#cadai-workflow','Private CadAI'],
   ['design','cube','DriveWorks & macro modernization','Teams outgrow fragile VBA macros and rigid spreadsheet configurators.','Move product rules into clean, version-controlled C#/.NET on CadKit Core with annual upgrade support.','Maintainable engineering software.','/pricing/','engagement options'],
   ['validation','check','Deterministic validation','Edge clearances, wall thicknesses, and envelope limits are easy to miss under pressure.','Encode non-negotiable acceptance rules before modeling and verify clearances after rebuild.','Catch mistakes before fabrication.','/docs/#verification','verification gates'],
@@ -60,7 +60,7 @@ ${intro('Release & deployment status', 'How AutoGenCAD is deployed.', 'Deployed 
   <article class="surface blue" id="cadkit" data-tilt><span class="product-icon">${icon('layers')}</span>${badge('Validation & founding deployments')}<h2>CadKit Platform</h2><p>Deterministic C#/.NET engines for custom SOLIDWORKS automation.</p><dl class="spec-list"><div><dt>Delivery</dt><dd>Blueprint Audit → Turnkey Build → Annual Site License.</dd></div><div><dt>Environment</dt><dd>Windows x64, Desktop SOLIDWORKS, .NET 4.8 ↔ .NET 10 IPC.</dd></div><div><dt>Status</dt><dd>Native verification and founding scoping underway.</dd></div></dl>${textLink('/cadkit/','Explore CadKit')}</article>
   <article class="surface gold" id="cadai" data-tilt><span class="product-icon">${icon('ai')}</span>${badge('In development · Private pilot')}<h2>CadAI Private Assistant</h2><p>Local-first SOLIDWORKS Task Pane assistant &amp; RFQ intake.</p><dl class="spec-list"><div><dt>Delivery</dt><dd>Private Team Pilot (BYO-LLM / local) or CadKit add-on.</dd></div><div><dt>Environment</dt><dd>Windows Desktop SOLIDWORKS + customer local/ZDR LLM.</dd></div><div><dt>Status</dt><dd>Active development; no public consumer installer.</dd></div></dl>${textLink('/cadai/','Explore CadAI')}</article>
 </div></section>
-<section class="band"><div class="wrap split">${section('Next step', 'Start with one SOLIDWORKS assembly.', 'Schedule a 15-minute technical teardown on one configurable product line.')}<div class="actions">${link('/contact/#audit','Book an Audit','primary')}${link('/releases/','Release status')}</div></div></section>`;
+<section class="band"><div class="wrap split">${section('Next step', 'Start with one SOLIDWORKS assembly.', 'Schedule a 15-minute technical teardown on one configurable product line.')}<div class="actions">${link('/contact/#audit','Book an Audit','primary')}${link('/releases/','Release status')}</div></div></section>${earlyAccess()}`;
 
 export const about = `
 ${intro('About AutoGenCAD', 'Turn recurring engineering rules into software.', 'An independent engineering software company eliminating repetitive SOLIDWORKS modeling, 2D drafting bottlenecks, and manual BOM errors.')}
@@ -81,7 +81,7 @@ const inquiries = [
 ];
 
 export const contact = `
-${intro('Contact', 'Tell us what you need to automate.', 'Share your SOLIDWORKS workflow or inquiry below. Your message routes directly to our engineering team.', link('#inquiry-form','Open inquiry form','primary') + link('/careers/','Open roles','plain'))}
+${intro('Contact', 'Tell us what you need to automate.', 'Share your SOLIDWORKS workflow or inquiry below. Every message is read and answered directly by email.', link('#inquiry-form','Open inquiry form','primary') + link('/careers/','Open roles','plain'))}
 <section class="band" id="inquiry-form"><div class="wrap intake-shell">
   <div class="intake-aside">
     <p class="kicker">Direct engineering intake</p>
@@ -156,14 +156,14 @@ ${intro('Roadmap', 'Validation & rollout milestones.', 'Engineering milestones f
 <section class="band"><div class="wrap two-grid">
   <article class="surface blue" data-tilt><span class="product-icon">${icon('layers')}</span><h2>CadKit Platform</h2><ol class="milestones"><li><strong>Native SOLIDWORKS validation</strong><p>Benchmark all four engines on Desktop SOLIDWORKS via .NET 4.8 ↔ .NET 10 IPC and publish live timed recordings.</p></li><li><strong>Founding ETO deployments</strong><p>Deliver initial Blueprint Audits, turnkey systems, PDM/BOM handoffs, and annual Runtime Licenses.</p></li><li><strong>Modular Drawing Engine &amp; VARs</strong><p>Package standalone drawing modules and expand partner delivery.</p></li></ol></article>
   <article class="surface gold" data-tilt><span class="product-icon">${icon('ai')}</span><h2>CadAI Assistant</h2><ol class="milestones"><li><strong>Typed execution &amp; safety gates</strong><p>Bind CadAI outputs to audited CadKit recipes with plan review and local/ZDR adapters.</p></li><li><strong>RFQ-to-parameter pilots</strong><p>Extract structured parameters from unstructured customer spec sheets inside founding accounts.</p></li><li><strong>Private Team licensing</strong><p>Expand on-premise / private-tenant licensing for Desktop SOLIDWORKS teams.</p></li></ol></article>
-</div></section>${cta()}`;
+</div></section>${earlyAccess()}${cta()}`;
 
 export const releases = `
 ${intro('Release status', 'Release notes.', 'Version logs and verified SOLIDWORKS compatibility matrices will publish here after native validation.')}
 <section class="band"><div class="wrap two-grid">
   <article class="surface blue" data-tilt>${badge('Validation underway')}<h2>CadKit Platform</h2><p>Standalone compilation, native SOLIDWORKS testing, and real-time benchmarks are in progress.</p>${textLink('/downloads/#cadkit','Deployment model')}</article>
   <article class="surface gold" data-tilt>${badge('In development')}<h2>CadAI Assistant</h2><p>Native Task Pane validation, BYO-LLM adapters, and review gates are in active development.</p>${textLink('/downloads/#cadai','Deployment model')}</article>
-</div></section>`;
+</div></section>${earlyAccess('Get release notes by email.', 'Get an email when the first verified CadKit and CadAI releases publish here. Only your email is needed.')}`;
 
 export const faq = `
 ${intro('FAQ', 'Frequently asked questions.', 'Direct answers on Desktop SOLIDWORKS compatibility, IP, privacy, and commercial terms.')}
@@ -179,10 +179,11 @@ ${intro('FAQ', 'Frequently asked questions.', 'Direct answers on Desktop SOLIDWO
 </div></section>`;
 
 export const privacy = `
-${intro('Privacy', 'Website privacy.', 'How this site, the ROI estimator, and our contact and careers forms handle data.')}
+${intro('Privacy', 'Website privacy.', 'How this site, the ROI estimator, and our contact, careers, and early-access forms handle data.')}
 <section class="band"><div class="wrap reading">
   <h2>Website &amp; local tools</h2><p>No account registration, ad trackers, or third-party analytics cookies. The ROI estimator runs 100% locally in your browser.</p>
   <h2>Contact &amp; career submissions</h2><p>Submissions from <a href="/contact/">Contact</a> and <a href="/careers/">Careers</a> (including uploaded resumes) are used solely to respond to your inquiry or evaluate your application. We never sell or share submitted data.</p>
+  <h2>Early-access updates</h2><p>If you sign up for updates, we keep your email (and the optional name and company you give) only to send AutoGenCAD product updates. Reply to any update to be removed.</p>
   <h2>Hosting &amp; NDAs</h2><p>Cloudflare Pages hosts this site and processes standard network metadata. Client audits and builds are governed by mutual NDAs. See <a href="/security/">Security &amp; IP</a>.</p>
 </div></section>`;
 

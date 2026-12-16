@@ -55,10 +55,10 @@ ${cta('Want private AI inside Desktop SOLIDWORKS?', 'Share your SOLIDWORKS setup
 `;
 
 const engines = [
-  ['Drawing Engine (Core Moat)','<p>Automate production 2D drawings: standard, projected, section, and detail views, algorithmic <strong>free-space dimension collision avoidance</strong>, GD&amp;T, machining symbols, BOM tables, and verified PDF/DXF export.</p><p><strong>Impact</strong> Cuts hours of manual dimension cleanup per variant order.</p>'],
+  ['Drawing Engine (Core Moat)','<p>Automate production 2D drawings: standard, projected, section, and detail views, algorithmic <strong>free-space dimension collision avoidance</strong>, GD&amp;T, machining symbols, BOM tables, and verified PDF/DXF export.</p><p><strong>Impact</strong> Designed to remove manual dimension cleanup from every variant order.</p>'],
   ['Model Engine','<p><strong>Hybrid execution:</strong> drive existing parametric Master Models (dimensions, suppression, equations) or build variable topology programmatically—sketches, extrusions, cuts, holes, patterns, fillets, and chamfers.</p><p><strong>Impact</strong> Works with legacy factory CAD without a ground-up rewrite.</p>'],
   ['Assembly Engine','<p>Insert parts, apply 3D transforms and stable Concentric/Coincident/Width mates, pattern fasteners, and run automated interference and envelope checks.</p><p><strong>Impact</strong> Rebuild-clean .SLDASM packages for every custom variant.</p>'],
-  ['Geometry Library','<p>Points, vectors, axes, coordinate systems, rigid-body transforms, and unit normalization (meters/mm) cleanly decoupled from raw COM boilerplate.</p><p><strong>Impact</strong> Compresses custom automation delivery timelines 2–3×.</p>'],
+  ['Geometry Library','<p>Points, vectors, axes, coordinate systems, rigid-body transforms, and unit normalization (meters/mm) cleanly decoupled from raw COM boilerplate.</p><p><strong>Impact</strong> Shorter custom automation delivery, without raw COM boilerplate.</p>'],
   ['PDM, Validation & Runtime','<p>Pre-build bounds checks, post-build geometry verification, structured diagnostics, SNL-safe SOLIDWORKS COM cleanup, PDM Data Cards, and ERP BOM exports.</p><p><strong>Impact</strong> Production reliability backed by annual SOLIDWORKS upgrade support.</p>']
 ];
 

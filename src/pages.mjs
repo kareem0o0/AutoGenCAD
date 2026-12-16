@@ -17,7 +17,7 @@ export const pages = [
   ['/about/', 'About AutoGenCAD', 'How AutoGenCAD turns recurring mechanical engineering rules and drawing standards into deterministic SOLIDWORKS software.', about],
   ['/careers/', 'Careers at AutoGenCAD', 'Three open founding roles building Desktop SOLIDWORKS automation engines, drawing software, and local-first engineering AI.', careers],
   ...rolePages,
-  ['/contact/', 'Contact AutoGenCAD', 'Start a conversation with the AutoGenCAD engineering team about Audits, turnkey builds, Private CadAI, or partnerships.', contact],
+  ['/contact/', 'Contact AutoGenCAD', 'Start a conversation with AutoGenCAD about Audits, turnkey builds, Private CadAI, or partnerships.', contact],
   ['/roadmap/', 'Development & validation roadmap', 'Validation and commercial rollout milestones for CadKit and CadAI, from native Desktop SOLIDWORKS validation to founding ETO deployments.', roadmap],
   ['/releases/', 'Release notes', 'Public release status for CadKit and CadAI. Version logs and verified SOLIDWORKS compatibility matrices publish here after native validation.', releases],
   ['/faq/', 'Frequently asked questions', 'Answers on Desktop SOLIDWORKS compatibility, IP ownership, privacy, DriveWorks comparisons, and pricing.', faq],
