@@ -56,14 +56,24 @@ function escapeHtml(str) {
 
 function buildEmailPayload(data, resumeMeta) {
   const isCareers = data.formType === 'careers';
+  const isChecklist = data.formType === 'checklist';
   const isEarly = data.formType === 'early-access';
-  const subject = isEarly
+  const subject = isChecklist
+    ? `[AutoGenCAD Checklist] ${data.company || data.email}`
+    : isEarly
     ? `[AutoGenCAD Early Access] ${data.topic || 'Updates'} — ${data.company || data.email}`
     : isCareers
     ? `[AutoGenCAD Careers] ${data.role || 'General Application'} — ${data.name}`
     : `[AutoGenCAD Inquiry] ${data.topic || 'General Inquiry'} — ${data.company || data.name}`;
 
-  const rows = isEarly
+  const rows = isChecklist
+    ? [
+        ['Submission Type', 'Readiness checklist result'],
+        ['Email', data.email],
+        ['Company', data.company || 'Not provided'],
+        ['Result', data.message]
+      ]
+    : isEarly
     ? [
         ['Submission Type', 'Early-access signup'],
         ['Interested In', data.topic || 'CadKit and CadAI'],
@@ -162,7 +172,7 @@ export async function onRequestPost(context) {
   }
 
   const data = {
-    formType: ['careers', 'early-access'].includes(clean(raw.formType, 20)) ? clean(raw.formType, 20) : 'contact',
+    formType: ['careers', 'early-access', 'checklist'].includes(clean(raw.formType, 20)) ? clean(raw.formType, 20) : 'contact',
     name: clean(raw.name, 140),
     email: clean(raw.email, 200),
     topic: clean(raw.topic, 140),
@@ -175,10 +185,12 @@ export async function onRequestPost(context) {
     message: clean(raw.message, 5000)
   };
 
-  const isEarly = data.formType === 'early-access';
+  const isEarly = data.formType === 'early-access' || data.formType === 'checklist';
   if (isEarly) {
     data.name = data.name || 'Not provided';
-    data.message = 'Early-access signup';
+    data.message = data.formType === 'checklist'
+      ? [`Score: ${clean(raw.score, 20) || 'Not scored'}`, `Not yet in place: ${clean(raw.gaps, 2000) || 'None listed'}`, `What they build: ${data.message || 'Not provided'}`].join('\n')
+      : 'Early-access signup';
   }
   if (data.name.length < 2) {
     return json({ ok: false, error: 'Please enter your name.' }, 400);
@@ -228,7 +240,7 @@ export async function onRequestPost(context) {
       return json({
         ok: true,
         attached: Boolean(resumeMeta),
-        message: isEarly ? "You're on the list. We'll email you when there is real progress to show." : data.formType === 'careers'
+        message: isEarly ? (data.formType === 'checklist' ? "Result sent. We'll reply by email with a suggested first step." : "You're on the list. We'll email you when there is real progress to show.") : data.formType === 'careers'
           ? (resumeMeta
               ? 'Application and resume received. We will review your background and reply by email.'
               : 'Application received. We will review your background and reply by email.')
@@ -275,7 +287,7 @@ export async function onRequestPost(context) {
       return json({
         ok: true,
         attached: Boolean(resumeMeta),
-        message: isEarly ? "You're on the list. We'll email you when there is real progress to show." : data.formType === 'careers'
+        message: isEarly ? (data.formType === 'checklist' ? "Result sent. We'll reply by email with a suggested first step." : "You're on the list. We'll email you when there is real progress to show.") : data.formType === 'careers'
           ? 'Application received. We will review your background and reply by email.'
           : 'Inquiry received. We will review your requirements and reply by email.'
       }, 200);
@@ -295,7 +307,7 @@ export async function onRequestPost(context) {
       return json({
         ok: true,
         attached: false,
-        message: isEarly ? "You're on the list. We'll email you when there is real progress to show." : data.formType === 'careers'
+        message: isEarly ? (data.formType === 'checklist' ? "Result sent. We'll reply by email with a suggested first step." : "You're on the list. We'll email you when there is real progress to show.") : data.formType === 'careers'
           ? 'Application received. We will review your background and reply by email.'
           : 'Inquiry received. We will review your requirements and reply by email.'
       }, 200);
