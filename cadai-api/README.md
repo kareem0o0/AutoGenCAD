@@ -11,3 +11,7 @@ autogencad.com Pages build.
 
 Secrets (set in Cloudflare, never in this repo): `LICENSE_SIGNING_KEY`, `RESEND_API_KEY`,
 `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY`.
+
+Hosting: a separate Cloudflare Pages project (`cadai-api`) built from this folder only
+(root `cadai-api`, output `public`, no build command). `functions/[[path]].js` sends every
+request to `src/index.js`.
