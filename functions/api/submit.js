@@ -442,9 +442,15 @@ export async function onRequestPost(context) {
     context.waitUntil(env.DB.prepare('UPDATE leads SET email_status = ? WHERE id = ?').bind(status, id).run().catch(err => console.error('Status update failed:', err)));
   }
 
-  if (status === 'sent' || (status === 'failed' && stored)) {
+  if (status === 'sent') {
     context.waitUntil(sendConfirmation(env, data).catch(err => console.error('Confirmation error:', err)));
     return json({ ok: true, stored, attached: Boolean(resumeMeta), message: successMessage(data, Boolean(resumeMeta)) }, 200);
+  }
+
+  if (status === 'failed' && stored) {
+    // The lead is saved, but the owner email did not go out (for example a bad Resend key).
+    // Answer with an error so the browser sends its backup email and the owner still hears about it.
+    return json({ ok: false, stored, emailFailed: true, error: 'Saved, but the notification email failed.' }, 502);
   }
 
   if (status === 'unconfigured') {
