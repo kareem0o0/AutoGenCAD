@@ -367,6 +367,10 @@
     const BASE_RADIUS = 23;
     const GRAVITY = 1160;
     const MAX_PARTS = 28;
+    // A held part hangs from the cursor on a springy grip and swings as the mouse moves.
+    const GRIP_SPRING = 80;
+    const GRIP_DAMPING = 3.2;
+    const GRIP_STRAIN_SEC = 0.32;
 
     let canvas = null;
     let ctx = null;
@@ -734,10 +738,22 @@
 
     function releaseInflatingPart(part, poppedAtMax) {
       part.state = 'falling';
-      part.vx = (Math.random() - 0.5) * (poppedAtMax ? 120 : 150);
-      part.vy = poppedAtMax ? -(115 + Math.random() * 55) : -(95 + Math.random() * 70);
+      // Keep the swing it already has, plus a small toss
+      part.vx = (part.vx || 0) * 0.8 + (Math.random() - 0.5) * (poppedAtMax ? 120 : 150);
+      part.vy = Math.min(0, (part.vy || 0) * 0.5) + (poppedAtMax ? -(115 + Math.random() * 55) : -(95 + Math.random() * 70));
       part.vr = (Math.random() - 0.5) * (poppedAtMax ? 3.2 : 4.6);
       spawnRing(part.x, part.y, BASE_RADIUS * part.scale * 0.85, BASE_RADIUS * part.scale * 1.65);
+    }
+
+    // The grip gave out while the mouse was still held: let it fall with its swing
+    function dropHeldPart(part) {
+      part.state = 'falling';
+      part.vr = (Math.random() - 0.5) * 4 + part.vx * 0.01;
+      spawnRing(part.x, part.y, BASE_RADIUS * part.scale * 0.7, BASE_RADIUS * part.scale * 1.3);
+      if (pending && pending.part === part) {
+        pending.releasedByMax = true;
+        pending.part = null;
+      }
     }
 
     function step(ts) {
@@ -751,8 +767,12 @@
         if (window.getSelection && window.getSelection().toString().trim().length > 0) {
           pending.cancelled = true;
         } else {
-          pending.part = createPart(pending.x, pending.y, 'inflating');
-          spawnRing(pending.x, pending.y, 10, 34);
+          pending.part = createPart(pending.cx, pending.cy, 'inflating');
+          pending.part.vx = 0;
+          pending.part.vy = 0;
+          pending.part.vr = 0;
+          pending.part.strain = 0;
+          spawnRing(pending.cx, pending.cy, 10, 34);
         }
       }
 
@@ -786,15 +806,42 @@
           const baseScale = 0.58 + 2.22 * (1 - Math.pow(1 - progress, 1.45));
           const pulse = 1 + Math.sin(p.holdTime * 16) * 0.024 * progress;
           p.scale = baseScale * pulse;
-          p.rot += dt * (0.9 + progress * 1.4);
+          // Cling to the cursor: spring toward it, sag under gravity, swing with mouse motion
+          const held = pending && pending.part === p;
+          const ax = held ? pending.cx : p.x;
+          const ay = held ? pending.cy : p.y;
+          p.vx += ((ax - p.x) * GRIP_SPRING - p.vx * GRIP_DAMPING) * dt;
+          p.vy += ((ay - p.y) * GRIP_SPRING - p.vy * GRIP_DAMPING + GRAVITY) * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += dt * (0.9 + progress * 1.4) + p.vx * dt * 0.006;
 
-          if (progress >= 1) {
+          // Bigger parts are heavier and hold on less; a hard pull wears the grip until it lets go
+          const gripLimit = 120 / (0.55 + 0.45 * p.scale);
+          const stretch = Math.hypot(p.x - ax, p.y - ay);
+          p.strain = Math.max(0, (p.strain || 0) + (stretch > gripLimit * 0.6 ? dt : -dt * 0.5));
+          if (held && (p.strain > GRIP_STRAIN_SEC || stretch > gripLimit * 1.5)) {
+            dropHeldPart(p);
+          } else if (progress >= 1) {
             p.scale = 2.8;
             releaseInflatingPart(p, true);
             if (pending && pending.part === p) {
               pending.releasedByMax = true;
               pending.part = null;
             }
+          }
+          if (p.state === 'inflating' && held && stretch > 4) {
+            // Thin grip line from cursor to the hanging part
+            ctx.save();
+            ctx.strokeStyle = accentHex();
+            ctx.globalAlpha = 0.5;
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+            ctx.restore();
           }
         } else {
           p.vy += GRAVITY * dt;
@@ -841,12 +888,12 @@
 
     function cancelPending() {
       if (!pending) return;
-      pending.cancelled = true;
       if (pending.part) {
-        const idx = parts.indexOf(pending.part);
-        if (idx >= 0) parts.splice(idx, 1);
-        pending.part = null;
+        // A part that is already out falls rather than vanishing
+        dropHeldPart(pending.part);
+        startLoop();
       }
+      pending.cancelled = true;
     }
 
     document.addEventListener('pointerdown', event => {
@@ -857,6 +904,8 @@
       pending = {
         x: event.clientX,
         y: event.clientY,
+        cx: event.clientX,
+        cy: event.clientY,
         startTime: performance.now(),
         part: null,
         cancelled: false,
@@ -867,6 +916,14 @@
 
     document.addEventListener('pointermove', event => {
       if (!pending || pending.cancelled || pending.releasedByMax) return;
+      pending.cx = event.clientX;
+      pending.cy = event.clientY;
+      if (pending.part) {
+        // Already holding a part: it clings and swings instead of vanishing, so don't select text meanwhile
+        const sel = window.getSelection && window.getSelection();
+        if (sel && sel.rangeCount && !sel.isCollapsed) sel.removeAllRanges();
+        return;
+      }
       if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) > DRAG_CANCEL_PX) {
         // User dragged away (e.g., selecting text to copy) — cancel cleanly
         cancelPending();
@@ -878,20 +935,19 @@
       const state = pending;
       pending = null;
       if (state.cancelled || state.releasedByMax) return;
-      if (Math.hypot(event.clientX - state.x, event.clientY - state.y) > DRAG_CANCEL_PX) return;
-      if (window.getSelection && window.getSelection().toString().trim().length > 0) return;
-
       if (state.part) {
         // Released during balloon inflation — drop at current size
         releaseInflatingPart(state.part, false);
         startLoop();
-      } else {
-        // Crisp single click in empty space — spawn standard mechanical part and drop
-        ensureCanvas();
-        createPart(state.x, state.y, 'falling');
-        spawnRing(state.x, state.y, 8, 36);
-        startLoop();
+        return;
       }
+      if (Math.hypot(event.clientX - state.x, event.clientY - state.y) > DRAG_CANCEL_PX) return;
+      if (window.getSelection && window.getSelection().toString().trim().length > 0) return;
+      // Crisp single click in empty space — spawn standard mechanical part and drop
+      ensureCanvas();
+      createPart(state.x, state.y, 'falling');
+      spawnRing(state.x, state.y, 8, 36);
+      startLoop();
     }, { passive: true });
 
     document.addEventListener('mousedown', event => {
@@ -1231,7 +1287,7 @@
               from_name: 'AutoGenCAD Early Access',
               replyto: raw.email,
               Submission_Type: 'Early-access signup',
-              Interested_In: raw.topic || 'CadKit and CadAI',
+              Interested_In: raw.topic || 'CadAI and automation',
               Name: raw.name || 'Not provided',
               Email: raw.email,
               Company: raw.company || 'Not provided'

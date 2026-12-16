@@ -5,7 +5,7 @@ const capabilities = {
     ['cube', 'Model from intent', 'Describe dimensions and constraints; review planned sketches and features before CAD runs.'],
     ['grid', 'Revise existing parts', 'Update specific features like hole patterns while preserving thickness and clearance rules.'],
     ['check', 'Inspect geometry', 'Query faces, clearances, and model properties with traceable checks.'],
-    ['terminal', 'Review every operation', 'Inspect proposed C# operations and rebuild results before applying changes.'],
+    ['terminal', 'Review every step', 'Check each planned step and its values before CadAI applies it.'],
     ['file', 'Assist with drawings', 'Request section views and annotations checked against shop standards.'],
     ['layers', 'Reusable rulebooks', 'Apply company norms and clearances consistently across every engineer.']
   ],
@@ -22,7 +22,7 @@ const capabilities = {
 export function capabilityGrid(product) {
   const assistant = product === 'cadai';
   return `<section class="band capability-band"><div class="wrap">
-    ${section(assistant ? 'CadAI capabilities' : 'CadKit capabilities', assistant ? 'Built for variable CAD tasks.' : 'Every stage in one deterministic pipeline.')}
+    ${section(assistant ? 'CadAI capabilities' : 'CadKit capabilities', assistant ? 'Built for everyday CAD tasks.' : 'Every stage in one deterministic pipeline.')}
     <div class="capability-grid">${capabilities[product].map(([glyph,title,copy]) => `<article data-card-light><span class="square-icon">${icon(glyph)}</span><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
   </div></section>`;
 }
@@ -38,10 +38,10 @@ export const scenarios = `
       ${textLink('/cadai/#cadai-workflow','Explore CadAI')}
     </article>
     <article class="scenario" data-card-light>
-      <p class="kicker">Product configuration / CadKit</p><h3>“Configure every spacer stack.”</h3>
+      <p class="kicker">Product configuration / Automation</p><h3>“Configure every spacer stack.”</h3>
       <p>Generate assemblies and section drawings across variants under fixed envelope rules.</p>
       <dl><div><dt>Input</dt><dd>Quantity, thickness, gap, and envelope limit.</dd></div><div><dt>Output</dt><dd>Mated .SLDASM, Section A–A drawing, BOM, and fit check.</dd></div></dl>
-      ${textLink('/cadkit/#cadkit-workflow','Explore CadKit')}
+      ${textLink('/automation/#automation-workflow','See automation services')}
     </article>
   </div>
 </div></section>`;

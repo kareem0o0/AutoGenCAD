@@ -1,7 +1,8 @@
-import { badge, codeBlock, cta, icon, link, section, textLink } from './components.mjs';
+import { badge, codeBlock, cta, earlyAccess, icon, link, section, textLink } from './components.mjs';
 import { accordions, sample, tabs } from './demos.mjs';
 import { film } from './studio.mjs';
 import { capabilityGrid } from './capabilities.mjs';
+import { aiModes, cadaiPlanGrid } from './cadai-plans.mjs';
 
 const productHero = ({name, title, copy, status, glyph, demo, demoLabel, ctaUrl, ctaLabel, video}) => `
 <section class="product-hero" data-cad-field><div class="wrap product-hero-grid">
@@ -16,85 +17,113 @@ const architecture = (items) => `<ol class="architecture">${items.map(([glyph, h
 
 export const cadai = `
 ${productHero({
-  name:'CadAI · Private SOLIDWORKS Assistant',
-  title:'Local-first AI inside the SOLIDWORKS Task Pane.',
-  copy:'Turn RFQ specs, design-rule checks, and revisions into native SOLIDWORKS operations using your own local LLM or ZDR tenant—always behind engineer review.',
-  status:'In development · Private pilot track', glyph:'ai',
-  ctaUrl:'/contact/#cadai-pilot', ctaLabel:'Discuss Private CadAI Pilot',
+  name:'CadAI · AI assistant for SOLIDWORKS',
+  title:'Describe the part. CadAI builds it in SOLIDWORKS.',
+  copy:'An AI assistant in the SOLIDWORKS Task Pane that models parts, edits features and checks your design rules from plain requests. Use your own AI subscription or ours, and review every step before it runs.',
+  status:'In development · Early access open', glyph:'ai',
+  ctaUrl:'#updates', ctaLabel:'Join early access',
   demo:'#cadai-workflow', demoLabel:'Watch flange workflow', video:'cadai-solidworks'
 })}
 <section class="band" id="cadai-workflow"><div class="wrap">
-  ${section('Additional workflow','Feature-by-feature flange modeling.','Illustrated workflow: constrained sketch, Boss-Extrude, Ø34 through-bore, bolt pattern, and bore chamfer.')}
+  ${section('Workflow','Feature by feature, the way you would model it.','Illustrated workflow: constrained sketch, Boss-Extrude, Ø34 through-bore, bolt pattern and bore chamfer.')}
   <div class="lab-film">${film('cadai')}</div>
+</div></section>
+<section class="band" id="modes"><div class="wrap">
+  ${section('Two ways to run it','Your own AI, or ours.')}
+  ${aiModes()}
 </div></section>
 ${capabilityGrid('cadai')}
 <section class="band"><div class="wrap">
-  ${section('Safe execution','Human-in-the-loop over native CAD.')}
+  ${section('How it works','You stay in charge of every change.')}
   ${architecture([
-    ['ai','Capture intent','Ingest natural-language tasks, RFQs, company rules, and active model context locally.'],
-    ['grid','Propose typed steps','Map intent to structured CadKit parameters or reviewable C# operations.'],
-    ['lock','Engineer review gate','Inspect the plan and parameter diff before anything runs in SOLIDWORKS.'],
-    ['cube','Rebuild feedback','Return native SOLIDWORKS rebuild results and checks for refinement.'],
-    ['check','Approve before release','Licensed engineers verify geometry, tolerances, and drawings before fabrication.']
+    ['ai','Ask','Type what you need, or paste a spec. CadAI reads the open model for context.'],
+    ['grid','Plan','CadAI proposes the sketches, features and edits it will make, step by step.'],
+    ['lock','Review','You check the plan and the values before anything runs in SOLIDWORKS.'],
+    ['cube','Build','CadAI runs the steps as native SOLIDWORKS features and shows the rebuild result.'],
+    ['check','Check','Run your design rules on the result and ask for fixes until it is right.']
   ])}
 </div></section>
+<section class="band" id="plans"><div class="wrap">
+  ${section('Plans','Simple monthly plans.','Pick the mode that suits you. You can switch plans at any time.')}
+  ${cadaiPlanGrid()}
+  <div class="actions">${textLink('/pricing/#cadai-plans','Compare plans and FAQ')}</div>
+</div></section>
 <section class="band"><div class="wrap split">
-  ${section('Technical foundation','Built for strict factory IP boundaries.','Runs independently of CadKit, or pairs with CadKit as an intelligent spec-intake layer.')}
+  ${section('Technical details','Built to sit quietly next to your other add-ins.')}
   ${accordions([
-    ['Task Pane & CLR isolation','<p>A thin .NET Framework 4.8 in-process SOLIDWORKS Task Pane shim talks over local IPC to an out-of-process .NET 10 engine—avoiding runtime conflicts with PDM, CAM, and ERP add-ins.</p>'],
-    ['BYO-LLM & Zero-Data-Retention','<p>Connects only to customer-controlled models: local on-premise LLMs (vLLM / Ollama / OpenAI-compatible), private Azure OpenAI, or ZDR endpoints. Zero training on customer CAD.</p>'],
-    ['Engineering memory & rulebooks','<p>Store company clearances, hole-spacing norms, and inspection checks so every engineer applies the same standards.</p>'],
-    ['Execution safety','<p>Generated code is never silently released. Plans require engineer review inside a trusted Desktop SOLIDWORKS workstation.</p>']
+    ['Task Pane and add-in isolation','<p>A thin .NET Framework 4.8 Task Pane add-in talks over local IPC to a separate .NET 10 process, so CadAI does not clash with PDM, CAM or ERP add-ins.</p>'],
+    ['Your own AI or ours','<p>With your own AI, CadAI connects to the account or key you give it, including models you host yourself. With AI included, we run the models for you and pick them per plan. Your CAD files are never used to train models.</p>'],
+    ['Company rules','<p>Save your clearances, hole spacing norms and checks once, so every engineer on the team works to the same standards.</p>'],
+    ['Safe by default','<p>Nothing changes in your model until you approve the plan. Every step shows up as a normal SOLIDWORKS feature you can edit or undo.</p>']
   ])}
 </div></section>
 <section class="band"><div class="wrap split">
-  ${section('Status','Native validation in progress.','Targeting Windows Desktop SOLIDWORKS for Private Team Pilots. No public self-serve download.')}
-  <div class="actions">${link('/security/','Security & IP model')}${textLink('/downloads/#cadai','Release status')}</div>
+  ${section('Need more than an assistant?','We can automate the whole workflow for you.','For repeat product families, drawings and BOMs, we build a system around your rules.')}
+  <div class="actions">${link('/automation/','Automation services')}${textLink('/security/','Security and privacy')}</div>
 </div></section>
-${cta('Want private AI inside Desktop SOLIDWORKS?', 'Share your SOLIDWORKS setup, privacy rules, and the spec or inspection tasks you want to pilot.', '/contact/#cadai-pilot', 'Discuss Private CadAI Pilot')}
+${earlyAccess('Be one of the first CadAI users.', 'Get an email when CadAI opens to early users, with your 14-day free trial. Only your email is needed.', 'CadAI assistant')}
 `;
 
 const engines = [
-  ['Drawing Engine (Core Moat)','<p>Automate production 2D drawings: standard, projected, section, and detail views, algorithmic <strong>free-space dimension collision avoidance</strong>, GD&amp;T, machining symbols, BOM tables, and verified PDF/DXF export.</p><p><strong>Impact</strong> Designed to remove manual dimension cleanup from every variant order.</p>'],
-  ['Model Engine','<p><strong>Hybrid execution:</strong> drive existing parametric Master Models (dimensions, suppression, equations) or build variable topology programmatically—sketches, extrusions, cuts, holes, patterns, fillets, and chamfers.</p><p><strong>Impact</strong> Works with legacy factory CAD without a ground-up rewrite.</p>'],
-  ['Assembly Engine','<p>Insert parts, apply 3D transforms and stable Concentric/Coincident/Width mates, pattern fasteners, and run automated interference and envelope checks.</p><p><strong>Impact</strong> Rebuild-clean .SLDASM packages for every custom variant.</p>'],
-  ['Geometry Library','<p>Points, vectors, axes, coordinate systems, rigid-body transforms, and unit normalization (meters/mm) cleanly decoupled from raw COM boilerplate.</p><p><strong>Impact</strong> Shorter custom automation delivery, without raw COM boilerplate.</p>'],
-  ['PDM, Validation & Runtime','<p>Pre-build bounds checks, post-build geometry verification, structured diagnostics, SNL-safe SOLIDWORKS COM cleanup, PDM Data Cards, and ERP BOM exports.</p><p><strong>Impact</strong> Production reliability backed by annual SOLIDWORKS upgrade support.</p>']
+  ['Drawing Engine','<p>Production 2D drawings: standard, projected, section and detail views, <strong>free-space dimension layout</strong> so dimensions never overlap, GD&amp;T, machining symbols, BOM tables and PDF/DXF export.</p><p><strong>What it saves</strong> Manual dimension cleanup on every variant order.</p>'],
+  ['Model Engine','<p>Drive your existing master models (dimensions, suppression, equations) or build changing geometry in code: sketches, extrusions, cuts, holes, patterns, fillets and chamfers.</p><p><strong>What it saves</strong> Rebuilding your CAD from scratch to automate it.</p>'],
+  ['Assembly Engine','<p>Insert parts, place them in 3D, apply stable mates, pattern fasteners, and run interference and envelope checks.</p><p><strong>What it saves</strong> Manual mating and fit checks on every variant.</p>'],
+  ['Geometry Library','<p>Points, vectors, axes, coordinate systems, transforms and unit handling, kept apart from raw SOLIDWORKS API calls.</p><p><strong>What it saves</strong> Weeks of low-level code on every project.</p>'],
+  ['PDM, Validation &amp; Export','<p>Input checks before building, geometry checks after, clear logs, PDM data cards and ERP BOM exports.</p><p><strong>What it saves</strong> Re-keying data and catching mistakes by eye.</p>']
 ];
 
-export const cadkit = `
+const automates = [
+  ['drawings','file','2D manufacturing drawings','Views placed, sections cut, dimensions laid out without overlaps, GD&T, BOM tables and PDF/DXF packs, from your templates.'],
+  ['configuration','grid','Configure-to-order product families','Pumps, valves, conveyors, skids, AHUs and enclosures: the repeatable core of each order built from your sizing rules.'],
+  ['assemblies','layers','Assemblies and mating','Parts placed, mated and patterned, with interference and clearance checks on every variant.'],
+  ['integration','terminal','PDM and ERP handoff','PDM data cards filled, numbering applied, and BOMs exported to your ERP as CSV, JSON, XML or through its API.'],
+  ['validation','check','Design rule checks','Edge clearances, wall thickness and envelope limits checked before and after every rebuild.'],
+  ['design','cube','Revisions and data entry','Revision bumps, property updates, file naming and the copy and paste work between tools, done for you.'],
+  ['knowledge','layers','Your tribal knowledge in code','Sizing rules and drafting habits written down as software you own, so they stay when people move on.'],
+  ['ai','ai','AI for messy inputs','Where specs arrive as PDFs and emails, CadAI can read them into clean inputs for your system, with an engineer approving.']
+];
+
+export const automation = `
 ${productHero({
-  name:'CadKit · Engineering Automation Platform',
-  title:'Custom SOLIDWORKS automation, built on C# engines.',
-  copy:'The deterministic C#/.NET foundation behind our turnkey ETO systems—turning product rules into mated assemblies, collision-free .SLDDRW drawings, and PDM/ERP BOMs.',
-  status:'Native validation & founding deployments', glyph:'layers',
+  name:'Automation services · Built for your product line',
+  title:'We automate the SOLIDWORKS work you repeat.',
+  copy:'Variant models, drawings, BOM entry, checks and revisions. We build a system around your product rules that does them in minutes, on your own SOLIDWORKS seats.',
+  status:'Founding projects open', glyph:'layers',
   ctaUrl:'/contact/#audit', ctaLabel:'Book an Audit',
-  demo:'#cadkit-workflow', demoLabel:'Watch assembly workflow', video:'cadkit-solidworks'
+  demo:'#automation-workflow', demoLabel:'Watch assembly workflow', video:'cadkit-solidworks'
 })}
-<section class="band" id="cadkit-workflow"><div class="wrap">
-  ${section('Additional workflow','Rule-driven spacer stack and Section A–A.','Illustrated workflow: C# recipe execution, concentric/coincident mating, envelope checks, and hatched Section A–A with BOM.')}
+<section class="band" id="automation-workflow"><div class="wrap">
+  ${section('Workflow','Rule-driven spacer stack and Section A–A.','Illustrated workflow: rules run in C#, parts mate, the envelope is checked, and a hatched Section A–A drawing comes out with its BOM.')}
   <div class="lab-film">${film('cadkit')}</div>
 </div></section>
-<section class="band"><div class="wrap">
-  ${section('Architecture','Your rules stay yours. Our engines do the heavy lifting.')}
-  ${architecture([
-    ['terminal','Your product rules (Client IP)','Sizing formulas, dimensional tables, templates, and BOM rules remain 100% client-owned.'],
-    ['layers','CadKit engines','Reusable Geometry, Model, Assembly, and Free-Space Drawing Engines accelerate delivery.'],
-    ['cube','Local SOLIDWORKS & PDM','Runs offline inside your licensed Windows seats via .NET 4.8 shim ↔ .NET 10 IPC.']
-  ])}
+<section class="band" id="what-we-automate"><div class="wrap">
+  ${section('What we automate','The slow, repeat work between an order and a release.')}
+  <div class="capability-grid">${automates.map(([id,glyph,title,copy]) => `<article id="${id}" data-card-light><span class="square-icon">${icon(glyph)}</span><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
+  <div class="actions">${textLink('/cadai/','About CadAI')}${textLink('/checklist/','Check your readiness')}</div>
 </div></section>
-<section class="band"><div class="wrap">
-  ${section('Engine explorer','Five deterministic CadKit engines.')}
+<section class="band" id="how-it-works"><div class="wrap">
+  ${section('How a project runs','Proof first, then the build.')}
+  ${architecture([
+    ['check','1. Audit · 2 weeks, fixed fee','We review one real product line under NDA, build a working proof on one assembly, and give you a fixed price and payback plan.'],
+    ['layers','2. Build · usually 6 to 12 weeks','We build your system: models, assemblies, drawings, checks and PDM or ERP handoff, paid in milestones.'],
+    ['cube','3. Support and updates · optional','We keep it working across SOLIDWORKS releases and add the changes your products need, on a monthly plan.']
+  ])}
+  <div class="actions">${link('/pricing/#automation-services','See prices')}</div>
+</div></section>
+<section class="band" id="why-fast"><div class="wrap">
+  ${section('Why it is fast','Built on CadKit, our in-house toolkit.','CadKit is the C# toolkit we built for SOLIDWORKS. It already handles geometry, modeling, assemblies, drawings and PDM, so your project time goes into your rules instead of low-level code.')}
   ${tabs('engine', engines)}
 </div></section>
-<section class="band" id="cadkit-code"><div class="wrap split">
-  ${section('Developer experience','Readable C#, not 23-argument COM calls.','Unit-normalized, version-controlled C# recipes keep product rules auditable across SOLIDWORKS releases.')}
+<section class="band" id="automation-code"><div class="wrap split">
+  ${section('Readable rules','Your rules in plain C#.','Your product rules end up as short, version-controlled code that is easy to read, review and change.')}
   ${codeBlock('Illustrative C# recipe (meters)', sample)}
 </div></section>
-${capabilityGrid('cadkit')}
-<section class="band"><div class="wrap split">
-  ${section('Getting started','Start with a 2-week Blueprint Audit.','Windows x64, C#/.NET, Desktop SOLIDWORKS. Native validation is underway alongside founding ETO engagements.')}
-  <div class="actions">${link('/pricing/#roi-calculator','Estimate ROI & pricing','primary')}${textLink('/security/','Security & IP model')}</div>
+<section class="band"><div class="wrap">
+  ${section('Who you work with','The person who audits your workflow builds your system.')}
+  <div class="two-grid mode-grid">
+    <article class="scenario" data-card-light><p class="kicker">Founder-built</p><h3>One engineer from audit to handover.</h3><p>Your audit, your build and your support are done by the founder of AutoGenCAD, so nothing gets lost between sales, design and delivery.</p></article>
+    <article class="scenario" data-card-light><p class="kicker">You own your rules</p><h3>Your logic stays yours.</h3><p>You own your product rules, templates and BOM mappings. CadKit stays ours, and your system includes the right to use the CadKit parts inside it for as long as you use the system.</p></article>
+  </div>
 </div></section>
-${cta('Automate your highest-volume product line.', 'Start with a $5,000 2-week Blueprint Audit—proving feasibility on one real assembly before committing.', '/contact/#audit', 'Book an Audit')}
+${cta('Automate your highest-volume product line.', 'Start with a 2-week Audit that proves it works on one real assembly before you commit to a build.', '/contact/#audit', 'Book an Audit')}
 `;

@@ -15,6 +15,6 @@ export function productComparison() {
     <thead><tr><th scope="col">Dimension</th><th scope="col">CadAI / Private Assistant</th><th scope="col">CadKit / Automation Platform</th></tr></thead>
     <tbody>${capabilityMatrix.map(([topic, assistant, sdk]) => `<tr><th scope="row">${topic}</th><td>${assistant}</td><td>${sdk}</td></tr>`).join('')}</tbody>
   </table></div>
-  <div class="actions">${textLink('/cadkit/#engine-0','Explore CadKit engines')}${textLink('/cadai/#cadai-workflow','Watch CadAI workflows')}</div>
+  <div class="actions">${textLink('/automation/#engine-0','See automation services')}${textLink('/cadai/#cadai-workflow','Watch CadAI workflows')}</div>
 </div></section>`;
 }
