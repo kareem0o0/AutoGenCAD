@@ -527,3 +527,15 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
 .checklist-next{margin:.45rem 0 0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.4rem;color:var(--muted)}
 .checklist-send{display:flex;flex-direction:column;gap:.9rem;padding-top:1.1rem;border-top:1px solid var(--line)}
 .checklist-send h3{font-size:1.15rem}
+
+/* Sample audit report */
+.sample-report h2{margin-top:2.4rem}
+.sample-report h3{margin:1.5rem 0 .6rem;font-family:var(--display);font-size:1.08rem}
+.sample-report .guide-list{margin-top:.8rem}
+.sample-banner{margin:0 0 .5rem!important;padding:.9rem 1.1rem;border:1px dashed var(--accent);border-radius:var(--radius);background:var(--accent-soft);color:var(--ink)!important;max-width:none!important}
+.audit-table{min-width:560px;width:100%}
+.audit-table td:first-child{width:38%;color:var(--ink)}
+.audit-status{display:inline-block;padding:.16rem .55rem;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.audit-pass{background:#e2eee3;color:#1f5b2c}
+.audit-fix{background:#f6ecd2;color:#6d4b05}
+.audit-blocker{background:#f6dcd6;color:#8a2a1b}
