@@ -20,7 +20,7 @@ export const cadaiPlans = [
     mode: 'AI included',
     price: '$49',
     unit: 'per seat / month',
-    billing: '$490 a year if you pay yearly',
+    billing: '$490 per seat a year if you pay yearly',
     description: 'AI included. A monthly usage allowance on fast everyday models, with nothing else to set up.',
     items: ['Everything in Your own AI', 'Monthly AI usage included', 'Fast everyday models', 'Email support'],
     action: 'Join early access',

@@ -34,7 +34,7 @@ export const intro = (label, title, description, actions = '') => `<section clas
 const groups = {
   Products: [['/cadai/', 'CadAI assistant'], ['/automation/', 'Automation services']],
   Resources: [['/docs/', 'Documentation'], ['/downloads/', 'Release status'], ['/releases/', 'Release notes'], ['/roadmap/', 'Roadmap'], ['/checklist/', 'Readiness checklist'], ['/faq/', 'FAQ']],
-  Company: [['/about/', 'About'], ['/careers/', 'Careers'], ['/security/', 'Security & IP'], ['/pricing/', 'Engagements & Pricing'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy']]
+  Company: [['/about/', 'About'], ['/careers/', 'Careers'], ['/security/', 'Security & IP'], ['/pricing/', 'Pricing'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy']]
 };
 const navLink = (url, label, current) => {
   const isCurrent = url === current || (url === '/careers/' && current.startsWith('/careers/'));
@@ -118,7 +118,7 @@ function structuredData(page) {
 }
 
 export function layout(page, body, versions = {}) {
-  const title = page.path === '/' ? 'AutoGenCAD | Engineering automation for native CAD' : `${page.title} | AutoGenCAD`;
+  const title = page.path === '/' ? 'AutoGenCAD | AI assistant and automation for SOLIDWORKS' : `${page.title} | AutoGenCAD`;
   const url = domain + page.path;
   const imageName = page.image || 'hero';
   const socialImage = domain + '/assets/social/' + imageName + '.jpg';
