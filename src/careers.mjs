@@ -155,6 +155,8 @@ function applicationForm({ selectedTitle = '', heading = 'Apply directly.', copy
       <textarea id="a-message" name="message" rows="4" required minlength="10" placeholder="Briefly share your SOLIDWORKS API, C#/.NET, drawing automation, PDM/ERP, or AI systems experience..."></textarea>
     </div>
 
+    <div class="form-turnstile" data-turnstile hidden></div>
+
     <div class="form-actions">
       <button type="submit" class="button primary" data-submit-btn>Submit application ${icon('arrow')}</button>
       <p class="fine">We review every application directly and reply by email.</p>

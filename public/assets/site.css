@@ -532,3 +532,5 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
 .checklist-send{display:flex;flex-direction:column;gap:.9rem;padding-top:1.1rem;border-top:1px solid var(--line)}
 .checklist-send h3{font-size:1.15rem}
 html.is-holding-part,html.is-holding-part *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
+.form-turnstile{margin:4px 0 14px;min-height:65px}
+.form-turnstile[hidden]{display:none}

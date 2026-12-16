@@ -119,6 +119,8 @@ ${intro('Contact', 'Tell us what you need to automate.', 'Share your SOLIDWORKS 
       <textarea id="c-message" name="message" rows="4" required minlength="10" placeholder="Example: Custom flanged pump skids (8 engineers). Variant 2D drawings and BOMs take 2–3 days per quote..."></textarea>
     </div>
 
+    <div class="form-turnstile" data-turnstile hidden></div>
+
     <div class="form-actions">
       <button type="submit" class="button primary" data-submit-btn>Send inquiry ${icon('arrow')}</button>
       <p class="fine">Replies go directly to the email address above.</p>
@@ -166,6 +168,8 @@ ${intro('Privacy', 'Website privacy.', 'How this site, the ROI estimator, and ou
   <h2>Contact &amp; career submissions</h2><p>Submissions from <a href="/contact/">Contact</a> and <a href="/careers/">Careers</a> (including uploaded resumes) are used solely to respond to your inquiry or evaluate your application. We never sell or share submitted data.</p>
   <h2>Early-access updates</h2><p>If you sign up for updates, we keep your email (and the optional name and company you give) only to send AutoGenCAD product updates. Reply to any update to be removed.</p>
   <h2>Readiness checklist</h2><p>The checklist scores your answers in your browser. Nothing is sent unless you choose to send your result, and then we receive your answers, your email and anything optional you add, only to reply to you.</p>
+  <h2>How submissions are kept</h2><p>Form submissions are saved in our Cloudflare database so none are lost. Uploaded resumes reach us by email. To limit repeat sends we keep a one-way hash of the sending connection, never the address itself. Forms may use Cloudflare Turnstile to block spam. Reply to any email from us to have your submission deleted.</p>
+  <h2>Site analytics</h2><p>We count page visits with Cloudflare Web Analytics, which uses no cookies and does not track you across sites.</p>
   <h2>Hosting &amp; NDAs</h2><p>Cloudflare Pages hosts this site and processes standard network metadata. Client audits and builds are governed by mutual NDAs. See <a href="/security/">Security &amp; IP</a>.</p>
 </div></section>`;
 

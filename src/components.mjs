@@ -83,6 +83,7 @@ export const earlyAccess = (title = 'Not ready for an audit yet?', description =
         </select>
       </div>
     </div>
+    <div class="form-turnstile" data-turnstile hidden></div>
     <div class="form-actions">
       <button type="submit" class="button primary" data-submit-btn>Get updates ${icon('arrow')}</button>
       <p class="fine">See <a href="/privacy/">Privacy</a> for how your email is used.</p>
@@ -116,6 +117,12 @@ function structuredData(page) {
   const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
   return `<script type="application/ld+json">${json}</script>`;
 }
+
+// Public Cloudflare Turnstile site key, read at build time. Empty means no spam check widget.
+const turnstileMeta = () => {
+  const key = String(process.env.TURNSTILE_SITE_KEY || '').trim();
+  return /^[\w-]{10,100}$/.test(key) ? `<meta name="turnstile-site-key" content="${key}">` : '';
+};
 
 export function layout(page, body, versions = {}) {
   const title = page.path === '/' ? 'AutoGenCAD | AI assistant and automation for SOLIDWORKS' : `${page.title} | AutoGenCAD`;
@@ -153,6 +160,7 @@ export function layout(page, body, versions = {}) {
   <link rel="icon" type="image/svg+xml" href="/assets/brand.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   ${structuredData(page)}
+  ${turnstileMeta()}
   <link rel="stylesheet" href="/assets/site.css${vCss}">
   <script defer src="/assets/site.js${vJs}"></script>
 </head>

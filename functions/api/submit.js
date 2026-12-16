@@ -1,15 +1,17 @@
 // Cloudflare Pages Function: POST /api/submit
-// Privacy-first backend relay for Contact Inquiries and Career Applications (with PDF/DOCX resume attachments).
-// Destination email and provider credentials stay strictly in Cloudflare Pages
-// Encrypted Environment Variables — never exposed in HTML, JS, or Git.
+// Backend for every form on autogencad.com: contact, careers (with resume), early access and checklist.
+// Secrets and bindings live in Cloudflare Pages settings, never in HTML, JS or Git.
 //
-// Supported $0 delivery backends (configure ONE in Cloudflare Pages → Settings → Variables and Secrets):
-//   Option 1 (Recommended for Resume PDF attachments, 3k emails/mo free):
-//            RESEND_API_KEY + CONTACT_TO_EMAIL (+ optional CONTACT_FROM_EMAIL)
-//   Option 2 (Zero DNS, text forms or Web3Forms Pro attachments):
-//            WEB3FORMS_ACCESS_KEY
-//   Option 3 (Cloudflare native):
-//            EMAIL (send_email binding) + CONTACT_TO_EMAIL
+// Each piece switches on by itself once its setting exists, so nothing breaks before setup:
+//   DB                    D1 database binding: saves every submission (table "leads") and limits repeat sends
+//   RESUMES               R2 bucket binding: keeps uploaded resumes
+//   TURNSTILE_SECRET_KEY  Cloudflare Turnstile secret: blocks bots (pair with the TURNSTILE_SITE_KEY build variable)
+//   IP_HASH_SALT          optional: salt for the hashed IP used by the send limit (raw IPs are never stored)
+// Owner notification, configure ONE:
+//   RESEND_API_KEY + CONTACT_TO_EMAIL (+ CONTACT_FROM_EMAIL on a verified domain, which also enables confirmations)
+//   WEB3FORMS_ACCESS_KEY
+//   EMAIL (send_email binding) + CONTACT_TO_EMAIL
+//   SEND_CONFIRMATIONS=false turns off the visitor confirmation email.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
@@ -122,6 +124,173 @@ function buildEmailPayload(data, resumeMeta) {
   return { subject, text, html, rows };
 }
 
+const RATE_WINDOW_MIN = 10;
+const RATE_MAX = 5;
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, form_type TEXT NOT NULL, name TEXT, email TEXT NOT NULL, company TEXT, topic TEXT, role TEXT, message TEXT, details TEXT, resume_key TEXT, ip_hash TEXT, email_status TEXT)`,
+  `CREATE INDEX IF NOT EXISTS leads_created ON leads (created_at)`,
+  `CREATE INDEX IF NOT EXISTS leads_ip_time ON leads (ip_hash, created_at)`
+];
+let schemaReady = false;
+
+async function ensureSchema(db) {
+  if (schemaReady) return;
+  await db.batch(SCHEMA.map(sql => db.prepare(sql)));
+  schemaReady = true;
+}
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifyTurnstile(env, token, ip) {
+  if (!token) return false;
+  const body = new FormData();
+  body.append('secret', env.TURNSTILE_SECRET_KEY);
+  body.append('response', token);
+  if (ip) body.append('remoteip', ip);
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+    const out = await res.json().catch(() => ({}));
+    return Boolean(out.success);
+  } catch (err) {
+    console.error('Turnstile check failed:', err);
+    return false;
+  }
+}
+
+function successMessage(data, attached) {
+  if (data.formType === 'checklist') return "Result sent. We'll reply by email with a suggested first step.";
+  if (data.formType === 'early-access') return "You're on the list. We'll email you when there is real progress to show.";
+  if (data.formType === 'careers') {
+    return attached
+      ? 'Application and resume received. We will review your background and reply by email.'
+      : 'Application received. We will review your background and reply by email.';
+  }
+  return 'Inquiry received. We will review your requirements and reply by email.';
+}
+
+function resendFrom(env) {
+  return clean(env.CONTACT_FROM_EMAIL, 200) || 'AutoGenCAD Website <onboarding@resend.dev>';
+}
+
+// Tells the owner about the submission. Returns 'sent', 'failed' or 'unconfigured'.
+async function notifyOwner(env, data, email, resumeMeta) {
+  if (env.RESEND_API_KEY && env.CONTACT_TO_EMAIL) {
+    const resendBody = {
+      from: resendFrom(env),
+      to: [clean(env.CONTACT_TO_EMAIL, 200)],
+      reply_to: data.email,
+      subject: email.subject,
+      html: email.html,
+      text: email.text
+    };
+    if (resumeMeta) {
+      const bytes = new Uint8Array(await resumeMeta.file.arrayBuffer());
+      resendBody.attachments = [{ filename: resumeMeta.name, content: bytesToBase64(bytes) }];
+    }
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(resendBody)
+    });
+    if (!res.ok) {
+      console.error('Resend delivery failed:', res.status, await res.text().catch(() => ''));
+      return 'failed';
+    }
+    return 'sent';
+  }
+
+  if (env.WEB3FORMS_ACCESS_KEY) {
+    let res;
+    if (resumeMeta) {
+      const fd = new FormData();
+      fd.append('access_key', env.WEB3FORMS_ACCESS_KEY);
+      fd.append('subject', email.subject);
+      fd.append('from_name', 'AutoGenCAD Website');
+      fd.append('replyto', data.email);
+      fd.append('name', data.name);
+      fd.append('email', data.email);
+      fd.append('message', email.text);
+      fd.append('attachment', resumeMeta.file, resumeMeta.name);
+      res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
+    } else {
+      res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: env.WEB3FORMS_ACCESS_KEY,
+          subject: email.subject,
+          from_name: 'AutoGenCAD Website',
+          replyto: data.email,
+          name: data.name,
+          email: data.email,
+          message: email.text
+        })
+      });
+    }
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok || !result.success) {
+      console.error('Web3Forms delivery failed:', res.status, JSON.stringify(result));
+      return 'failed';
+    }
+    return 'sent';
+  }
+
+  if (env.EMAIL && typeof env.EMAIL.send === 'function' && env.CONTACT_TO_EMAIL) {
+    await env.EMAIL.send({
+      to: clean(env.CONTACT_TO_EMAIL, 200),
+      from: { email: clean(env.CONTACT_FROM_EMAIL, 200) || 'no-reply@autogencad.com', name: 'AutoGenCAD Website' },
+      replyTo: data.email,
+      subject: email.subject,
+      html: email.html,
+      text: email.text
+    });
+    return 'sent';
+  }
+
+  return 'unconfigured';
+}
+
+function confirmationEmail(data) {
+  const first = data.name && data.name !== 'Not provided' ? data.name.split(/\s+/)[0] : '';
+  const greeting = first ? `Hi ${first},` : 'Hi,';
+  const copy = {
+    'early-access': { subject: "You're on the AutoGenCAD updates list", body: "Thanks for signing up. We'll email you when there is real progress to show.", closing: 'Reply to this email at any time to be removed.' },
+    checklist: { subject: 'We received your readiness checklist result', body: 'Thanks for sending your checklist result. We will reply by email with a suggested first step.', closing: 'Reply to this email if you want to add anything.' },
+    careers: { subject: 'We received your application', body: 'Thanks for applying to AutoGenCAD. We will review your background and reply by email.', closing: 'Reply to this email if you want to add anything.' },
+    contact: { subject: 'We received your message', body: 'Thanks for contacting AutoGenCAD. We will review your requirements and reply by email.', closing: 'Reply to this email if you want to add anything.' }
+  }[data.formType];
+  if (!copy) return {};
+  const { subject, body, closing } = copy;
+  const text = `${greeting}\n\n${body}\n\n${closing}\n\nAutoGenCAD\nhttps://autogencad.com`;
+  const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;color:#111827;line-height:1.55">
+<p>${escapeHtml(greeting)}</p><p>${escapeHtml(body)}</p><p>${escapeHtml(closing)}</p>
+<p style="margin-top:20px">AutoGenCAD<br><a href="https://autogencad.com" style="color:#a73a29">autogencad.com</a></p></div>`;
+  return { subject, text, html };
+}
+
+// Sends the visitor a short receipt. Only with Resend on a verified sending domain, and only when
+// a spam guard (Turnstile or the database send limit) is on, so the form can't be used to mail strangers.
+async function sendConfirmation(env, data) {
+  if (String(env.SEND_CONFIRMATIONS || '').toLowerCase() === 'false') return;
+  if (!env.RESEND_API_KEY || !clean(env.CONTACT_FROM_EMAIL, 200)) return;
+  if (/resend\.dev/i.test(env.CONTACT_FROM_EMAIL)) return;
+  if (!env.TURNSTILE_SECRET_KEY && !env.DB) return;
+  const mail = confirmationEmail(data);
+  if (!mail.subject) return;
+  const body = { from: resendFrom(env), to: [data.email], subject: mail.subject, html: mail.html, text: mail.text };
+  if (env.CONTACT_TO_EMAIL) body.reply_to = clean(env.CONTACT_TO_EMAIL, 200);
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) console.error('Confirmation email failed:', res.status, await res.text().catch(() => ''));
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -156,6 +325,16 @@ export async function onRequestPost(context) {
   const startedAt = Number(raw.startedAt || 0);
   if (startedAt > 0 && Date.now() - startedAt < 1200) {
     return json({ ok: false, error: 'Please review your message and submit again.' }, 429);
+  }
+
+  const ip = request.headers.get('cf-connecting-ip') || '';
+
+  // Cloudflare Turnstile human check, once its secret is set
+  if (env.TURNSTILE_SECRET_KEY) {
+    const passed = await verifyTurnstile(env, clean(raw['cf-turnstile-response'], 2048), ip);
+    if (!passed) {
+      return json({ ok: false, error: 'Please complete the spam check and send again.' }, 403);
+    }
   }
 
   // Validate optional resume file
@@ -202,125 +381,78 @@ export async function onRequestPost(context) {
     return json({ ok: false, error: 'Please provide a brief summary (at least 10 characters).' }, 400);
   }
 
-  const email = buildEmailPayload(data, resumeMeta);
+  const id = crypto.randomUUID();
+  const now = new Date();
+  const ipHash = ip ? (await sha256Hex(`${env.IP_HASH_SALT || 'autogencad-leads'}|${ip}`)).slice(0, 32) : '';
+  let stored = false;
 
-  try {
-    // Backend 1: Resend API (Free tier: 3,000 emails/mo + native PDF/DOCX attachments up to 40 MB)
-    if (env.RESEND_API_KEY && env.CONTACT_TO_EMAIL) {
-      const fromAddr = clean(env.CONTACT_FROM_EMAIL, 200) || 'AutoGenCAD Website <onboarding@resend.dev>';
-      const resendBody = {
-        from: fromAddr,
-        to: [clean(env.CONTACT_TO_EMAIL, 200)],
-        reply_to: data.email,
-        subject: email.subject,
-        html: email.html,
-        text: email.text
-      };
-
-      if (resumeMeta) {
-        const bytes = new Uint8Array(await resumeMeta.file.arrayBuffer());
-        resendBody.attachments = [{ filename: resumeMeta.name, content: bytesToBase64(bytes) }];
+  // Save the lead first, so it survives even if every email fails
+  if (env.DB) {
+    try {
+      await ensureSchema(env.DB);
+      if (ipHash) {
+        const since = new Date(now.getTime() - RATE_WINDOW_MIN * 60000).toISOString();
+        const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE ip_hash = ? AND created_at > ?').bind(ipHash, since).first();
+        if (row && Number(row.n) >= RATE_MAX) {
+          return json({ ok: false, error: 'Too many submissions from this connection. Please try again in a few minutes.' }, 429);
+        }
       }
-
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(resendBody)
+      const details = JSON.stringify({
+        cadEnvironment: data.cadEnvironment, location: data.location, portfolio: data.portfolio,
+        availability: data.availability, score: clean(raw.score, 20), gaps: clean(raw.gaps, 2000)
       });
-
-      if (!res.ok) {
-        const detail = await res.text().catch(() => '');
-        console.error('Resend delivery failed:', res.status, detail);
-        return json({ ok: false, error: 'Unable to deliver your submission right now. Please try again shortly.' }, 502);
-      }
-
-      return json({
-        ok: true,
-        attached: Boolean(resumeMeta),
-        message: isEarly ? (data.formType === 'checklist' ? "Result sent. We'll reply by email with a suggested first step." : "You're on the list. We'll email you when there is real progress to show.") : data.formType === 'careers'
-          ? (resumeMeta
-              ? 'Application and resume received. We will review your background and reply by email.'
-              : 'Application received. We will review your background and reply by email.')
-          : 'Inquiry received. We will review your requirements and reply by email.'
-      }, 200);
+      await env.DB.prepare('INSERT INTO leads (id, created_at, form_type, name, email, company, topic, role, message, details, ip_hash, email_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, now.toISOString(), data.formType, data.name, data.email, data.company, data.topic, data.role, data.message, details, ipHash, 'pending')
+        .run();
+      stored = true;
+    } catch (err) {
+      console.error('Lead storage failed:', err);
     }
-
-    // Backend 2: Web3Forms server-side relay
-    if (env.WEB3FORMS_ACCESS_KEY) {
-      let res;
-      if (resumeMeta) {
-        const fd = new FormData();
-        fd.append('access_key', env.WEB3FORMS_ACCESS_KEY);
-        fd.append('subject', email.subject);
-        fd.append('from_name', 'AutoGenCAD Website');
-        fd.append('replyto', data.email);
-        fd.append('name', data.name);
-        fd.append('email', data.email);
-        fd.append('message', email.text);
-        fd.append('attachment', resumeMeta.file, resumeMeta.name);
-        res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
-      } else {
-        res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: env.WEB3FORMS_ACCESS_KEY,
-            subject: email.subject,
-            from_name: 'AutoGenCAD Website',
-            replyto: data.email,
-            name: data.name,
-            email: data.email,
-            message: email.text
-          })
-        });
-      }
-      const result = await res.json().catch(() => ({}));
-
-      if (!res.ok || !result.success) {
-        console.error('Web3Forms delivery failed:', res.status, JSON.stringify(result));
-        return json({ ok: false, error: 'Unable to deliver your submission right now. Please try again shortly.' }, 502);
-      }
-
-      return json({
-        ok: true,
-        attached: Boolean(resumeMeta),
-        message: isEarly ? (data.formType === 'checklist' ? "Result sent. We'll reply by email with a suggested first step." : "You're on the list. We'll email you when there is real progress to show.") : data.formType === 'careers'
-          ? 'Application received. We will review your background and reply by email.'
-          : 'Inquiry received. We will review your requirements and reply by email.'
-      }, 200);
-    }
-
-    // Backend 3: Native Cloudflare Email Service binding
-    if (env.EMAIL && typeof env.EMAIL.send === 'function' && env.CONTACT_TO_EMAIL) {
-      await env.EMAIL.send({
-        to: clean(env.CONTACT_TO_EMAIL, 200),
-        from: { email: clean(env.CONTACT_FROM_EMAIL, 200) || 'no-reply@autogencad.com', name: 'AutoGenCAD Website' },
-        replyTo: data.email,
-        subject: email.subject,
-        html: email.html,
-        text: email.text
-      });
-
-      return json({
-        ok: true,
-        attached: false,
-        message: isEarly ? (data.formType === 'checklist' ? "Result sent. We'll reply by email with a suggested first step." : "You're on the list. We'll email you when there is real progress to show.") : data.formType === 'careers'
-          ? 'Application received. We will review your background and reply by email.'
-          : 'Inquiry received. We will review your requirements and reply by email.'
-      }, 200);
-    }
-
-    return json({
-      ok: false,
-      error: 'Direct inbox routing is not configured on /api/submit.'
-    }, 503);
-  } catch (err) {
-    console.error('Submission handler error:', err);
-    return json({ ok: false, error: 'Unexpected error while sending. Please try again shortly.' }, 500);
   }
+
+  // Keep the resume file in R2
+  if (resumeMeta && env.RESUMES) {
+    try {
+      const key = `resumes/${now.toISOString().slice(0, 10)}/${id}/${resumeMeta.name}`;
+      await env.RESUMES.put(key, await resumeMeta.file.arrayBuffer(), {
+        httpMetadata: { contentType: resumeMeta.file.type || 'application/octet-stream', contentDisposition: `attachment; filename="${resumeMeta.name}"` },
+        customMetadata: { leadId: id, email: data.email }
+      });
+      resumeMeta.key = key;
+      if (stored) await env.DB.prepare('UPDATE leads SET resume_key = ? WHERE id = ?').bind(key, id).run();
+    } catch (err) {
+      console.error('Resume storage failed:', err);
+    }
+  }
+
+  const email = buildEmailPayload(data, resumeMeta);
+  if (resumeMeta && resumeMeta.key) {
+    email.text += `\n\nResume stored in R2 at:\n${resumeMeta.key}`;
+  }
+
+  let status = 'unconfigured';
+  try {
+    status = await notifyOwner(env, data, email, resumeMeta);
+  } catch (err) {
+    console.error('Owner notification error:', err);
+    status = 'failed';
+  }
+
+  if (stored) {
+    context.waitUntil(env.DB.prepare('UPDATE leads SET email_status = ? WHERE id = ?').bind(status, id).run().catch(err => console.error('Status update failed:', err)));
+  }
+
+  if (status === 'sent' || (status === 'failed' && stored)) {
+    context.waitUntil(sendConfirmation(env, data).catch(err => console.error('Confirmation error:', err)));
+    return json({ ok: true, stored, attached: Boolean(resumeMeta), message: successMessage(data, Boolean(resumeMeta)) }, 200);
+  }
+
+  if (status === 'unconfigured') {
+    // No server-side email yet: the browser falls back to its own email relay. The lead is saved either way.
+    return json({ ok: false, notConfigured: true, stored, error: 'Direct inbox routing is not configured on /api/submit.' }, 503);
+  }
+
+  return json({ ok: false, stored, error: 'Unable to deliver your submission right now. Please try again shortly.' }, 502);
 }
 
 export async function onRequestOptions() {
