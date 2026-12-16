@@ -81,7 +81,7 @@ const inquiries = [
 ];
 
 export const contact = `
-${intro('Contact', 'Tell us what you need to automate.', 'Share your SOLIDWORKS workflow or inquiry below. Every message is read and answered directly by email.', link('#inquiry-form','Open inquiry form','primary') + link('/careers/','Open roles','plain'))}
+${intro('Contact', 'Tell us what you need to automate.', 'Share your SOLIDWORKS workflow or inquiry below. Every message is read and answered directly by email.', link('#inquiry-form','Open inquiry form','primary') + link('/careers/','Open roles','plain') + textLink('/checklist/','Not sure yet? Check your readiness'))}
 <section class="band" id="inquiry-form"><div class="wrap intake-shell">
   <div class="intake-aside">
     <p class="kicker">Direct engineering intake</p>

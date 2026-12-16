@@ -1,4 +1,4 @@
-import { cta, icon, link } from './components.mjs';
+import { cta, icon, link, textLink } from './components.mjs';
 import { accordions } from './demos.mjs';
 
 // Commercial B2B engagement tiers in USD (Founding Partner vs. Standard Commercial rates).
@@ -135,7 +135,7 @@ export const pricing = `
         <div><dt>Year-1 net ROI</dt><dd data-roi-val="roi">292%</dd></div>
       </dl>
       <p class="roi-note">Illustrative local calculation ($5,000 Audit with 50% credit + $35,000 Founding Tier-B build = $37,500 net Year-1 outlay; excludes faster quoting win-rate upside).</p>
-      <div class="actions">${link('/contact/#audit', 'Verify in a 2-week Audit', 'primary')}${link('/security/', 'Security & IP', 'plain')}</div>
+      <div class="actions">${link('/contact/#audit', 'Verify in a 2-week Audit', 'primary')}${link('/security/', 'Security & IP', 'plain')}${textLink('/checklist/', 'Check your readiness')}</div>
     </div>
   </div>
 </div></section>
