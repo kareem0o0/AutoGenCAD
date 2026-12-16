@@ -56,11 +56,22 @@ function escapeHtml(str) {
 
 function buildEmailPayload(data, resumeMeta) {
   const isCareers = data.formType === 'careers';
-  const subject = isCareers
+  const isEarly = data.formType === 'early-access';
+  const subject = isEarly
+    ? `[AutoGenCAD Early Access] ${data.topic || 'Updates'} — ${data.company || data.email}`
+    : isCareers
     ? `[AutoGenCAD Careers] ${data.role || 'General Application'} — ${data.name}`
     : `[AutoGenCAD Inquiry] ${data.topic || 'General Inquiry'} — ${data.company || data.name}`;
 
-  const rows = isCareers
+  const rows = isEarly
+    ? [
+        ['Submission Type', 'Early-access signup'],
+        ['Interested In', data.topic || 'CadKit and CadAI'],
+        ['Name', data.name],
+        ['Email', data.email],
+        ['Company', data.company || 'Not provided']
+      ]
+    : isCareers
     ? [
         ['Submission Type', 'Career Application'],
         ['Position', data.role || 'General Application'],
@@ -151,7 +162,7 @@ export async function onRequestPost(context) {
   }
 
   const data = {
-    formType: clean(raw.formType, 20) === 'careers' ? 'careers' : 'contact',
+    formType: ['careers', 'early-access'].includes(clean(raw.formType, 20)) ? clean(raw.formType, 20) : 'contact',
     name: clean(raw.name, 140),
     email: clean(raw.email, 200),
     topic: clean(raw.topic, 140),
@@ -164,13 +175,18 @@ export async function onRequestPost(context) {
     message: clean(raw.message, 5000)
   };
 
+  const isEarly = data.formType === 'early-access';
+  if (isEarly) {
+    data.name = data.name || 'Not provided';
+    data.message = 'Early-access signup';
+  }
   if (data.name.length < 2) {
     return json({ ok: false, error: 'Please enter your name.' }, 400);
   }
   if (!EMAIL_RE.test(data.email)) {
     return json({ ok: false, error: 'Please enter a valid email address so we can reply.' }, 400);
   }
-  if (data.message.length < 10) {
+  if (!isEarly && data.message.length < 10) {
     return json({ ok: false, error: 'Please provide a brief summary (at least 10 characters).' }, 400);
   }
 
@@ -212,11 +228,11 @@ export async function onRequestPost(context) {
       return json({
         ok: true,
         attached: Boolean(resumeMeta),
-        message: data.formType === 'careers'
+        message: isEarly ? "You're on the list. We'll email you when there is real progress to show." : data.formType === 'careers'
           ? (resumeMeta
-              ? 'Application and resume received. Our engineering team will review your background and reply by email.'
-              : 'Application received. Our engineering team will review your background and reply by email.')
-          : 'Inquiry received. Our engineering team will review your requirements and respond by email.'
+              ? 'Application and resume received. We will review your background and reply by email.'
+              : 'Application received. We will review your background and reply by email.')
+          : 'Inquiry received. We will review your requirements and reply by email.'
       }, 200);
     }
 
@@ -259,9 +275,9 @@ export async function onRequestPost(context) {
       return json({
         ok: true,
         attached: Boolean(resumeMeta),
-        message: data.formType === 'careers'
-          ? 'Application received. Our engineering team will review your background and reply by email.'
-          : 'Inquiry received. Our engineering team will review your requirements and respond by email.'
+        message: isEarly ? "You're on the list. We'll email you when there is real progress to show." : data.formType === 'careers'
+          ? 'Application received. We will review your background and reply by email.'
+          : 'Inquiry received. We will review your requirements and reply by email.'
       }, 200);
     }
 
@@ -279,9 +295,9 @@ export async function onRequestPost(context) {
       return json({
         ok: true,
         attached: false,
-        message: data.formType === 'careers'
-          ? 'Application received. Our engineering team will review your background and reply by email.'
-          : 'Inquiry received. Our engineering team will review your requirements and respond by email.'
+        message: isEarly ? "You're on the list. We'll email you when there is real progress to show." : data.formType === 'careers'
+          ? 'Application received. We will review your background and reply by email.'
+          : 'Inquiry received. We will review your requirements and reply by email.'
       }, 200);
     }
 

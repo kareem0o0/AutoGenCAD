@@ -1,4 +1,4 @@
-import { cta, icon, intro, link, textLink } from './components.mjs';
+import { cta, earlyAccess, icon, intro, link, textLink } from './components.mjs';
 import { film, heroShowcase } from './studio.mjs';
 import { productComparison } from './labs.mjs';
 import { scenarios } from './capabilities.mjs';
@@ -40,7 +40,7 @@ export const home = `
 
 <section class="comparison-strip" id="compare" data-card-light><div class="wrap">
   <div><p class="kicker">How they fit</p><h2>AI proposes.<br>Deterministic code builds.</h2></div>
-  <article data-card-light><p class="product-name">CadKit · Core Engine</p><h3>100% repeatable output.</h3><p>For pumps, valves, conveyors, AHUs, skids, and enclosures needing identical drawings, checks, and BOMs every time.</p>${textLink('/cadkit/','CadKit architecture')}</article>
+  <article data-card-light><p class="product-name">CadKit · Core Engine</p><h3>Repeatable output.</h3><p>For pumps, valves, conveyors, AHUs, skids, and enclosures needing identical drawings, checks, and BOMs every time.</p>${textLink('/cadkit/','CadKit architecture')}</article>
   <article data-card-light><p class="product-name">CadAI · Intelligence</p><h3>Handle messy inputs.</h3><p>Parse customer spec sheets, check parts against company rules, and review steps before CAD runs.</p>${textLink('/cadai/','CadAI safety model')}</article>
 </div></section>
 
@@ -55,6 +55,7 @@ ${productComparison()}
         ['03','Local-first security & IP protection','Keep CAD strictly on your internal Windows network with clean client IP ownership.','/security/']].map(([num,title,copy,url]) => `<a href="${url}" data-card-light><span>${num}</span><div><h3>${title}</h3><p>${copy}</p></div>${icon('arrow')}</a>`).join('')}
   </div>
 </div></section>
+${earlyAccess()}
 ${cta()}
 `;
 

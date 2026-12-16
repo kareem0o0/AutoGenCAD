@@ -43,6 +43,52 @@ const navLink = (url, label, current) => {
 const dropdown = (name, current) => `<details class="nav-dropdown"><summary${groups[name].some(([url]) => url === current) ? ' class="current-group"' : ''}>${name}${icon('down')}</summary><div class="dropdown-panel">${groups[name].map(([url, label]) => navLink(url, label, current)).join('')}</div></details>`;
 export const cta = (title = 'Start with a 2-week Blueprint Audit.', description = 'We prove feasibility on one real SOLIDWORKS assembly under NDA and deliver a fixed-price payback plan before you commit.', url = '/contact/#audit', label = 'Book an Automation Audit') =>
   `<section class="wrap cta-wrap"><div class="cta-block" data-card-light><div><h2>${title}</h2><p>${description}</p></div>${link(url, label, 'primary')}</div></section>`;
+export const earlyAccess = (title = 'Not ready for an audit yet?', description = 'Get an email when we publish native SOLIDWORKS recordings, open founding pilot spots, or ship a release. Only your email is needed.') => `<section class="band" id="updates"><div class="wrap intake-shell">
+  <div class="intake-aside">
+    <p class="kicker">Early access</p>
+    <h2>${title}</h2>
+    <p class="section-copy">${description}</p>
+    <ul class="intake-points">
+      <li>${icon('check')}<span>Updates only when there is real progress to show.</span></li>
+      <li>${icon('lock')}<span>Used only for AutoGenCAD updates. Never sold or shared.</span></li>
+      <li>${icon('arrow')}<span>Reply to any update to unsubscribe.</span></li>
+    </ul>
+  </div>
+  <form class="intake-form" action="/api/submit" method="post" data-intake-form="early-access" data-card-light>
+    <input type="hidden" name="formType" value="early-access">
+    <input type="hidden" name="startedAt" value="">
+    <div class="honeypot" hidden aria-hidden="true"><label>Leave blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="field-grid">
+      <div class="field">
+        <label for="u-email">Work email</label>
+        <input id="u-email" name="email" type="email" required autocomplete="email" placeholder="alex@company.com">
+      </div>
+      <div class="field">
+        <label for="u-name">Name (optional)</label>
+        <input id="u-name" name="name" type="text" autocomplete="name" placeholder="Alex Rivera">
+      </div>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label for="u-company">Company (optional)</label>
+        <input id="u-company" name="company" type="text" autocomplete="organization" placeholder="Acme Industrial">
+      </div>
+      <div class="field">
+        <label for="u-interest">Interested in</label>
+        <select id="u-interest" name="topic">
+          <option value="CadKit and CadAI">CadKit and CadAI</option>
+          <option value="CadKit automation">CadKit automation</option>
+          <option value="CadAI private assistant">CadAI private assistant</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="button primary" data-submit-btn>Get updates ${icon('arrow')}</button>
+      <p class="fine">See <a href="/privacy/">Privacy</a> for how your email is used.</p>
+    </div>
+    <div class="form-status" data-form-status role="status" aria-live="polite" hidden></div>
+  </form>
+</div></section>`;
 export const codeBlock = (label, source) => `<div class="code-panel"><div class="panel-bar"><span>${icon('terminal')}${label}</span><button class="copy-button" type="button" data-copy>${icon('copy')}<span>Copy</span></button></div><pre><code>${escape(source)}</code></pre><p class="sr-only" role="status" data-copy-status></p></div>`;
 
 // Social preview images are JPEG copies of the WebP artwork, because some

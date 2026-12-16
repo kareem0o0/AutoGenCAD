@@ -1097,7 +1097,10 @@
       status.className = 'form-status';
 
       const isCareers = raw.formType === 'careers';
-      const subject = isCareers
+      const isEarly = raw.formType === 'early-access';
+      const subject = isEarly
+        ? `[AutoGenCAD Early Access] ${raw.topic || 'Updates'} — ${raw.company || raw.name || raw.email}`
+        : isCareers
         ? `[AutoGenCAD Careers] ${raw.role || 'General Application'} — ${raw.name}`
         : `[AutoGenCAD Inquiry] ${raw.topic || 'General Inquiry'} — ${raw.company || raw.name}`;
 
@@ -1114,7 +1117,7 @@
             if (apiRes.ok && apiData.ok) {
               status.hidden = false;
               status.classList.add('is-ok');
-              status.textContent = apiData.message || 'Application and resume received. Our engineering team will review your background and reply by email.';
+              status.textContent = apiData.message || 'Application and resume received. We will review your background and reply by email.';
               form.reset();
               setResumeFile(null);
               if (startedInput) startedInput.value = String(Date.now());
@@ -1146,7 +1149,7 @@
             if (w3Res.ok && w3Data.success) {
               status.hidden = false;
               status.classList.add('is-ok');
-              status.textContent = 'Application and resume received. Our engineering team will review your background and reply by email.';
+              status.textContent = 'Application and resume received. We will review your background and reply by email.';
               form.reset();
               setResumeFile(null);
               if (startedInput) startedInput.value = String(Date.now());
@@ -1169,7 +1172,19 @@
           }
         }
 
-        const payload = isCareers
+        const payload = isEarly
+          ? {
+              access_key: WEB3FORMS_PUBLIC_KEY,
+              subject,
+              from_name: 'AutoGenCAD Early Access',
+              replyto: raw.email,
+              Submission_Type: 'Early-access signup',
+              Interested_In: raw.topic || 'CadKit and CadAI',
+              Name: raw.name || 'Not provided',
+              Email: raw.email,
+              Company: raw.company || 'Not provided'
+            }
+          : isCareers
           ? {
               access_key: WEB3FORMS_PUBLIC_KEY,
               subject,
@@ -1212,9 +1227,11 @@
           if (isCareers && resumeFile && !resumeText) {
             status.textContent = `Application received! We noted your resume (${resumeFile.name}) and will follow up by email if we need the file directly.`;
           } else {
-            status.textContent = isCareers
-              ? 'Application received. Our engineering team will review your background and reply by email.'
-              : 'Inquiry received. Our engineering team will review your requirements and respond by email.';
+            status.textContent = isEarly
+              ? "You're on the list. We'll email you when there is real progress to show."
+              : isCareers
+                ? 'Application received. We will review your background and reply by email.'
+                : 'Inquiry received. We will review your requirements and reply by email.';
           }
           form.reset();
           setResumeFile(null);
