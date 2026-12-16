@@ -70,7 +70,7 @@ const showcasePanels = [
     heading: 'Private AI inside the Task Pane.',
     summary: 'Turn RFQ specs and design rules into reviewed SOLIDWORKS operations—zero cloud CAD uploads.',
     specs: [
-      ['AI Privacy', 'Local LLM or private ZDR'],
+      ['AI Privacy', 'Self-hosted or no-retention AI'],
       ['Control Gate', 'Engineer review before run'],
       ['Part Output', 'Fully defined features'],
       ['Validation', 'Wall & mass checks']

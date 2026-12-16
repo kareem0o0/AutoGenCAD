@@ -153,7 +153,7 @@ export const pricing = `
   ${accordions([
     ['Why start with a $5,000 Blueprint Audit?', '<p>Auditing legacy model hygiene, tribal rules, and drawing clutter up front prevents overruns. You get a working PoC on your real geometry and a fixed Phase-1 quote—with 50% credited back if you proceed within 30 days.</p>'],
     ['Who owns the IP?', '<p>You own 100% of your product rules, formulas, templates, and BOM mappings. AutoGenCAD retains only general-purpose CadKit Core/CadAI libraries, with optional source escrow for enterprise accounts.</p>'],
-    ['Are SOLIDWORKS or AI API licenses included?', '<p>No. Automation runs inside your licensed Desktop SOLIDWORKS and PDM seats. Optional Private CadAI connects to your own local LLM or ZDR enterprise tenant.</p>'],
+    ['Are SOLIDWORKS or AI API licenses included?', '<p>No. Automation runs inside your licensed Desktop SOLIDWORKS and PDM seats. Optional Private CadAI connects to an AI model you host yourself or a private enterprise model that keeps no data.</p>'],
     ['How does this compare to DriveWorks Pro?', '<p>DriveWorks is a mature, rules-based configurator. CadKit takes a different route: your product rules live in version-controlled C#/.NET code, with a dedicated free-space drawing layout engine. The Blueprint Audit compares both routes on your real product line before you commit.</p>']
   ])}
 </div></section>
