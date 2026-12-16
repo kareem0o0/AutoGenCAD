@@ -18,9 +18,9 @@ export const pages = [
   ['/careers/', 'Careers at AutoGenCAD', 'Three open founding roles building Desktop SOLIDWORKS automation engines, drawing software, and local-first engineering AI.', careers],
   ...rolePages,
   ['/contact/', 'Contact AutoGenCAD', 'Start a conversation with the AutoGenCAD engineering team about Audits, turnkey builds, Private CadAI, or partnerships.', contact],
-  ['/roadmap/', 'Development & validation roadmap', 'Validation and commercial rollout milestones for CadKit and CadAI.', roadmap],
-  ['/releases/', 'Release notes', 'Public release status and validation progress for CadKit and CadAI.', releases],
+  ['/roadmap/', 'Development & validation roadmap', 'Validation and commercial rollout milestones for CadKit and CadAI, from native Desktop SOLIDWORKS validation to founding ETO deployments.', roadmap],
+  ['/releases/', 'Release notes', 'Public release status for CadKit and CadAI. Version logs and verified SOLIDWORKS compatibility matrices publish here after native validation.', releases],
   ['/faq/', 'Frequently asked questions', 'Answers on Desktop SOLIDWORKS compatibility, IP ownership, privacy, DriveWorks comparisons, and pricing.', faq],
-  ['/privacy/', 'Website privacy', 'AutoGenCAD website data handling, Cloudflare Pages hosting, and form privacy.', privacy],
+  ['/privacy/', 'Website privacy', 'How the AutoGenCAD website, local ROI estimator, and contact and careers forms handle data. Hosted on Cloudflare Pages, with no ad trackers.', privacy],
   ['/404.html', 'Page not found', 'Navigate back to AutoGenCAD solutions, pricing, and documentation.', notFound]
 ].map(([path, title, description, body, theme, image]) => ({ path, title, description, body, theme, image }));

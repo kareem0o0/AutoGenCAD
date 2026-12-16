@@ -47,6 +47,7 @@ The former root-level static HTML deployment needs the build command and output 
 | `src/pricing.mjs` | Editable B2B engagement tiers (Blueprint Audit, Turnkey Build, Runtime License, Private CadAI) and interactive ROI estimator |
 | `public/assets/site.css`, `public/assets/site.js` | Design tokens, responsive styling, pointer-reactive CAD drafting motion, and progressive enhancement |
 | `public/assets/media/` | Replaceable concept images, procedural 3D MP4 workflow illustrations, WebP posters and captions |
+| `public/assets/social/`, `public/favicon.ico`, `public/apple-touch-icon.png` | JPEG link-preview images (copies of the WebP artwork, since some previews don't read WebP), the logo used in structured data, and raster favicons drawn from `brand.svg`. Regenerate them when the artwork or brand mark changes |
 | `public/assets/fonts/` | Locally hosted Manrope, IBM Plex Sans and IBM Plex Mono, with their licenses |
 | `scripts/` | Static build, local HTTP preview, output checks, and procedural 3D film renderer (`scripts/films/`) |
 

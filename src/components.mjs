@@ -45,10 +45,37 @@ export const cta = (title = 'Start with a 2-week Blueprint Audit.', description 
   `<section class="wrap cta-wrap"><div class="cta-block" data-card-light><div><h2>${title}</h2><p>${description}</p></div>${link(url, label, 'primary')}</div></section>`;
 export const codeBlock = (label, source) => `<div class="code-panel"><div class="panel-bar"><span>${icon('terminal')}${label}</span><button class="copy-button" type="button" data-copy>${icon('copy')}<span>Copy</span></button></div><pre><code>${escape(source)}</code></pre><p class="sr-only" role="status" data-copy-status></p></div>`;
 
+// Social preview images are JPEG copies of the WebP artwork, because some
+// link previews (LinkedIn among them) don't read WebP.
+const socialImageSizes = { hero: [1200, 800], drawing: [1080, 608], spacer: [1080, 608] };
+
+const footerSummary = 'Deterministic SOLIDWORKS design & drawing automation for industrial manufacturers.';
+const breadcrumbLabels = new Map([['/demo/', 'Demos'], ['/solutions/', 'Solutions'], ...Object.values(groups).flat()]);
+
+// JSON-LD: Organization and WebSite on the home page (helps Google show the
+// site name and logo), and a breadcrumb trail on every other indexable page.
+function structuredData(page) {
+  if (page.path === '/404.html') return '';
+  const organization = { '@type': 'Organization', '@id': domain + '/#organization', name: 'AutoGenCAD', url: domain + '/', logo: domain + '/assets/social/logo.png', description: footerSummary };
+  let graph;
+  if (page.path === '/') {
+    graph = [organization, { '@type': 'WebSite', '@id': domain + '/#website', name: 'AutoGenCAD', url: domain + '/', publisher: { '@id': organization['@id'] } }];
+  } else {
+    const trail = [['/', 'Home']];
+    if (page.path.startsWith('/careers/') && page.path !== '/careers/') trail.push(['/careers/', 'Careers']);
+    trail.push([page.path, breadcrumbLabels.get(page.path) ?? page.title.replace(/ — Careers$/, '')]);
+    graph = [{ '@type': 'BreadcrumbList', itemListElement: trail.map(([path, name], index) => ({ '@type': 'ListItem', position: index + 1, name, item: domain + path })) }];
+  }
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
 export function layout(page, body, versions = {}) {
   const title = page.path === '/' ? 'AutoGenCAD | Engineering automation for native CAD' : `${page.title} | AutoGenCAD`;
   const url = domain + page.path;
-  const socialImage = domain + '/assets/media/' + (page.image ?? 'hero') + '.webp';
+  const imageName = page.image || 'hero';
+  const socialImage = domain + '/assets/social/' + imageName + '.jpg';
+  const [imageWidth, imageHeight] = socialImageSizes[imageName];
   const vCss = versions.css ? `?v=${versions.css}` : '';
   const vJs = versions.js ? `?v=${versions.js}` : '';
   return `<!doctype html>
@@ -66,9 +93,19 @@ export function layout(page, body, versions = {}) {
   <meta property="og:description" content="${escape(page.description)}">
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${socialImage}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="${imageWidth}">
+  <meta property="og:image:height" content="${imageHeight}">
   <meta property="og:image:alt" content="AutoGenCAD mechanical concept artwork">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escape(title)}">
+  <meta name="twitter:description" content="${escape(page.description)}">
+  <meta name="twitter:image" content="${socialImage}">
+  <meta name="twitter:image:alt" content="AutoGenCAD mechanical concept artwork">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/svg+xml" href="/assets/brand.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  ${structuredData(page)}
   <link rel="stylesheet" href="/assets/site.css${vCss}">
   <script defer src="/assets/site.js${vJs}"></script>
 </head>
@@ -96,7 +133,7 @@ ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
   <div class="footer-grid">
-    <div>${brand}<p>Deterministic SOLIDWORKS design &amp; drawing automation for industrial manufacturers.</p></div>
+    <div>${brand}<p>${escape(footerSummary)}</p></div>
     ${Object.entries(groups).map(([label, items]) => `<div><h2>${label}</h2>${items.map(([url, name]) => navLink(url, name, page.path)).join('')}</div>`).join('')}
   </div>
   <div class="footer-bottom"><small>© 2026 AutoGenCAD. Independent engineering software.</small><small>SOLIDWORKS is a trademark of its owner. AutoGenCAD is independent of Dassault Systèmes.</small></div>

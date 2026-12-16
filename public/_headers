@@ -6,3 +6,11 @@
 
 /api/*
   Cache-Control: no-store
+
+# Keep the pages.dev copies (production and previews) out of search results so
+# Google only indexes autogencad.com. Custom-domain responses are unaffected.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
