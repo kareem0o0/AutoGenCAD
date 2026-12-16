@@ -41,8 +41,8 @@ const navLink = (url, label, current) => {
   return `<a href="${url}"${isCurrent ? ' aria-current="page"' : ''}>${label}</a>`;
 };
 const dropdown = (name, current) => `<details class="nav-dropdown"><summary${groups[name].some(([url]) => url === current) ? ' class="current-group"' : ''}>${name}${icon('down')}</summary><div class="dropdown-panel">${groups[name].map(([url, label]) => navLink(url, label, current)).join('')}</div></details>`;
-export const cta = (title = 'Start with a 2-week Blueprint Audit.', description = 'We prove feasibility on one real SOLIDWORKS assembly under NDA and deliver a fixed-price payback plan before you commit.', url = '/contact/#audit', label = 'Book an Automation Audit') =>
-  `<section class="wrap cta-wrap"><div class="cta-block" data-card-light><div><h2>${title}</h2><p>${description}</p></div>${link(url, label, 'primary')}</div></section>`;
+export const cta = (title = 'Start with a 2-week Blueprint Audit.', description = 'We prove feasibility on one real SOLIDWORKS assembly under NDA and deliver a fixed-price payback plan before you commit.', url = '/contact/#audit', label = 'Book an Automation Audit', alt = url === '/contact/#audit' ? ['/checklist/', 'Not sure yet? Check your readiness'] : null) =>
+  `<section class="wrap cta-wrap"><div class="cta-block" data-card-light><div><h2>${title}</h2><p>${description}</p></div><div class="cta-actions">${link(url, label, 'primary')}${alt ? textLink(alt[0], alt[1]) : ''}</div></div></section>`;
 export const earlyAccess = (title = 'Not ready for an audit yet?', description = 'Get an email when we publish native SOLIDWORKS recordings, open founding pilot spots, or ship a release. Only your email is needed.') => `<section class="band" id="updates"><div class="wrap intake-shell">
   <div class="intake-aside">
     <p class="kicker">Early access</p>

@@ -61,4 +61,4 @@ ${intro('Readiness checklist', 'Is your SOLIDWORKS product line ready to automat
     </div>
   </form>
 </div></section>
-${cta()}`;
+${cta(undefined, undefined, undefined, undefined, null)}`;

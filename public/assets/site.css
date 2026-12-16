@@ -328,6 +328,9 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
 .cta-block h2{font-size:clamp(1.65rem,3.1vw,2.8rem)}
 .cta-block p{margin-top:.55rem;color:#d3dcd1}
 .cta-block .button{flex:none}
+.cta-actions{display:flex;flex:none;flex-direction:column;align-items:flex-end;gap:.75rem}
+.cta-block .text-link{color:#ffae97}
+.cta-block .text-link:hover{color:#ffd0c2}
 .site-footer{padding-top:2.35rem;background:#212827;color:#f1f4ea;border-top:1px solid #3a4a40}
 .site-footer .brand,.site-footer .brand:hover{color:#f5f6ec}
 .footer-grid{display:grid;grid-template-columns:1.65fr 1fr 1fr 1fr;gap:1.2rem}
@@ -493,6 +496,7 @@ details[open]>summary>.icon:last-child{transform:rotate(180deg)}
   .button{padding:.57rem .68rem;font-size:.82rem}
   .two-grid,.pricing-grid,.application-grid,.capability-grid{grid-template-columns:minmax(0,1fr)}
   .cta-block{align-items:flex-start;flex-direction:column}
+  .cta-actions{align-items:flex-start}
   .solution-rows a{grid-template-columns:1.5rem minmax(0,1fr) auto;gap:.4rem}
   .tab-list a{padding:.42rem .47rem;font-size:.78rem}
   .comparison-strip>.wrap{grid-template-columns:minmax(0,1fr)}

@@ -12,7 +12,7 @@ export const home = `
     </div>
     <div class="home-context">
       <p class="lead">Custom Desktop SOLIDWORKS automation built on <strong>CadKit</strong>—parts, assemblies, and clean 2D drawings—paired with private, local-first <strong>CadAI</strong>.</p>
-      <div class="actions">${link('/contact/#audit', 'Book an Audit', 'primary')}${link('/demo/#solidworks-films', 'Watch demos', 'plain', 'play')}</div>
+      <div class="actions">${link('/contact/#audit', 'Book an Audit', 'primary')}${link('/demo/#solidworks-films', 'Watch demos', 'plain', 'play')}${textLink('/checklist/', 'Check your readiness')}</div>
     </div>
   </div>
   ${heroShowcase()}
