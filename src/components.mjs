@@ -102,7 +102,7 @@ export function layout(page, body, versions = {}) {
   <meta name="twitter:description" content="${escape(page.description)}">
   <meta name="twitter:image" content="${socialImage}">
   <meta name="twitter:image:alt" content="AutoGenCAD mechanical concept artwork">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  ${page.path === '/' ? '<meta name="google-site-verification" content="Gq1PqSSJd57-clRYsd9MvF5tpKti9RtDZmW6b4a81W4" />\n  ' : ''}<link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/svg+xml" href="/assets/brand.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   ${structuredData(page)}
