@@ -868,6 +868,11 @@
       }
     }
 
+    function clearSelection() {
+      const sel = window.getSelection && window.getSelection();
+      if (sel && sel.rangeCount && !sel.isCollapsed) sel.removeAllRanges();
+    }
+
     // Bounce off the left and right edges of the window
     function bounceOffWalls(p) {
       const pr = BASE_RADIUS * p.scale * 0.92;
@@ -880,38 +885,6 @@
         p.vx = -p.vx * 0.72;
         p.vr -= p.vy * 0.004;
       }
-    }
-
-    // A coil spring drawn from the cursor to the dangling part
-    function drawSpring(c, x0, y0, x1, y1) {
-      const len = Math.hypot(x1 - x0, y1 - y0);
-      if (len < 6) return;
-      const coils = 9;
-      const amp = Math.max(3, Math.min(9, 260 / len));
-      const ux = (x1 - x0) / len;
-      const uy = (y1 - y0) / len;
-      c.save();
-      c.strokeStyle = accentHex();
-      c.globalAlpha = 0.7;
-      c.lineWidth = 1.3;
-      c.lineJoin = 'round';
-      c.beginPath();
-      c.moveTo(x0, y0);
-      const lead = Math.min(10, len * 0.12);
-      c.lineTo(x0 + ux * lead, y0 + uy * lead);
-      const body = len - lead * 2;
-      for (let i = 1; i <= coils * 2; i++) {
-        const t = lead + (body * i) / (coils * 2);
-        const side = i === coils * 2 ? 0 : (i % 2 ? 1 : -1) * amp;
-        c.lineTo(x0 + ux * t - uy * side, y0 + uy * t + ux * side);
-      }
-      c.lineTo(x1, y1);
-      c.stroke();
-      c.fillStyle = accentHex();
-      c.beginPath();
-      c.arc(x0, y0, 2.4, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
     }
 
     function step(ts) {
@@ -931,9 +904,13 @@
           pending.part.vr = 0;
           pending.part.strain = 0;
           document.documentElement.classList.add('is-holding-part');
+          clearSelection();
           spawnRing(pending.cx, pending.cy, 10, 34);
         }
       }
+
+      // While a part is out, wipe any text selection before the browser paints it
+      if (pending && pending.part && !pending.cancelled) clearSelection();
 
       ctx.clearRect(0, 0, cw, ch);
 
@@ -995,7 +972,6 @@
               pending.part = null;
             }
           }
-          if (p.state === 'inflating' && held) drawSpring(ctx, ax, ay, p.x, p.y);
         } else {
           p.vy += GRAVITY * dt;
           p.vx *= Math.pow(0.985, dt * 60);
@@ -1064,6 +1040,10 @@
       if (!pointerMedia.matches || event.pointerType !== 'mouse' || event.button !== 0) return;
       if (event.detail > 1) return; // Never trigger on double/triple-click text selection
       if (event.target && event.target.closest && event.target.closest(BLOCKED_SELECTOR)) return;
+      // Presses on the page scrollbar scroll the page and never make a part
+      const root = document.documentElement;
+      if (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight) return;
+      if (event.target === root) return;
 
       pending = {
         x: event.clientX,
@@ -1084,8 +1064,7 @@
       pending.cy = event.clientY;
       if (pending.part) {
         // Already holding a part: it clings and swings instead of vanishing, so don't select text meanwhile
-        const sel = window.getSelection && window.getSelection();
-        if (sel && sel.rangeCount && !sel.isCollapsed) sel.removeAllRanges();
+        clearSelection();
         return;
       }
       if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) > DRAG_CANCEL_PX) {
@@ -1138,9 +1117,14 @@
     }, { passive: true });
     document.addEventListener('mousemove', event => {
       if (holding() && event.buttons & 1) {
+        event.preventDefault(); // stops the browser from extending a text selection
         pending.cx = event.clientX;
         pending.cy = event.clientY;
       }
+    });
+    // Scrolling (wheel, keys, scrollbar or drag-to-scroll) before a part appears means no part
+    window.addEventListener('scroll', () => {
+      if (pending && !pending.part) pending.cancelled = true;
     }, { passive: true });
     window.addEventListener('blur', cancelPending, { passive: true });
   })();
