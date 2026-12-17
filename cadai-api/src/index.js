@@ -667,8 +667,26 @@ async function route(env, request) {
   return fail(404, 'not_found');
 }
 
+// Browser preflight for the account pages (JSON bodies and the Authorization header need it).
+function preflight(env, request) {
+  const origin = request.headers.get('origin');
+  const allowed = (env.APP_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (!origin || !allowed.includes(origin)) return new Response(null, { status: 403 });
+  return new Response(null, {
+    status: 204,
+    headers: {
+      'access-control-allow-origin': origin,
+      'access-control-allow-methods': 'GET, POST',
+      'access-control-allow-headers': 'authorization, content-type',
+      'access-control-max-age': '86400',
+      vary: 'origin'
+    }
+  });
+}
+
 export default {
   async fetch(request, env) {
+    if (request.method === 'OPTIONS') return preflight(env, request);
     try {
       return cors(env, request, await route(env, request));
     } catch (err) {

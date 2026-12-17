@@ -30,7 +30,8 @@ const env = {
   LICENSE_PUBLIC_KEY: b64(await webcrypto.subtle.exportKey('raw', kp.publicKey)),
   PADDLE_WEBHOOK_SECRET: 'pdl_ntfset_test',
   PADDLE_PRICES: JSON.stringify({ pri_std_m: { plan: 'standard', interval: 'month' }, pri_byo_m: { plan: 'byo', interval: 'month' } }),
-  ANTHROPIC_API_KEY: 'test-key'
+  ANTHROPIC_API_KEY: 'test-key',
+  APP_ORIGIN: 'https://autogencad.com, https://preview.example'
 };
 
 // Fake upstream for the AI gateway.
@@ -156,5 +157,11 @@ const grant = await call('POST', '/v1/admin/grant', { token: admin, body: { emai
 assert.equal(grant.status, 200); ok('admin can grant a tester license');
 const stats = await call('GET', '/v1/admin/stats', { token: admin });
 assert.equal(stats.status, 200); ok(`admin stats: ${JSON.stringify(stats.data)}`);
+
+const pre = await worker.fetch(new Request('https://cadai.test/v1/me', { method: 'OPTIONS', headers: { origin: 'https://preview.example' } }), env);
+assert.equal(pre.status, 204); assert.equal(pre.headers.get('access-control-allow-origin'), 'https://preview.example');
+assert.match(pre.headers.get('access-control-allow-headers'), /authorization/);
+const preBad = await worker.fetch(new Request('https://cadai.test/v1/me', { method: 'OPTIONS', headers: { origin: 'https://evil.example' } }), env);
+assert.equal(preBad.status, 403); ok('browser preflight allowed only for the site and preview');
 
 console.log(`\nall ${n} checks passed`);
