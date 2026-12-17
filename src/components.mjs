@@ -140,7 +140,7 @@ export function layout(page, body, versions = {}) {
   <meta name="theme-color" content="#f8f7f2">
   <title>${escape(title)}</title>
   <meta name="description" content="${escape(page.description)}">
-  ${page.path === '/404.html' ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
+  ${page.path === '/404.html' || page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AutoGenCAD">
   <meta property="og:title" content="${escape(title)}">

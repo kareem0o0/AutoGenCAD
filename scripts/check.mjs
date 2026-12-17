@@ -8,13 +8,17 @@ const output = fileURLToPath(new URL('../dist', import.meta.url));
 const routeFile = path => join(output, path.endsWith('/') ? path + 'index.html' : path);
 const htmlByRoute = new Map();
 for (const { path } of pages) htmlByRoute.set(path, await readFile(routeFile(path), 'utf8'));
+const hidden = new Set(pages.filter(page => page.noindex).map(page => page.path));
 
 const sitemap = await readFile(join(output, 'sitemap.xml'), 'utf8');
 for (const [route, html] of htmlByRoute) {
   assert.equal([...html.matchAll(/<h1(?:\s[^>]*)?>/g)].length, 1, route + ' should have one h1');
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(ids.length, new Set(ids).size, route + ' has duplicate IDs');
-  if (route !== '/404.html') {
+  if (hidden.has(route)) {
+    assert.ok(html.includes('<meta name="robots" content="noindex">'), route + ' should be noindex');
+    assert.ok(!sitemap.includes(`<loc>https://autogencad.com${route}</loc>`), route + ' should not be in the sitemap');
+  } else if (route !== '/404.html') {
     assert.ok(sitemap.includes(`<loc>https://autogencad.com${route}</loc>`));
     assert.ok(html.includes(`<link rel="canonical" href="https://autogencad.com${route}">`), route + ' canonical');
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];

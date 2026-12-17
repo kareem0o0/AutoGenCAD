@@ -4,6 +4,7 @@ import { about, contact, docs, downloads, faq, notFound, privacy, releases, road
 import { careers, rolePages } from './careers.mjs';
 import { pricing } from './pricing.mjs';
 import { checklist } from './checklist.mjs';
+import { cadaiAccount } from './cadai-account.mjs';
 
 export const pages = [
   ['/', 'AI assistant and automation for SOLIDWORKS', 'CadAI, the AI assistant for SOLIDWORKS, and custom SOLIDWORKS automation services for manufacturers.', home],
@@ -21,7 +22,8 @@ export const pages = [
   ['/roadmap/', 'Development & validation roadmap', 'Validation and commercial rollout milestones for CadAI and automation services, from native Desktop SOLIDWORKS validation to founding projects.', roadmap],
   ['/releases/', 'Release notes', 'Public release status for CadAI and automation systems. Version logs and verified SOLIDWORKS compatibility matrices publish here after native validation.', releases],
   ['/checklist/', 'SOLIDWORKS automation readiness checklist', 'Twelve quick checks on your product family, models, drawings and data to see whether your SOLIDWORKS product line is ready to automate, with what to fix first.', checklist],
+  ['/cadai/account/', 'Your CadAI account', 'Sign in to start a CadAI trial, choose a plan and get your license key.', cadaiAccount, '', 'spacer', true],
   ['/faq/', 'Frequently asked questions', 'Answers on Desktop SOLIDWORKS compatibility, IP ownership, privacy, DriveWorks comparisons, and pricing.', faq],
   ['/privacy/', 'Website privacy', 'How the AutoGenCAD website, local ROI estimator, and contact and careers forms handle data. Hosted on Cloudflare Pages, with no ad trackers.', privacy],
   ['/404.html', 'Page not found', 'Navigate back to AutoGenCAD, pricing, and documentation.', notFound]
-].map(([path, title, description, body, theme, image]) => ({ path, title, description, body, theme, image }));
+].map(([path, title, description, body, theme, image, noindex = false]) => ({ path, title, description, body, theme, image, noindex }));

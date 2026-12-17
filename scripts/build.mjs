@@ -17,16 +17,17 @@ const hashAsset = async (rel) =>
 
 const assetVersions = {
   css: await hashAsset('assets/site.css'),
-  js: await hashAsset('assets/site.js')
+  js: await hashAsset('assets/site.js'),
+  account: await hashAsset('assets/cadai-account.js')
 };
 
 for (const page of pages) {
   const path = join(output, page.path.endsWith('.html') ? page.path : page.path + 'index.html');
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, layout(page, page.body, assetVersions));
+  await writeFile(path, layout(page, page.body, assetVersions).replace('/assets/cadai-account.js"', `/assets/cadai-account.js?v=${assetVersions.account}"`));
 }
 
-const indexable = pages.filter(page => page.path !== '/404.html');
+const indexable = pages.filter(page => page.path !== '/404.html' && !page.noindex);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${indexable.map(page => `  <url><loc>${domain}${page.path}</loc></url>`).join('\n')}
